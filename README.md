@@ -1,0 +1,65 @@
+# PAT 2026 — Event Dashboard
+
+Aplikasi dashboard acara (mobile-first) untuk PAT 2026.
+
+## Status
+
+Source code ini **direkonstruksi dari deployment produksi** di
+<https://pat2026.vercel.app> pada 9 Desember 2026. Aplikasi ini adalah situs
+statis tanpa proses build — file yang disajikan Vercel sama persis dengan file
+sumbernya, sehingga hasil rekonstruksi ini lengkap dan identik dengan aslinya.
+
+## Struktur
+
+```
+index.html          # Seluruh UI + logika Alpine.js (inline)
+firebase-config.js  # Konfigurasi Firebase (Realtime Database + Auth)
+firebase-db.js      # Service layer database (menggantikan backend Apps Script)
+```
+
+Tidak ada dependency lokal. Library dimuat dari CDN:
+
+- Tailwind CSS (Play CDN)
+- Alpine.js 3.x
+- Firebase JS SDK 8.10.1 (app, database, auth)
+- Google Fonts (Inter)
+
+## Menjalankan lokal
+
+Karena memakai modul/file relatif, buka lewat web server (bukan `file://`):
+
+```powershell
+cd pat2026-site
+python -m http.server 8080
+```
+
+Lalu buka <http://localhost:8080>.
+
+## Deploy
+
+Situs statis murni. Dari folder ini:
+
+```powershell
+vercel            # deploy preview
+vercel --prod     # deploy ke produksi
+```
+
+Saat ditanya "Link to existing project?", pilih project `pat2026` agar domain
+`pat2026.vercel.app` tetap dipakai. Tidak perlu build command; output directory
+adalah root (`.`).
+
+## Firebase
+
+- Project: `pat2026-83715` (region database: `asia-southeast1`)
+- Config ada di `firebase-config.js`.
+- API key Firebase untuk web bersifat publik (aman ada di client); keamanan
+  data diatur lewat **Firebase Realtime Database Rules**. Pastikan rules di
+  Firebase Console tetap sesuai sebelum mengubah skema data.
+
+## Catatan
+
+- Source asli tidak tersimpan di laptop; file di sini diambil langsung dari
+  deployment sehingga tidak ada riwayat Git lama. Riwayat baru dimulai dari commit
+  pertama di repo ini.
+- Jangan menghapus project Vercel `pat2026` sebelum source ini aman tersimpan
+  (mis. di-push ke GitHub).
