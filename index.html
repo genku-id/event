@@ -969,7 +969,8 @@
 
                         <button
                             @click="submitAnonMessage()"
-                            :disabled="isLoading || isAnonSubmitLocked() || !anonForm.target.trim() || anonForm.message.trim().length < 50"
+                            :disabled="isLoading || isAnonSubmitLocked()"
+                            :class="(!anonForm.target.trim() || anonForm.message.trim().length < 50) ? 'opacity-60' : ''"
                             class="flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 py-3 text-xs font-bold uppercase tracking-wide text-white shadow-sm disabled:bg-gray-200 disabled:text-gray-500"
                         >
                             <span
@@ -1198,7 +1199,8 @@
 
                         <button
                             @click="submitKesanMessage()"
-                            :disabled="isLoading || isKesanSubmitLocked() || kesanForm.message.trim().length < 50"
+                            :disabled="isLoading || isKesanSubmitLocked()"
+                            :class="kesanForm.message.trim().length < 50 ? 'opacity-60' : ''"
                             class="flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 py-3 text-xs font-bold uppercase tracking-wide text-white shadow-sm disabled:bg-gray-200 disabled:text-gray-500"
                         >
                             <span
@@ -2519,8 +2521,8 @@
                         const target = this.anonForm.target.trim();
                         const message = this.anonForm.message.trim();
                         if (this.isAnonSubmitLocked()) { alert("Tunggu " + this.anonSubmitCooldownRemaining() + " sebelum mengirim pesan anonim lagi."); return; }
-                        if (!target) { alert("Tujuan wajib diisi."); return; }
-                        if (message.length < 50) { alert("Pesan wajib minimal 50 karakter."); return; }
+                        if (!target) { alert("Tujuan wajib diisi (nama dia dan asal kelompok)."); return; }
+                        if (message.length < 50) { alert("Pesan wajib minimal 50 karakter. Sekarang baru " + message.length + " karakter, kurang " + (50 - message.length) + " lagi."); return; }
                         this.isLoading = true;
                         try {
                             const result = await DB.submitAnonMessage({ target, message, clientId: this.clientId });
@@ -2611,7 +2613,7 @@
                     async submitKesanMessage() {
                         const message = this.kesanForm.message.trim();
                         if (this.isKesanSubmitLocked()) { alert("Tunggu " + this.kesanSubmitCooldownRemaining() + " sebelum mengirim kesan lagi."); return; }
-                        if (message.length < 50) { alert("Pesan wajib minimal 50 karakter."); return; }
+                        if (message.length < 50) { alert("Pesan wajib minimal 50 karakter. Sekarang baru " + message.length + " karakter, kurang " + (50 - message.length) + " lagi."); return; }
                         this.isLoading = true;
                         try {
                             const result = await DB.submitKesanMessage({ message, clientId: this.clientId });
