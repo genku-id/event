@@ -153,7 +153,7 @@ const DB = {
 
   _parseConfig(data) {
     const defaultConfig = {
-      title: "Acak Grup Event", totalBlue: 0, totalPink: 0, rule: 6,
+      title: "Acak Grup Event", subtitle: "Live System", totalBlue: 0, totalPink: 0, rule: 6,
       excludeBlue: "", excludePink: "", includeBlue: "", includePink: "",
       dataVersion: 0, showRundown: true, showOverthink: false, showKesan: true, showJuri: false, showGrup: true,
       shuffleMode: "BY_MEMBER_COUNT", targetGroupCount: 0
@@ -168,6 +168,7 @@ const DB = {
         excludeBlue: c.Kecuali_Biru || "",
         excludePink: c.Kecuali_Pink || "",
         title: c.Judul_Event || "Acak Grup Event",
+        subtitle: c.Sub_Judul !== undefined && c.Sub_Judul !== null ? c.Sub_Judul : "Live System",
         includeBlue: c.Tambah_Biru || "",
         includePink: c.Tambah_Pink || "",
         dataVersion: c.Data_Version ? parseInt(c.Data_Version) : 0,
@@ -942,6 +943,28 @@ const DB = {
       
       const newVer = await this._updateDataVersionAndReturn();
       return { status: "success", message: "Judul Event berhasil diperbarui!", dataVersion: newVer };
+    } catch (error) {
+      return { status: "error", message: error.toString() };
+    }
+  },
+
+  async saveSubtitleOnly(subtitle, email, password) {
+    try {
+      const user = await this._verifyCredentials(email, password);
+      if (!user || user.Role !== "admin") {
+        return { status: "error", message: "Unauthorized" };
+      }
+
+      const snapshot = await database.ref('Config').once('value');
+      const data = snapshot.val() || {};
+      let configKey = Object.keys(data)[0];
+
+      if (configKey) {
+        await database.ref(`Config/${configKey}/Sub_Judul`).set(subtitle || "");
+      }
+
+      const newVer = await this._updateDataVersionAndReturn();
+      return { status: "success", message: "Subjudul berhasil diperbarui!", dataVersion: newVer };
     } catch (error) {
       return { status: "error", message: error.toString() };
     }
