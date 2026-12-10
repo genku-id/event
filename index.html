@@ -2385,7 +2385,8 @@
                         setTimeout(apply, 300);
                         setTimeout(apply, 1500);
                         if (window.ResizeObserver) {
-                            new ResizeObserver(apply).observe(header);
+                            // box: border-box -> perubahan padding (mis. lekukan layar HP) ikut terdeteksi
+                            new ResizeObserver(apply).observe(header, { box: "border-box" });
                         }
                     },
 
