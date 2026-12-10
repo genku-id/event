@@ -86,17 +86,20 @@
                 pointer-events: none;
                 background-color: var(--app-bg);
                 background-image:
+                    /* gradasi hanya di 1/4 bawah ilustrasi, bagian atas bersih */
                     linear-gradient(
                         180deg,
                         rgba(11, 11, 11, 0) 0%,
-                        rgba(11, 11, 11, 0) 68%,
-                        rgba(11, 11, 11, 0.28) 84%,
-                        rgba(11, 11, 11, 0.7) 94%,
-                        rgba(11, 11, 11, 0.94) 100%
+                        rgba(11, 11, 11, 0) 74%,
+                        rgba(11, 11, 11, 0.18) 84%,
+                        rgba(11, 11, 11, 0.5) 93%,
+                        rgba(11, 11, 11, 0.75) 100%
                     ),
                     url("assets/bg-hands.webp");
                 background-repeat: no-repeat, no-repeat;
-                background-position: top left, bottom center;
+                /* ilustrasi digeser turun 7vh: ornamen alas gambar keluar layar,
+                   jadi wallpaper terlihat mepet / menyambung ke bawah */
+                background-position: top left, center calc(100% + 7vh);
                 background-size: 100% 100%, 204% auto;
             }
             .mobile-container > main {
