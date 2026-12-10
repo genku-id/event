@@ -2388,15 +2388,19 @@
                     saveConfig() {
                         const blueVal = parseInt(this.editBlueValue, 10);
                         const pinkVal = parseInt(this.editPinkValue, 10);
-                        if (isNaN(blueVal) || blueVal < 1) { alert("Jumlah Biru tidak valid!"); return; }
-                        if (isNaN(pinkVal) || pinkVal < 1) { alert("Jumlah Pink tidak valid!"); return; }
+                        if (isNaN(blueVal) || blueVal < 1) { alert("Jumlah Biru tidak valid!"); return false; }
+                        if (isNaN(pinkVal) || pinkVal < 1) { alert("Jumlah Pink tidak valid!"); return false; }
                         this.config.totalBlue = blueVal;
                         this.config.totalPink = pinkVal;
                         this.editingConfig = false;
+                        return true;
                     },
 
                     // ========== GENERATE ==========
                     async generateGroups() {
+                        // Simpan dulu isian jumlah peserta yang sedang diedit,
+                        // supaya tombol Acak tidak memakai angka lama.
+                        if (this.editingConfig && !this.saveConfig()) return;
                         if (!confirm("Acak ulang kelompok?")) return;
                         this.isLoading = true;
                         try {
