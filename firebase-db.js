@@ -154,7 +154,7 @@ const DB = {
   _parseConfig(data) {
     const defaultConfig = {
       title: "Acak Grup Event", subtitle: "Live System", totalBlue: 0, totalPink: 0, rule: 6,
-      heroKicker: "GENIUS KULON PROGO", heroTitle: "GenAwards", heroDesc: "Pengajian Akhir Tahun 2026",
+      heroKicker: "GENERUS KULON PROGO", heroTitle: "GenAwards", heroDesc: "Pengajian Akhir Tahun 2026",
       excludeBlue: "", excludePink: "", includeBlue: "", includePink: "",
       dataVersion: 0, showRundown: true, showOverthink: false, showKesan: true, showJuri: false, showGrup: true,
       shuffleMode: "BY_MEMBER_COUNT", targetGroupCount: 0
@@ -170,7 +170,7 @@ const DB = {
         excludePink: c.Kecuali_Pink || "",
         title: c.Judul_Event || "Acak Grup Event",
         subtitle: c.Sub_Judul !== undefined && c.Sub_Judul !== null ? c.Sub_Judul : "Live System",
-        heroKicker: c.Hero_Kicker !== undefined && c.Hero_Kicker !== null ? c.Hero_Kicker : "GENIUS KULON PROGO",
+        heroKicker: c.Hero_Kicker !== undefined && c.Hero_Kicker !== null ? c.Hero_Kicker : "GENERUS KULON PROGO",
         heroTitle: c.Hero_Judul !== undefined && c.Hero_Judul !== null ? c.Hero_Judul : "GenAwards",
         heroDesc: c.Hero_Desc !== undefined && c.Hero_Desc !== null ? c.Hero_Desc : "Pengajian Akhir Tahun 2026",
         includeBlue: c.Tambah_Biru || "",
