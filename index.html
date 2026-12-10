@@ -2053,10 +2053,12 @@
                 x-show="selectedGroupDialogName"
                 x-cloak
                 class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-5"
+                style="height: 100vh; height: 100dvh;"
             >
                 <div
                     @click.away="selectedGroupDialogName = ''"
-                    class="relative w-full max-w-sm max-h-[90vh] flex flex-col rounded-2xl bg-white p-5 shadow-2xl"
+                    class="relative w-full max-w-sm flex flex-col rounded-2xl bg-white p-5 shadow-2xl"
+                    style="max-height: 90vh; max-height: 90dvh;"
                 >
                     <!-- Lencana Juara di tepian popup (lebih besar + pita) -->
                     <template x-if="groupRank(selectedGroupDialogName) > 0">
@@ -2174,15 +2176,15 @@
                         <button @click="submitSkorJuri(selectedGroupDialogName)" :disabled="isLoading" class="juri-score-btn w-full bg-indigo-600 text-white font-black hover:bg-indigo-700 transition-colors disabled:opacity-50" x-text="skorGrupJuriMap[selectedGroupDialogName]?.includes(userEmail) ? 'Perbarui Nilai' : 'Kirim Nilai'"></button>
                     </div>
 
-                    <!-- Members -->
-                    <div x-show="getGroupMembers(selectedGroupDialogName).filter(p => p.type === 'Biru').length > 0" class="grid gap-1 justify-items-center" style="grid-template-columns: repeat(auto-fit, minmax(28px, 56px)); justify-content: center;">
+                    <!-- Members: juri tidak perlu melihat nomor peserta; admin & peserta tetap tampil -->
+                    <div x-show="!isJuri && getGroupMembers(selectedGroupDialogName).filter(p => p.type === 'Biru').length > 0" class="grid gap-1 justify-items-center" style="grid-template-columns: repeat(auto-fit, minmax(28px, 56px)); justify-content: center;">
                         <template x-for="person in getGroupMembers(selectedGroupDialogName).filter(p => p.type === 'Biru')" :key="person.id">
                             <div class="bg-blue-500 text-white w-full aspect-square flex items-center justify-center rounded-lg text-[10px] font-black shadow-sm">
                                 <span x-text="person.num"></span>
                             </div>
                         </template>
                     </div>
-                    <div x-show="getGroupMembers(selectedGroupDialogName).filter(p => p.type === 'Pink').length > 0" class="grid gap-1 justify-items-center -mt-1" style="grid-template-columns: repeat(auto-fit, minmax(28px, 56px)); justify-content: center;">
+                    <div x-show="!isJuri && getGroupMembers(selectedGroupDialogName).filter(p => p.type === 'Pink').length > 0" class="grid gap-1 justify-items-center -mt-1" style="grid-template-columns: repeat(auto-fit, minmax(28px, 56px)); justify-content: center;">
                         <template x-for="person in getGroupMembers(selectedGroupDialogName).filter(p => p.type === 'Pink')" :key="person.id">
                             <div class="bg-pink-500 text-white w-full aspect-square flex items-center justify-center rounded-lg text-[10px] font-black shadow-sm">
                                 <span x-text="person.num"></span>
