@@ -72,6 +72,9 @@
                 overflow-y: auto;
                 scrollbar-width: none;
                 position: relative;
+                /* ruang setinggi header (diisi otomatis oleh JS) supaya
+                   konten tidak tertutup header yang fixed */
+                padding-top: var(--header-h, 69px);
             }
             /* Lapisan latar tetap: konten yang bergerak, ilustrasi diam */
             .app-bg {
@@ -207,9 +210,20 @@
 
             /* components */
             .app-header {
-                background: rgba(11, 11, 11, 0.92) !important;
+                /* fixed, bukan sticky: di beberapa browser HP sticky + backdrop-filter
+                   membuat header hilang saat halaman digulir */
+                position: fixed !important;
+                top: 0 !important;
+                left: 50% !important;
+                transform: translateX(-50%);
+                width: 100%;
+                max-width: 430px;
+                z-index: 40 !important;
+                background: #0e0e0e !important;
                 border-bottom: 1px solid #232323 !important;
-                backdrop-filter: blur(12px);
+                padding-top: calc(12px + env(safe-area-inset-top, 0px)) !important;
+                -webkit-backdrop-filter: none;
+                backdrop-filter: none;
             }
             .brand-pill {
                 display: inline-flex;
@@ -374,7 +388,7 @@
             x-init="init()"
         >
             <div class="app-bg" aria-hidden="true"></div>
-            <header class="app-header px-4 py-3 sticky top-0 z-10 flex justify-between items-center gap-3">
+            <header class="app-header px-4 py-3 flex justify-between items-center gap-3">
                 <div class="min-w-0 flex-1">
                     <div class="flex items-center gap-2 flex-wrap">
                         <!-- Brand pill = judul event -->
@@ -2332,6 +2346,7 @@
                     ],
 
                     async init() {
+                        this._setupHeaderOffset();
                         const savedEmail = localStorage.getItem("app_session_email");
                         const savedPassword = localStorage.getItem("app_session_password");
                         if (savedEmail && savedPassword) {
@@ -2369,6 +2384,22 @@
                         this.fetchData();
                         this.startVersionPolling();
                         this.loadDaftarAkun();
+                    },
+
+                    // Header fixed: ukur tingginya lalu isi padding atas container
+                    _setupHeaderOffset() {
+                        const header = document.querySelector(".app-header");
+                        if (!header) return;
+                        const apply = () => {
+                            const h = Math.ceil(header.getBoundingClientRect().height);
+                            document.documentElement.style.setProperty("--header-h", h + "px");
+                        };
+                        apply();
+                        window.addEventListener("resize", apply);
+                        window.addEventListener("orientationchange", apply);
+                        if (window.ResizeObserver) {
+                            new ResizeObserver(apply).observe(header);
+                        }
                     },
 
                     // ========== FIRESTORE DATA FETCH ==========
