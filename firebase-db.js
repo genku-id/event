@@ -1590,6 +1590,40 @@ const DB = {
     return 0;
   },
 
+  // -------- REALTIME: VERSI DATA --------
+  _readConfigVersion(val) {
+    if (!val) return 0;
+    const conf = Array.isArray(val) ? val[0] : val[Object.keys(val)[0]];
+    const v = parseInt((conf && conf.Data_Version) || 0, 10);
+    return isNaN(v) ? 0 : v;
+  },
+
+  // Baca versi data saja (hanya ±600 byte), bukan seluruh database
+  async getDataVersion() {
+    try {
+      const val = await this._once('Config');
+      return this._readConfigVersion(val);
+    } catch (e) {
+      return 0;
+    }
+  },
+
+  // Pantau perubahan Config (termasuk Data_Version) secara realtime lewat WebSocket.
+  // Mengembalikan fungsi untuk menghentikan listener.
+  watchDataVersion(onVersion) {
+    try {
+      const ref = this._ref('Config');
+      const handler = (snapshot) => {
+        const v = this._readConfigVersion(snapshot.val());
+        if (v > 0) onVersion(v);
+      };
+      ref.on('value', handler, () => {});
+      return () => ref.off('value', handler);
+    } catch (e) {
+      return null;
+    }
+  },
+
   // -------- UTILITY --------
   async _updateDataVersionAndReturn() {
     const ver = Date.now();

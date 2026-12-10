@@ -2254,6 +2254,8 @@
                     isSubmittingSkor: false,
                     localVersion: 0,
                     pollingInterval: null,
+                    versionUnsubscribe: null,
+                    retryTimer: null,
                     tabInitialized: false,
                     pendingRefresh: false,
                     visibilityBound: false,
@@ -3572,15 +3574,34 @@
                     },
 
                     startVersionPolling() {
+                        // 1) Realtime listener: server yang memberi tahu saat ada perubahan
+                        this.startVersionListener();
                         if (this.pollingInterval) clearInterval(this.pollingInterval);
-                        // Cek perubahan tiap 30 detik. Data hanya diterapkan bila versinya berubah.
-                        this.pollingInterval = setInterval(() => this.refreshFromServer(true), 30000);
+                        // 2) Jaring pengaman saja: cek versi (±600 byte) tiap 2 menit,
+                        //    untuk kasus data diubah langsung dari Firebase Console.
+                        this.pollingInterval = setInterval(() => this.refreshFromServer(true), 120000);
                         if (!this.visibilityBound && typeof document !== "undefined") {
                             this.visibilityBound = true;
                             document.addEventListener("visibilitychange", () => {
                                 if (document.visibilityState === "visible") this.refreshFromServer(true);
                             });
                         }
+                    },
+
+                    startVersionListener() {
+                        if (this.versionUnsubscribe || typeof DB === "undefined" || !DB.watchDataVersion) return;
+                        this.versionUnsubscribe = DB.watchDataVersion((version) => {
+                            if (this.localVersion && version === this.localVersion) return;
+                            this.refreshFromServer(true);
+                        });
+                    },
+
+                    _scheduleRefreshRetry(delay = 10000) {
+                        if (this.retryTimer) return;
+                        this.retryTimer = setTimeout(() => {
+                            this.retryTimer = null;
+                            if (this.pendingRefresh) this.refreshFromServer(true);
+                        }, delay);
                     },
 
                     // true jika user sedang mengetik / mengedit sesuatu.
@@ -3600,8 +3621,17 @@
                     },
 
                     async refreshFromServer(isAuto = true) {
-                        if (this.isLoading) { this.pendingRefresh = true; return; }
-                        if (isAuto && this._isUserBusy()) { this.pendingRefresh = true; return; }
+                        if (this.isLoading) { this.pendingRefresh = true; this._scheduleRefreshRetry(); return; }
+                        if (isAuto && this._isUserBusy()) { this.pendingRefresh = true; this._scheduleRefreshRetry(); return; }
+                        // Cek versi dulu (hanya ±600 byte). Kalau sama, tidak perlu unduh apa pun.
+                        if (isAuto && this.tabInitialized && this.localVersion) {
+                            const remoteVersion = await DB.getDataVersion();
+                            if (remoteVersion && remoteVersion === this.localVersion) {
+                                this.lastSyncAt = Date.now();
+                                this.pendingRefresh = false;
+                                return;
+                            }
+                        }
                         await this.fetchData(false, isAuto);
                     },
 
