@@ -339,6 +339,13 @@
             /* chip angka */
             .mobile-container .bg-blue-500 { background-color: var(--chip-blue) !important; }
             .mobile-container .bg-pink-500 { background-color: var(--chip-pink) !important; }
+
+            /* Ruang kosong di bawah konten: bisa discroll sampai konten berhenti
+               di 3/4 layar, menyisakan 1/4 bawah hanya wallpaper */
+            .mobile-container > main.pb-tail {
+                padding-bottom: 25vh;
+                padding-bottom: max(25dvh, 120px) !important;
+            }
         </style>
     </head>
     <body class="bg-gray-100 antialiased">
@@ -506,7 +513,7 @@
                 </div>
             </header>
 
-            <main class="flex-grow p-4 pb-28 space-y-4 bg-[#fbfbfa]" x-cloak>
+            <main class="flex-grow p-4 pb-tail space-y-4 bg-[#fbfbfa]" x-cloak>
                 <div x-show="currentTab === 'grup' && (config.showGrup || isAdmin)" class="space-y-4">
                     <!-- ===== Kartu Hero ===== -->
                     <div class="hero-card p-4 relative overflow-hidden">
