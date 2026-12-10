@@ -269,9 +269,26 @@
             .stat-card-pink { background: var(--pink-card) !important; }
             .stat-card-gray { background: var(--gray-card) !important; }
             .app-nav {
-                background: rgba(8, 8, 8, 0.96) !important;
-                border-top: 1px solid #232323 !important;
-                backdrop-filter: blur(12px);
+                background: rgba(18, 17, 17, 0.72) !important;
+                border: 1px solid rgba(255, 255, 255, 0.09) !important;
+                border-radius: 999px !important;
+                backdrop-filter: blur(18px) saturate(150%);
+                -webkit-backdrop-filter: blur(18px) saturate(150%);
+                box-shadow:
+                    0 14px 34px rgba(0, 0, 0, 0.55),
+                    inset 0 1px 0 rgba(255, 255, 255, 0.07);
+                width: calc(100% - 32px) !important;
+                max-width: 398px !important;
+                bottom: calc(14px + env(safe-area-inset-bottom, 0px)) !important;
+                padding: 9px 6px !important;
+            }
+            .app-nav > button {
+                min-width: 56px;
+                padding: 2px 4px;
+                border-radius: 999px;
+            }
+            .app-nav > button:active {
+                background: rgba(255, 255, 255, 0.06);
             }
             .group-card {
                 background: rgba(26, 25, 25, 0.75) !important;
