@@ -2212,6 +2212,10 @@
                     isSubmittingSkor: false,
                     localVersion: 0,
                     pollingInterval: null,
+                    tabInitialized: false,
+                    pendingRefresh: false,
+                    visibilityBound: false,
+                    lastSyncAt: 0,
                     clientId: "",
                     voteCooldownUntil: 0,
                     voteCooldownTimer: null,
@@ -2340,7 +2344,7 @@
                     },
 
                     // ========== FIRESTORE DATA FETCH ==========
-                    async fetchData(isManualClick = false) {
+                    async fetchData(isManualClick = false, isAuto = false) {
                         this.isLoading = true;
                         try {
                             let result;
@@ -2351,24 +2355,16 @@
                             }
 
                             if (result.status === "success") {
-                                this.participants = result.data.participants || [];
-                                this.config = result.data.config || this.config;
-                                this._setFirstTab();
-                                this.rundown = result.data.rundown || [];
-                                this.ovtSoalList = result.data.ovtSoalList || [];
-                                this.ovtSubmitList = result.data.ovtSubmitList || [];
-                                this.ovtReviewMap = result.data.ovtReviewMap || {};
-                                this.anonMessages = result.data.anonMessages || [];
-                                this.kesanMessages = result.data.kesanMessages || [];
-                                this.kriteriaJuri = result.data.kriteriaJuri || [];
-                                this.skorGrup = result.data.skorGrup || {};
-                                this.skorGrupDetail = result.data.skorGrupDetail || {};
-                                this.skorGrupJuriMap = result.data.skorGrupJuriMap || {};
-                                this.skorGrupJuriDetail = result.data.skorGrupJuriDetail || {};
-                                this.localVersion = parseInt(this.config.dataVersion || 0);
-                                this.editBlueValue = this.config.totalBlue;
-                                this.editPinkValue = this.config.totalPink;
-                                this.calculateStats();
+                                const nextVersion = parseInt((result.data.config && result.data.config.dataVersion) || 0);
+                                // Refresh otomatis: jika tidak ada perubahan versi, jangan sentuh state/DOM sama sekali.
+                                if (isAuto && this.tabInitialized && nextVersion > 0 && nextVersion === this.localVersion) {
+                                    this.lastSyncAt = Date.now();
+                                    this.pendingRefresh = false;
+                                    return;
+                                }
+                                this._applyRemoteData(result.data);
+                                this.lastSyncAt = Date.now();
+                                this.pendingRefresh = false;
                             } else if (isManualClick) {
                                 alert("Gagal sinkronisasi: " + (result.message || "Unknown error"));
                             }
@@ -2377,6 +2373,58 @@
                             if (isManualClick) alert("Gagal sinkronisasi data dari Firebase.");
                         } finally {
                             this.isLoading = false;
+                        }
+                    },
+
+                    // Terapkan data server per bagian: hanya bagian yang benar-benar berubah yang diganti.
+                    // Bagian yang tidak berubah mempertahankan referensi objeknya, sehingga Alpine tidak
+                    // me-render ulang DOM-nya (fokus input, posisi scroll, dan draft form tetap aman).
+                    _applyRemoteData(data) {
+                        const changed = [];
+                        const setIfChanged = (key, value, fallback) => {
+                            const next = value === undefined || value === null ? (fallback === undefined ? value : fallback) : value;
+                            let same = false;
+                            try {
+                                same = JSON.stringify(this[key]) === JSON.stringify(next);
+                            } catch (e) {
+                                same = this[key] === next;
+                            }
+                            if (!same) {
+                                this[key] = next;
+                                changed.push(key);
+                            }
+                        };
+
+                        setIfChanged("participants", data.participants, []);
+                        setIfChanged("config", data.config, this.config);
+                        setIfChanged("rundown", data.rundown, []);
+                        setIfChanged("ovtSoalList", data.ovtSoalList, []);
+                        setIfChanged("ovtSubmitList", data.ovtSubmitList, []);
+                        setIfChanged("ovtReviewMap", data.ovtReviewMap, {});
+                        setIfChanged("anonMessages", data.anonMessages, []);
+                        setIfChanged("kesanMessages", data.kesanMessages, []);
+                        setIfChanged("kriteriaJuri", data.kriteriaJuri, []);
+                        setIfChanged("skorGrup", data.skorGrup, {});
+                        setIfChanged("skorGrupDetail", data.skorGrupDetail, {});
+                        setIfChanged("skorGrupJuriMap", data.skorGrupJuriMap, {});
+                        setIfChanged("skorGrupJuriDetail", data.skorGrupJuriDetail, {});
+
+                        this.localVersion = parseInt(this.config.dataVersion || 0);
+
+                        if (!this.tabInitialized) {
+                            this._setFirstTab();
+                            this.tabInitialized = true;
+                        } else {
+                            this._ensureValidTab();
+                        }
+
+                        // Nilai input pengaturan hanya disegarkan bila tidak sedang diedit admin.
+                        if (!this.editingConfig) {
+                            this.editBlueValue = this.config.totalBlue;
+                            this.editPinkValue = this.config.totalPink;
+                        }
+                        if (changed.includes("participants") || changed.includes("config")) {
+                            this.calculateStats();
                         }
                     },
 
@@ -3466,7 +3514,36 @@
 
                     startVersionPolling() {
                         if (this.pollingInterval) clearInterval(this.pollingInterval);
-                        this.pollingInterval = setInterval(async () => { if (this.isAdmin || this.isLoading) return; try { await this.fetchData(); } catch (e) { console.log("Polling error:", e); } }, 45000);
+                        // Cek perubahan tiap 30 detik. Data hanya diterapkan bila versinya berubah.
+                        this.pollingInterval = setInterval(() => this.refreshFromServer(true), 30000);
+                        if (!this.visibilityBound && typeof document !== "undefined") {
+                            this.visibilityBound = true;
+                            document.addEventListener("visibilitychange", () => {
+                                if (document.visibilityState === "visible") this.refreshFromServer(true);
+                            });
+                        }
+                    },
+
+                    // true jika user sedang mengetik / mengedit sesuatu.
+                    // Refresh otomatis ditunda agar isian yang sedang diketik tidak hilang.
+                    _isUserBusy() {
+                        if (this.editingTitle || this.editingSubtitle || this.editingHero || this.editingConfig) return true;
+                        if (this.editingMyNama || this.addingKrit || this.editingKritId) return true;
+                        if (this.editingRundownIndex >= 0 || this.isEditOvtMode) return true;
+                        if (this.editAnonBanner || this.editKesanBanner) return true;
+                        if (this.editAkunIdx >= 0) return true;
+                        if (this.ovtSubmitForm && (this.ovtSubmitForm.groupName || (this.ovtSubmitForm.answers || []).some(a => a.a1 || a.a2 || a.a3))) return true;
+                        if (this.showLogin) return true;
+                        if (this.selectedGroupDialogName) return true;
+                        const el = typeof document !== "undefined" ? document.activeElement : null;
+                        if (el && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)) return true;
+                        return false;
+                    },
+
+                    async refreshFromServer(isAuto = true) {
+                        if (this.isLoading) { this.pendingRefresh = true; return; }
+                        if (isAuto && this._isUserBusy()) { this.pendingRefresh = true; return; }
+                        await this.fetchData(false, isAuto);
                     },
 
                     calculateStats() {
@@ -3500,6 +3577,26 @@
                         };
                         if (this.isAdmin) { this.currentTab = 'grup'; return; }
                         for (const t of tabs) { if (vis[t]) { this.currentTab = t; return; } }
+                        this.currentTab = 'grup';
+                    },
+
+                    // Jangan pindahkan tab user. Hanya koreksi bila tab yang sedang dibuka tidak valid lagi.
+                    _ensureValidTab() {
+                        const vis = {
+                            grup: this.config.showGrup,
+                            rundown: this.config.showRundown,
+                            anon: this.config.showOverthink,
+                            kesan: this.config.showKesan
+                        };
+                        if (this.isAdmin) {
+                            if (this.currentTab === 'setting' || vis[this.currentTab]) return;
+                            this.currentTab = 'setting';
+                            return;
+                        }
+                        if (this.currentTab !== 'setting' && vis[this.currentTab]) return;
+                        for (const t of ['grup', 'rundown', 'anon', 'kesan']) {
+                            if (vis[t]) { this.currentTab = t; return; }
+                        }
                         this.currentTab = 'grup';
                     },
 
