@@ -13,8 +13,8 @@
         <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
         <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
         <!-- Firebase Config & DB Service -->
-        <script src="firebase-config.js"></script>
-        <script src="firebase-db.js"></script>
+        <script src="firebase-config.js?v=20261211f"></script>
+        <script src="firebase-db.js?v=20261211f"></script>
         <script
             defer
             src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"
@@ -418,6 +418,244 @@
                 padding-bottom: 25vh;
                 padding-bottom: max(25dvh, 120px) !important;
             }
+
+            /* ---------- Pembagian menu masak ---------- */
+            .masak-page {
+                position: fixed;
+                inset: 0;
+                z-index: 60;
+                background: #0b0b0b;
+                color: var(--text);
+                overflow-y: auto;
+                overscroll-behavior: contain;
+                -webkit-overflow-scrolling: touch;
+            }
+            .masak-page::-webkit-scrollbar { display: none; }
+            .masak-page { scrollbar-width: none; }
+            .masak-shell {
+                width: 100%;
+                max-width: 1180px;
+                margin: 0 auto;
+                padding: calc(14px + env(safe-area-inset-top, 0px)) 16px
+                    calc(30px + env(safe-area-inset-bottom, 0px));
+            }
+            .masak-card {
+                background: #161515;
+                border: 1px solid #2a2a2a;
+                border-radius: 18px;
+            }
+            .masak-label {
+                font-size: 10px;
+                letter-spacing: 0.14em;
+                text-transform: uppercase;
+                color: #9a9a9a;
+                font-weight: 800;
+            }
+            .masak-input,
+            .masak-select {
+                width: 100%;
+                background: #111010 !important;
+                border: 1px solid #2f2d2d !important;
+                color: #f5f5f5 !important;
+                border-radius: 10px;
+                padding: 8px 10px;
+                font-size: 13px;
+            }
+            .masak-btn {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                gap: 6px;
+                border-radius: 12px;
+                padding: 10px 14px;
+                font-size: 12px;
+                font-weight: 800;
+                transition: background-color 0.15s ease, border-color 0.15s ease;
+                cursor: pointer;
+            }
+            .masak-btn-primary { background: #f5f5f5; color: #0b0b0b; }
+            .masak-btn-primary:hover { background: #ffffff; }
+            .masak-btn-ghost {
+                background: rgba(255, 255, 255, 0.06);
+                color: #e6e6e6;
+                border: 1px solid #2f2d2d;
+            }
+            .masak-btn-ghost:hover { background: rgba(255, 255, 255, 0.11); }
+            .masak-btn-danger {
+                background: rgba(239, 68, 68, 0.14);
+                color: #fca5a5;
+                border: 1px solid rgba(239, 68, 68, 0.3);
+            }
+            .masak-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+            .masak-chip {
+                display: inline-flex;
+                align-items: center;
+                gap: 5px;
+                border-radius: 999px;
+                padding: 3px 9px;
+                font-size: 10px;
+                font-weight: 800;
+                white-space: nowrap;
+            }
+            .masak-group-row {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 10px;
+                padding: 10px 12px;
+                border-radius: 12px;
+                background: rgba(255, 255, 255, 0.03);
+                border: 1px solid #262424;
+                transition: border-color 0.15s ease, background-color 0.15s ease;
+            }
+            .masak-group-row:hover {
+                border-color: #3b3939;
+                background: rgba(255, 255, 255, 0.055);
+            }
+            .masak-wheel-wrap {
+                position: relative;
+                width: min(78vw, 340px);
+                aspect-ratio: 1;
+                margin: 0 auto;
+            }
+            .masak-wheel {
+                position: absolute;
+                inset: 0;
+                border-radius: 50%;
+                border: 8px solid #1c1b1b;
+                box-shadow:
+                    0 0 0 1px #333,
+                    0 18px 50px rgba(0, 0, 0, 0.6),
+                    inset 0 0 40px rgba(0, 0, 0, 0.55);
+                transition: transform 3.8s cubic-bezier(0.15, 0.85, 0.16, 1);
+            }
+            .masak-wheel-center {
+                position: absolute;
+                left: 50%;
+                top: 50%;
+                width: 22%;
+                height: 22%;
+                transform: translate(-50%, -50%);
+                border-radius: 50%;
+                background: #0b0b0b;
+                border: 3px solid #333;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                z-index: 2;
+                box-shadow: 0 0 20px rgba(0, 0, 0, 0.8);
+            }
+            .masak-pointer {
+                position: absolute;
+                left: 50%;
+                top: -4px;
+                transform: translateX(-50%);
+                z-index: 3;
+                width: 0;
+                height: 0;
+                border-left: 12px solid transparent;
+                border-right: 12px solid transparent;
+                border-top: 20px solid #f5f5f5;
+                filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.6));
+            }
+            .masak-wheel-label {
+                display: inline-block;
+                max-width: 92px;
+                padding: 2px 7px;
+                border-radius: 999px;
+                background: rgba(0, 0, 0, 0.72);
+                border: 1px solid rgba(255, 255, 255, 0.3);
+                font-size: 10px;
+                line-height: 1.25;
+                font-weight: 800;
+                color: #fff;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                text-align: center;
+            }
+            .masak-result {
+                border: 1px solid rgba(52, 211, 153, 0.35);
+                background: rgba(16, 185, 129, 0.12);
+                border-radius: 16px;
+            }
+            /* Spinner: di HP roda & hasil bertumpuk; di desktop hasil ke kanan. */
+            .masak-spin-layout {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                gap: 16px;
+                width: 100%;
+            }
+            .masak-spin-main {
+                width: 100%;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                gap: 12px;
+            }
+            .masak-spin-side { width: 100%; max-width: 340px; }
+            .masak-spin-placeholder { display: none; }
+            @media (min-width: 900px) {
+                .masak-spin-layout {
+                    display: grid;
+                    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+                    align-items: center;
+                    gap: 36px;
+                    max-width: 1040px;
+                    margin: 0 auto;
+                }
+                .masak-spin-layout .masak-wheel-wrap { width: min(32vw, 380px); }
+                .masak-spin-side { width: 100%; max-width: none; }
+                .masak-spin-side .masak-result { padding: 34px 26px; border-radius: 22px; }
+                .masak-spin-side .masak-result-name { font-size: 44px; line-height: 1.05; }
+                .masak-spin-placeholder { display: block; text-align: center; }
+            }
+            .masak-papan-grid {
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+                gap: 12px;
+            }
+            .papan-slot {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                border-radius: 10px;
+                padding: 8px 10px;
+                font-size: 12px;
+                font-weight: 700;
+                background: rgba(255, 255, 255, 0.04);
+                border: 1px dashed #333;
+                color: #6f6f6f;
+            }
+            .papan-slot.filled {
+                border-style: solid;
+                color: #f0f0f0;
+                background: rgba(37, 99, 235, 0.16);
+                border-color: rgba(37, 99, 235, 0.35);
+            }
+            .papan-slot.winner {
+                background: rgba(245, 158, 11, 0.16);
+                border-color: rgba(245, 158, 11, 0.4);
+                color: #fde68a;
+            }
+            .papan-slot .num {
+                width: 20px;
+                height: 20px;
+                border-radius: 999px;
+                background: rgba(255, 255, 255, 0.1);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 10px;
+                flex: 0 0 auto;
+            }
+            @media (min-width: 900px) {
+                .masak-page.papan .masak-shell {
+                    max-width: 1700px;
+                    padding: 22px 28px;
+                }
+            }
         </style>
     </head>
     <body class="bg-gray-100 antialiased">
@@ -522,6 +760,16 @@
                     </div>
                 </div>
                 <div class="flex items-center gap-2 shrink-0">
+                    <button
+                        x-show="isAdmin"
+                        @click="openMasakPage()"
+                        class="icon-circle"
+                        title="Pembagian Menu Masak"
+                    >
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+                        </svg>
+                    </button>
                     <button
                         @click="(isAdmin || isJuri) ? logout() : showLogin = true"
                         :class="(isAdmin || isJuri) ? 'text-red-400' : ''"
@@ -732,13 +980,29 @@
                         </button>
                     </div>
 
+                    <!-- Juri: menu yang dinilai & progres -->
+                    <template x-if="isJuri && (masak.juri || []).length">
+                        <div class="rounded-xl border border-indigo-500/30 bg-indigo-500/10 px-3 py-2.5 space-y-1">
+                            <template x-if="masakJuriMenu">
+                                <div>
+                                    <p class="text-[10px] font-bold uppercase tracking-wider text-indigo-300">Menu yang Anda nilai</p>
+                                    <p class="text-sm font-black text-white" x-text="masakJuriMenu.nama"></p>
+                                    <p class="text-[10px] font-bold text-gray-400" x-text="'Sudah menilai ' + masakJuriProgress.done + '/' + masakJuriProgress.total + ' grup'"></p>
+                                </div>
+                            </template>
+                            <template x-if="!masakJuriMenu">
+                                <p class="text-xs font-bold text-amber-300">Anda belum ditugaskan ke menu mana pun. Hubungi admin.</p>
+                            </template>
+                        </div>
+                    </template>
+
                     
                     <div class="space-y-2">
                         <template
-                            x-for="group in filteredGroups"
+                            x-for="group in displayGroups"
                             :key="group.groupName"
                         >
-                            <div @click="openGroupDialog(group.groupName)" class="group-card relative rounded-xl px-2.5 py-2.5 flex flex-col gap-2 transition-all cursor-pointer active:scale-[0.99]"
+                            <div @click="handleGroupCardClick(group.groupName)" class="group-card relative rounded-xl px-2.5 py-2.5 flex flex-col gap-2 transition-all cursor-pointer active:scale-[0.99]"
                                 :class="{
                                     'border-amber-500/40': group.groupName === 'PANITIA'
                                 }">
@@ -775,13 +1039,18 @@
                                     </div>
                                 </template>
                                 <div class="flex items-center justify-between gap-2">
-                                    <div class="flex items-center gap-2">
-                                        <div class="flex flex-col shrink-0 group pointer-events-none">
-                                            <div class="flex items-center gap-1">
-                                                <span class="font-bold text-sm text-gray-700 tracking-tight" x-text="group.groupName"></span>
-                                                <span x-show="group.groupName === 'PANITIA'" class="text-[8px] font-bold bg-amber-100 text-amber-700 px-1 rounded">Hidden</span>
-                                                <span x-show="isJuri && skorGrupJuriMap[group.groupName]?.includes(userEmail)" class="text-[8px] font-bold bg-emerald-100 text-emerald-700 px-1 rounded">Sudah</span>
-                                                <svg class="h-3 w-3 text-gray-300 group-hover:text-blue-400 transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                                    <div class="flex items-center gap-2 flex-1">
+                                        <div class="flex flex-col flex-1 group pointer-events-none">
+                                            <div class="flex items-center gap-1.5">
+                                                <span class="font-bold text-sm text-gray-700 tracking-tight shrink-0" x-text="group.groupName"></span>
+                                                <span x-show="group.groupName === 'PANITIA'" class="text-[8px] font-bold bg-amber-100 text-amber-700 px-1 rounded shrink-0">Hidden</span>
+                                                <span x-show="isJuri && skorGrupJuriMap[group.groupName]?.includes(userEmail)" class="text-[8px] font-bold bg-emerald-100 text-emerald-700 px-1 rounded shrink-0">Sudah</span>
+                                                <div x-show="masakBadgeCount(group.groupName) > 0" class="grid items-center gap-1 flex-1" :class="masakBadgeCount(group.groupName) > 2 ? 'grid-rows-3' : (masakBadgeCount(group.groupName) > 1 ? 'grid-rows-2' : 'grid-rows-1')" style="min-width:60px; max-width:78px;">
+                                                    <span x-show="masakIsPemenang(group.groupName)" class="justify-self-center max-w-full min-w-[46px] truncate text-center text-[8px] font-bold bg-amber-100 text-amber-700 px-1 rounded">Pemenang</span>
+                                                    <span x-show="masakCardMenu(group.groupName)" class="justify-self-center max-w-full min-w-[46px] truncate text-center text-[8px] font-bold bg-emerald-100 text-emerald-700 px-1 rounded" x-text="masakCardMenu(group.groupName)?.nama || ''"></span>
+                                                    <span x-show="masakIsMenuWinner(group.groupName)" class="justify-self-center max-w-full min-w-[46px] truncate text-center text-[8px] font-black bg-gradient-to-r from-amber-300 to-yellow-500 text-amber-950 px-1 rounded shadow-sm">Juara</span>
+                                                </div>
+                                                <svg class="h-3 w-3 shrink-0 text-gray-300 group-hover:text-blue-400 transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                                                     <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
                                                 </svg>
                                             </div>
@@ -1662,6 +1931,90 @@
                             <p class="text-[10px] text-gray-400 text-center">Otomatis tersimpan saat toggle diubah</p>
                         </div>
                     </div>
+
+                    <!-- ===== Pembagian Menu Masak ===== -->
+                    <div class="masak-settings-block space-y-3 pt-2">
+                        <div class="flex items-start justify-between gap-3">
+                            <div>
+                                <h2 class="text-base font-bold text-gray-800">Pembagian Menu Masak</h2>
+                                <p class="text-[11px] text-gray-500">Atur menu, kuota, dan nomor grup pemenang. Pemenang memilih menu lewat popup grup di tab Daftar Grup.</p>
+                            </div>
+                            <button @click="openMasakPage()" class="masak-btn masak-btn-ghost shrink-0 !px-3 !py-2">Buka Papan</button>
+                        </div>
+
+                        <div class="bg-gray-50 border border-gray-200 rounded-2xl p-4 space-y-4">
+                            <div class="flex items-center justify-between gap-3">
+                                <div>
+                                    <h4 class="text-xs font-bold text-gray-700 uppercase tracking-wide">Aktifkan Fitur</h4>
+                                    <p class="text-[11px] text-gray-400">Peserta bisa melihat menu yang sudah dipilih atau diundi</p>
+                                </div>
+                                <button @click="masakEdit.aktif = !masakEdit.aktif" :class="masakEdit.aktif ? 'bg-emerald-500' : 'bg-gray-300'" class="w-12 h-6 flex items-center rounded-full p-1 duration-300 cursor-pointer shrink-0">
+                                    <div :class="masakEdit.aktif ? 'translate-x-6' : 'translate-x-0'" class="bg-white w-4 h-4 rounded-full shadow-md transform duration-300"></div>
+                                </button>
+                            </div>
+                            <p x-show="!masak.config.aktif" class="text-[10px] font-bold text-amber-600 -mt-1">Fitur sedang nonaktif — pilihan menu di popup dan spinner belum muncul. Nyalakan lalu simpan.</p>
+
+                            <div>
+                                <label class="masak-label">Judul halaman</label>
+                                <input type="text" x-model="masakEdit.judul" class="masak-input mt-1" placeholder="Pembagian Menu Masak" />
+                            </div>
+
+                            <div class="space-y-2">
+                                <div class="flex items-center justify-between">
+                                    <label class="masak-label">Daftar Menu &amp; Kuota</label>
+                                    <button @click="addMasakMenuRow()" class="masak-btn masak-btn-ghost !py-1.5 !px-2.5 !text-[10px]">+ Menu</button>
+                                </div>
+                                <p x-show="!masakEdit.menus.length" class="text-[11px] text-gray-400">Belum ada menu. Tekan "+ Menu".</p>
+                                <template x-for="(menu, idx) in masakEdit.menus" :key="menu.uid">
+                                    <div class="flex items-center gap-2">
+                                        <input type="text" x-model="menu.nama" class="masak-input" placeholder="Nama menu" />
+                                        <input type="number" min="1" x-model.number="menu.kuota" class="masak-input !w-20 text-center" title="Kuota grup" />
+                                        <button @click="removeMasakMenuRow(idx)" class="text-red-400 hover:text-red-300 p-1 shrink-0" title="Hapus menu">
+                                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                            </svg>
+                                        </button>
+                                    </div>
+                                </template>
+                            </div>
+
+                            <div class="space-y-2 border-t border-gray-200 pt-3">
+                                <div class="flex items-center justify-between gap-2">
+                                    <label class="masak-label">Juri per Menu</label>
+                                    <span class="text-[10px] font-bold text-gray-400" x-text="masakJuriAssignedCount + '/' + (masak.menus || []).length + ' menu'"></span>
+                                </div>
+                                <p class="text-[10px] text-gray-400 leading-snug">Satu menu satu juri. Juri hanya melihat dan menilai grup di menunya. Bisa diubah kapan saja.</p>
+                                <template x-for="menu in masakEdit.menus" :key="'juri-row-' + menu.uid">
+                                    <div class="flex items-center gap-2">
+                                        <span class="flex-1 min-w-0 truncate text-xs font-bold text-gray-700" x-text="menu.nama || '(tanpa nama)'"></span>
+                                        <select class="masak-input !w-36" :disabled="!menu.id || masakLoading" x-model="masakJuriEdit[menu.id]">
+                                            <option value="">— Tanpa juri —</option>
+                                            <template x-for="akun in daftarJuriAkun" :key="'juri-opt-' + menu.uid + '-' + akun.email">
+                                                <option :value="akun.email" :disabled="masakJuriTaken(akun.email, menu.id)" x-text="akun.nama || akun.email"></option>
+                                            </template>
+                                        </select>
+                                    </div>
+                                </template>
+                                <p x-show="masakEdit.menus.some(m => !m.id)" class="text-[10px] font-bold text-amber-600">Menu baru harus disimpan dulu sebelum bisa diberi juri.</p>
+                                <p x-show="!masakJuriAssignedCount" class="text-[10px] text-gray-400">Belum ada juri ditugaskan. Selama kosong, semua juri bisa menilai semua grup seperti sebelumnya.</p>
+                                <p x-show="masakJuriMissingMenus.length" class="text-[10px] font-bold text-amber-600" x-text="'Menu belum punya juri: ' + masakJuriMissingMenus.join(', ')"></p>
+                                <button @click="saveMasakJuriAction()" :disabled="isLoading || masakLoading" class="masak-btn masak-btn-ghost w-full !py-2 !text-[11px]">Simpan Juri</button>
+                            </div>
+
+                            <div class="space-y-1.5 border-t border-gray-200 pt-3">
+                                <label class="masak-label">Nomor Grup Pemenang</label>
+                                <input type="text" x-model="masakEdit.pemenangText" class="masak-input" placeholder="Contoh: 1, 4, 10, 12" />
+                                <p class="text-[10px] text-gray-400">Pisahkan dengan koma. Grup pemenang tidak ikut spinner; pilih menunya lewat popup grup pada tab Daftar Grup.</p>
+                                <p class="text-[10px] font-bold" :class="masakEditCapacityGap > 0 ? 'text-red-500' : 'text-gray-500'" x-text="'Total grup: ' + masakTotalGroups + ' • Kapasitas menu: ' + masakEditCapacity + (masakEditCapacityGap > 0 ? ' — kurang ' + masakEditCapacityGap + ' slot, fitur belum bisa diaktifkan' : '')"></p>
+                            </div>
+
+                            <div class="flex flex-wrap gap-2 border-t border-gray-200 pt-3">
+                                <button @click="saveMasakSetupAction()" :disabled="isLoading || masakLoading" class="masak-btn masak-btn-primary flex-1">Simpan Pengaturan</button>
+                                <button @click="resetMasakAction('assign')" :disabled="isLoading || masakLoading" class="masak-btn masak-btn-danger">Reset Pembagian</button>
+                            </div>
+                            <p class="text-[10px] text-gray-400 text-center">Menu &amp; pemenang terkunci setelah pembagian dimulai. Reset dulu untuk mengubah.</p>
+                        </div>
+                    </div>
                 </div>
             </main>
 
@@ -1795,7 +2148,7 @@
 
                 <button
                     x-show="isAdmin"
-                    @click="currentTab = 'setting'"
+                    @click="openSettingsTab()"
                     :class="currentTab === 'setting' ? 'text-white font-bold' : 'text-[#5f5f5f]'"
                     class="flex flex-col items-center gap-0.5 transition-colors"
                 >
@@ -2098,6 +2451,7 @@
                             <p class="text-[10px] font-bold uppercase tracking-wide text-blue-500" x-text="dialogView === 'board' ? 'Board Penilaian' : 'Detail Grup'"></p>
                             <h3 class="text-lg font-black text-gray-900" x-text="selectedGroupDialogName"></h3>
                             <p class="text-xs font-semibold text-gray-400" x-text="getGroupMembers(selectedGroupDialogName).length + ' org'"></p>
+                            <span x-show="masakIsMenuWinner(selectedGroupDialogName)" class="inline-flex items-center gap-1 mt-1 text-[9px] font-black uppercase tracking-wider bg-gradient-to-r from-amber-300 to-yellow-500 text-amber-950 px-2 py-0.5 rounded-full shadow-sm">Juara Menu</span>
                         </div>
                         <div class="flex items-center gap-2">
                             <button x-show="isAdmin && dialogView !== 'board'" @click="dialogView = 'board'" class="rounded-xl bg-indigo-50 p-2 text-indigo-600 hover:bg-indigo-100 transition-colors" title="Board Penilaian">
@@ -2120,6 +2474,30 @@
 
                     <!-- DETAIL VIEW -->
                     <div x-show="dialogView === 'detail'" class="space-y-4">
+                    <!-- Admin: pilih menu untuk grup pemenang -->
+                    <div x-show="masakPickVisible(selectedGroupDialogName)" class="rounded-2xl border border-white/10 bg-white/[0.03] px-3 py-3 space-y-2">
+                        <p class="text-[9px] uppercase tracking-[0.18em] text-[#9a9a9a] font-semibold">Pilih Menu Pemenang</p>
+                        <div class="grid grid-cols-2 gap-2">
+                            <template x-for="menu in masak.menus" :key="'dlg-' + menu.key">
+                                <button
+                                    @click="chooseMasakMenu(selectedGroupDialogName, menu)"
+                                    :disabled="masakUsed(menu.id) >= menu.kuota || masakLoading"
+                                    class="rounded-lg border px-2.5 py-2 text-[11px] font-bold text-center transition-colors disabled:opacity-40"
+                                    :class="masakUsed(menu.id) >= menu.kuota
+                                        ? 'border-white/5 bg-white/[0.02] text-gray-600'
+                                        : 'border-white/10 bg-white/[0.05] text-white hover:bg-white/[0.12] active:scale-[0.99]'"
+                                    x-text="menu.nama"
+                                ></button>
+                            </template>
+                        </div>
+                    </div>
+                    <!-- Menu masak yang sudah dipilih / diundi -->
+                    <template x-if="masakPublicMenu(selectedGroupDialogName)">
+                        <div class="rounded-2xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-center">
+                            <p class="text-[10px] font-bold uppercase tracking-[0.16em] text-emerald-300">Menu Masak</p>
+                            <p class="text-xl font-black text-white leading-tight mt-1" x-text="masakPublicMenu(selectedGroupDialogName).nama"></p>
+                        </div>
+                    </template>
                     <!-- SKOR total -->
                     <template x-if="config.showJuri || isAdmin || isJuri">
                         <div class="text-center">
@@ -2150,7 +2528,7 @@
                     </div>
 
                     <!-- Juri: Form nilai (besar & lega) -->
-                    <div x-show="isJuri && config.showJuri && selectedGroupDialogName !== 'PANITIA'" class="pt-4 space-y-3">
+                    <div x-show="isJuri && config.showJuri && selectedGroupDialogName !== 'PANITIA' && juriCanScore(selectedGroupDialogName)" class="pt-4 space-y-3">
                         <div class="flex items-center justify-between">
                             <p class="text-base font-black text-gray-800">Berikan Nilai</p>
                             <span x-show="skorGrupJuriMap[selectedGroupDialogName]?.includes(userEmail)" class="text-[11px] font-bold text-emerald-500 bg-emerald-500/15 px-2.5 py-1 rounded-full">Sudah menilai</span>
@@ -2212,6 +2590,34 @@
                             </div>
                         </template>
 
+                        <!-- Admin: form nilai ada di board agar total skor tetap terlihat -->
+                        <div x-show="isAdmin && config.showJuri && selectedGroupDialogName !== 'PANITIA' && juriCanScore(selectedGroupDialogName)" class="pt-2 space-y-3 border-t border-gray-200">
+                            <div class="flex items-center justify-between">
+                                <p class="text-base font-black text-gray-800">Berikan Nilai</p>
+                                <span x-show="skorGrupJuriMap[selectedGroupDialogName]?.includes(userEmail)" class="text-[11px] font-bold text-emerald-500 bg-emerald-500/15 px-2.5 py-1 rounded-full">Sudah menilai</span>
+                            </div>
+                            <p x-show="(masak.juri || []).length" class="text-[10px] font-bold text-amber-600 leading-snug">Anda mengisi sebagai admin (cadangan). Nilai atas nama akun admin.</p>
+                            <template x-for="krit in kriteriaJuri" :key="'board-' + krit.id">
+                                <div class="flex items-center justify-between gap-3 rounded-2xl border border-gray-200 bg-gray-50 px-4 py-3">
+                                    <div class="min-w-0">
+                                        <p class="text-[15px] font-bold text-gray-800 leading-snug" x-text="krit.name"></p>
+                                        <p class="text-[11px] font-semibold text-gray-400 mt-0.5" x-text="'Bobot ' + krit.weight + '%'"></p>
+                                    </div>
+                                    <input
+                                        type="number"
+                                        inputmode="numeric"
+                                        min="0"
+                                        max="100"
+                                        class="juri-score-input"
+                                        x-model="inputSkor[selectedGroupDialogName + '_' + krit.id]"
+                                        :placeholder="(skorGrupJuriDetail[selectedGroupDialogName] && skorGrupJuriDetail[selectedGroupDialogName][userEmail] && skorGrupJuriDetail[selectedGroupDialogName][userEmail].krit[krit.id] !== undefined) ? skorGrupJuriDetail[selectedGroupDialogName][userEmail].krit[krit.id] : '0'"
+                                    />
+                                </div>
+                            </template>
+                            <p class="text-[11px] text-gray-400 leading-snug">Isi angka 0–100 pada setiap kriteria, lalu tekan tombol di bawah.</p>
+                            <button @click="submitSkorJuri(selectedGroupDialogName)" :disabled="isLoading" class="juri-score-btn w-full bg-indigo-600 text-white font-black hover:bg-indigo-700 transition-colors disabled:opacity-50" x-text="skorGrupJuriMap[selectedGroupDialogName]?.includes(userEmail) ? 'Perbarui Nilai' : 'Kirim Nilai'"></button>
+                        </div>
+
                         <template x-if="skorGrupJuriDetail[selectedGroupDialogName]">
                             <div class="space-y-2">
                                 <template x-for="(jd, juri) in skorGrupJuriDetail[selectedGroupDialogName]" :key="juri">
@@ -2234,6 +2640,153 @@
                         <p x-show="!skorGrupJuriDetail[selectedGroupDialogName]" class="text-[10px] text-gray-400 text-center py-2">Belum ada penilaian untuk grup ini.</p>
                     </div>
                     </div>
+                </div>
+            </div>
+
+            <!-- ================= HALAMAN PEMBAGIAN MENU ================= -->
+            <div
+                x-show="showMasakPage || masakRemote"
+                x-cloak
+                class="masak-page papan"
+            >
+                <div class="masak-shell">
+                    <!-- Bar atas -->
+                    <div class="flex items-center justify-between gap-3 mb-4">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <button @click="closeMasakPage()" x-show="!masakRemote" class="icon-circle shrink-0" title="Kembali">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+                                </svg>
+                            </button>
+                            <div class="min-w-0">
+                                <p class="masak-label">Pembagian Menu</p>
+                                <h2 class="text-base sm:text-lg font-black text-white truncate" x-text="masak.config.judul || 'Pembagian Menu Masak'"></h2>
+                            </div>
+                        </div>
+                        <span class="text-[9px] font-black text-gray-600 shrink-0 select-none" title="Versi tampilan">v6</span>
+                    </div>
+
+                    <!-- Belum ada menu -->
+                    <div x-show="!masak.menus.length" class="masak-card p-8 text-center space-y-3">
+                        <p class="text-sm font-bold text-white">Menu belum diatur</p>
+                        <p class="text-[11px] text-gray-400">Buka Pengaturan untuk mengisi nama menu, kuota, dan nomor grup pemenang.</p>
+                        <button @click="openMasakSettings()" class="masak-btn masak-btn-primary">Buka Pengaturan</button>
+                    </div>
+
+                    <!-- ============ PAPAN PEMBAGIAN MENU (PROYEKTOR) ============ -->
+                    <div x-show="masak.menus.length && !masakSpinnerGroup && !masakRemote" class="space-y-4">
+                        <div class="flex items-end justify-between gap-4">
+                            <div>
+                                <p class="masak-label">Papan Pembagian Menu</p>
+                                <h1 class="text-2xl sm:text-3xl font-black text-white leading-tight" x-text="masak.config.judul || 'Pembagian Menu Masak'"></h1>
+                            </div>
+                            <div class="text-right shrink-0">
+                                <p class="text-[11px] font-bold text-gray-400" x-text="masakPhaseLabel"></p>
+                                <p class="text-sm font-black text-white" x-text="masakAssignedCount + ' / ' + masakTotalGroups + ' grup'"></p>
+                            </div>
+                        </div>
+                        <div class="masak-papan-grid">
+                            <template x-for="menu in masak.menus" :key="'p-' + menu.key">
+                                <div class="masak-card p-3 flex flex-col">
+                                    <div class="flex items-baseline justify-between gap-2 pb-2 border-b border-white/10">
+                                        <h3 class="text-base font-black leading-tight" x-text="menu.nama"></h3>
+                                        <span class="text-[11px] font-black shrink-0" :class="masakUsed(menu.id) >= menu.kuota ? 'text-red-400' : 'text-emerald-400'" x-text="masakUsed(menu.id) + '/' + menu.kuota"></span>
+                                    </div>
+                                    <div class="space-y-1.5 mt-2">
+                                        <template x-for="slot in masakPapanSlots(menu.id)" :key="slot.key">
+                                            <div class="papan-slot" :class="slot.filled ? (slot.winner ? 'filled winner' : 'filled') : ''">
+                                                <span class="num" x-text="slot.num"></span>
+                                                <span class="truncate" x-text="slot.label"></span>
+                                            </div>
+                                        </template>
+                                    </div>
+                                </div>
+                            </template>
+                        </div>
+
+                        <!-- Juara per menu untuk layar proyektor -->
+                        <template x-if="(config.showJuri || isAdmin || isJuri) && masakHasPodium">
+                            <div class="space-y-2 pt-2">
+                                <p class="masak-label text-center">Juara per Menu</p>
+                                <div class="grid gap-3" style="grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));">
+                                    <template x-for="menu in masak.menus" :key="'podium-' + menu.key">
+                                        <template x-if="masakMenuPodium(menu.id).length">
+                                            <div class="masak-card p-3">
+                                                <p class="text-sm font-black text-white text-center leading-tight truncate" x-text="menu.nama"></p>
+                                                <div class="flex items-end justify-center gap-2 mt-3">
+                                                    <template x-for="slot in masakPodiumSlots(menu.id)" :key="'podium-' + menu.id + '-' + slot.rank">
+                                                        <div class="flex-1 min-w-0 text-center">
+                                                            <p class="text-[9px] font-bold text-gray-300 truncate" x-text="slot.name"></p>
+                                                            <p class="text-[9px] font-black text-emerald-300" x-text="slot.skor"></p>
+                                                            <div class="mt-1 rounded-t-md flex items-start justify-center pt-1.5" :style="'height:' + slot.height + 'px; background:' + slot.color">
+                                                                <span class="text-sm font-black text-black/70" x-text="slot.rank"></span>
+                                                            </div>
+                                                        </div>
+                                                    </template>
+                                                </div>
+                                            </div>
+                                        </template>
+                                    </template>
+                                </div>
+                            </div>
+                        </template>
+                    </div>
+
+                    <!-- ============ HALAMAN SPINNER ============ -->
+                    <div x-show="masakRemote || masakSpinnerGroup" class="space-y-4">
+                        <div class="masak-spin-layout">
+                            <div class="masak-spin-main">
+                                <div class="text-center">
+                                    <p class="masak-label">Undian Menu</p>
+                                    <h2 class="text-3xl font-black text-white leading-tight" x-text="masakRemote ? masakRemoteGroup : masakSpinnerGroup"></h2>
+                                </div>
+
+                                <div class="masak-wheel-wrap">
+                                    <div class="masak-pointer"></div>
+                                    <div class="masak-wheel" :style="masakWheelStyle + ' transform: rotate(' + masakWheelRotation + 'deg); transition: ' + masakWheelTransition">
+                                        <template x-for="(menu, i) in masakWheelMenus" :key="'wl-' + menu.key">
+                                            <div class="absolute inset-0 pointer-events-none" :style="'transform: rotate(' + masakWheelLabelAngle(i) + 'deg)'">
+                                                <div class="absolute left-1/2 top-[8%] -translate-x-1/2">
+                                                    <span class="masak-wheel-label" :style="masakWheelLabelStyle(i)" x-text="menu.nama"></span>
+                                                </div>
+                                            </div>
+                                        </template>
+                                    </div>
+                                    <div class="masak-wheel-center">
+                                        <span class="text-[10px] font-black text-gray-400" x-text="masakSpinning ? '...' : 'SPIN'"></span>
+                                    </div>
+                                </div>
+
+                                <div x-show="masakSpinError" class="rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-center text-xs font-bold text-red-300" x-text="masakSpinError"></div>
+                            </div>
+
+                            <div class="masak-spin-side">
+                                <div x-show="!masakSpinResult" class="masak-spin-placeholder rounded-2xl border border-dashed border-white/15 px-6 py-10">
+                                    <p class="masak-label">Hasil Undian</p>
+                                    <p class="text-sm font-bold text-gray-500">Menunggu hasil…</p>
+                                </div>
+                                <div x-show="masakSpinResult" class="masak-result px-4 py-4 text-center space-y-1">
+                                    <p class="masak-label text-emerald-300">Hasil Undian</p>
+                                    <p class="masak-result-name text-3xl font-black text-white leading-tight" x-text="masakSpinResult ? masakSpinResult.menuNama : ''"></p>
+                                    <p class="text-[11px] font-bold text-gray-400" x-text="masakSpinResult ? ('Urutan undian #' + masakSpinResult.urutan) : ''"></p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-col items-center gap-2 pt-1">
+                            <button x-show="!masakRemote && !masakSpinResult" @click="runMasakSpin()" :disabled="masakSpinning || !masakWheelAvailable" class="masak-btn masak-btn-primary !px-6 !py-3 !text-sm">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v6h6M20 20v-6h-6" />
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M20 8A8 8 0 006.6 5.6L4 10m16 4l-2.6 4.4A8 8 0 014 16" />
+                                </svg>
+                                <span x-text="masakSpinning ? 'Memutar...' : 'Putar Roda'"></span>
+                            </button>
+                            <button x-show="!masakRemote && masakSpinResult && !masakIsPemenang(masakSpinnerGroup)" @click="undoMasakGroupAction(masakSpinnerGroup)" :disabled="masakLoading" class="masak-btn masak-btn-danger !px-3 !py-1.5 !text-[10px]">Batalkan Undian</button>
+                        </div>
+                    </div>
+
+                    <p class="text-center text-[9px] font-bold text-gray-700 pt-4 select-none"
+                        x-text="masakLiveSeen ? 'sinkron live aktif' : 'menunggu sinkron live'"></p>
                 </div>
             </div>
         </div>
@@ -2323,6 +2876,42 @@
                     dialogView: "detail",
                     copiedGroupName: "",
                     rundownBusyIndex: -1,
+
+                    // ===== Pembagian menu masak =====
+                    masak: {
+                        config: { aktif: false, judul: "Pembagian Menu Masak", diperbarui: 0 },
+                        menus: [], pemenang: [], undian: [], juri: [],
+                        live: { grup: "", status: "", menuId: "", menuNama: "", urutan: 0, mulai: 0, pembuka: "", diperbarui: 0 }
+                    },
+                    masakUnsubscribe: null,
+                    masakLiveUnsubscribe: null,
+                    showMasakPage: false,
+                    masakEdit: { aktif: false, judul: "", menus: [], pemenangText: "" },
+                    masakJuriEdit: {},
+                    masakEditUid: 0,
+                    masakLoading: false,
+                    masakSpinnerGroup: "",
+                    masakSpinning: false,
+                    masakSpinResult: null,
+                    masakSpinError: "",
+                    masakWheelRotation: 0,
+                    masakWheelTransition: 'transform 0.7s ease',
+                    _masakWheelRaf: null,
+                    masakRemote: false,
+                    masakRemoteGroup: "",
+                    masakRemoteMulai: 0,
+                    masakRemoteDone: false,
+                    masakRemoteHideTimer: null,
+                    _masakRemoteResultLive: null,
+                    _masakLiveMulai: 0,
+                    _masakLiveClearTimer: null,
+                    masakLivePollTimer: null,
+                    _masakPollBusy: false,
+                    masakLiveSeen: false,
+                    _masakRemoteSig: "",
+                    // Identitas per tab untuk menandai perangkat pembuka spinner.
+                    masakLiveId: "live-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8),
+                    masakWheelColors: ["#2563eb", "#db2777", "#f59e0b", "#10b981", "#8b5cf6", "#ef4444", "#06b6d4", "#f97316", "#84cc16", "#eab308"],
 
                     config: {
                         title: "Memuat Judul...",
@@ -2420,6 +3009,7 @@
                         this.loadKesanDraft();
                         this.fetchData();
                         this.startVersionPolling();
+                        this.startMasakListener();
                         this.loadDaftarAkun();
                     },
 
@@ -2511,6 +3101,10 @@
                         setIfChanged("skorGrupDetail", data.skorGrupDetail, {});
                         setIfChanged("skorGrupJuriMap", data.skorGrupJuriMap, {});
                         setIfChanged("skorGrupJuriDetail", data.skorGrupJuriDetail, {});
+                        if (data.masak !== undefined) setIfChanged("masak", data.masak, this.masak);
+                        if (!this.masakEdit.menus.length && ((this.masak.menus || []).length || (this.masak.pemenang || []).length)) {
+                            this._syncMasakEditFromServer(true);
+                        }
 
                         this.localVersion = parseInt(this.config.dataVersion || 0);
 
@@ -2809,6 +3403,10 @@
 
                     // ========== SKOR JURI ==========
                     async submitSkorJuri(groupName) {
+                        if (!this.juriCanScore(groupName)) {
+                            alert("Anda hanya bisa menilai grup yang ada di menu Anda.");
+                            return;
+                        }
                         const scores = {};
                         for (let krit of this.kriteriaJuri) {
                             let key = groupName + '_' + krit.id;
@@ -3233,7 +3831,14 @@
                             return groups;
                         }, {});
                         const groupsArr = Object.keys(groupObj).map(key => ({ groupName: key, members: groupObj[key] }));
-                        groupsArr.sort((a, b) => {
+                        let visibleGroups = groupsArr;
+                        // Juri per menu: bila pemetaan sudah diisi, juri hanya melihat
+                        // grup-grup dari menu yang dipegangnya. Tanpa menu -> kosong.
+                        if (this.isJuri && (this.masak.juri || []).length) {
+                            const myMenuId = this.masakJuriMenuId;
+                            visibleGroups = groupsArr.filter(g => !!myMenuId && this.masakGroupMenuId(g.groupName) === myMenuId);
+                        }
+                        visibleGroups.sort((a, b) => {
                             if (a.groupName === 'PANITIA') return 1;
                             if (b.groupName === 'PANITIA') return -1;
                             const sA = (this.config.showJuri || this.isAdmin) ? (this.skorGrup[a.groupName] || 0) : 0;
@@ -3241,7 +3846,204 @@
                             if (sA !== sB) return sB - sA;
                             return a.groupName.localeCompare(b.groupName, undefined, { numeric: true });
                         });
-                        return groupsArr;
+                        return visibleGroups;
+                    },
+
+                    // Urutan tampilan daftar grup saat fitur pembagian menu aktif:
+                    // pemenang dulu (nomor kecil ke besar), lalu non-pemenang, PANITIA terakhir.
+                    get displayGroups() {
+                        const groups = this.filteredGroups;
+                        if (!this.masak || !this.masak.menus || !this.masak.menus.length) return groups;
+                        const winners = new Set((this.masak.pemenang || []).map(p => p.grup));
+                        const rank = (g) => g.groupName === 'PANITIA' ? 3 : (winners.has(g.groupName) ? 0 : 1);
+                        return groups.slice().sort((a, b) => {
+                            const ra = rank(a), rb = rank(b);
+                            if (ra !== rb) return ra - rb;
+                            return this._numGroup(a.groupName) - this._numGroup(b.groupName) ||
+                                a.groupName.localeCompare(b.groupName, undefined, { numeric: true });
+                        });
+                    },
+
+                    _numGroup(name) {
+                        const m = String(name || '').match(/\d+/g);
+                        return m && m.length ? parseInt(m[m.length - 1], 10) : 999999;
+                    },
+
+                    // ===== Getter pembagian menu =====
+                    get masakPemenangDone() {
+                        return (this.masak.pemenang || []).filter(p => !!p.menuId).length;
+                    },
+                    get masakNonPemenangGroups() {
+                        const winners = new Set((this.masak.pemenang || []).map(p => p.grup));
+                        const groups = [...new Set(this.participants
+                            .filter(p => p.group && p.group !== 'PANITIA')
+                            .map(p => p.group))];
+                        return groups.filter(g => !winners.has(g)).sort((a, b) => this._numGroup(a) - this._numGroup(b));
+                    },
+                    get masakTotalGroups() {
+                        return new Set(this.participants
+                            .filter(p => p.group && p.group !== 'PANITIA')
+                            .map(p => p.group)).size;
+                    },
+                    get masakAssignedCount() {
+                        return (this.masak.pemenang || []).filter(p => !!p.menuId).length +
+                            (this.masak.undian || []).filter(u => !!u.menuId).length;
+                    },
+                    get masakPhase() {
+                        if (!this.masak.menus || !this.masak.menus.length) return 'setup';
+                        if ((this.masak.pemenang || []).some(p => !p.menuId)) return 'pemenang';
+                        return 'undian';
+                    },
+                    get masakPhaseLabel() {
+                        if (this.masakPhase === 'setup') return 'Belum diatur';
+                        if (this.masakPhase === 'pemenang') return 'Pemenang memilih';
+                        const left = this.masakNonPemenangGroups.filter(g => !this.masakUndianFor(g));
+                        return left.length ? 'Spinner' : 'Selesai';
+                    },
+                    get masakEditCapacity() {
+                        return (this.masakEdit.menus || []).reduce((sum, m) => sum + (parseInt(m.kuota, 10) || 0), 0);
+                    },
+                    get masakEditCapacityGap() {
+                        return Math.max(0, this.masakTotalGroups - this.masakEditCapacity);
+                    },
+                    // ===== Juri per menu =====
+                    get masakJuriMenuId() {
+                        if (!this.userEmail) return '';
+                        const email = this.userEmail.toString().trim().toLowerCase();
+                        const found = (this.masak.juri || []).find(j => j.email.toString().trim().toLowerCase() === email);
+                        return found ? found.menuId : '';
+                    },
+                    get masakJuriMenu() {
+                        return this.masakJuriMenuId ? this.masakMenuById(this.masakJuriMenuId) : null;
+                    },
+                    get daftarJuriAkun() {
+                        const list = (this.daftarAkun || []).filter(a => a.role === 'juri' && a.email);
+                        // Pastikan juri yang sudah dipetakan tetap muncul walau daftar akun belum termuat.
+                        (this.masak.juri || []).forEach(j => {
+                            if (!list.some(a => a.email && a.email.toString().trim().toLowerCase() === j.email.toString().trim().toLowerCase())) {
+                                list.push({ email: j.email, nama: j.nama || j.email, role: 'juri' });
+                            }
+                        });
+                        return list.sort((a, b) => (a.nama || a.email).localeCompare(b.nama || b.email, undefined, { numeric: true }));
+                    },
+                    masakJuriEmailFor(menuId) {
+                        const found = (this.masak.juri || []).find(j => j.menuId === menuId);
+                        return found ? found.email : '';
+                    },
+                    masakJuriTaken(email, menuId) {
+                        if (!email) return false;
+                        const key = email.toString().trim().toLowerCase();
+                        return (this.masak.juri || []).some(j =>
+                            j.menuId !== menuId && j.email.toString().trim().toLowerCase() === key);
+                    },
+                    get masakJuriAssignedCount() {
+                        return (this.masak.juri || []).length;
+                    },
+                    get masakJuriMissingMenus() {
+                        if (!(this.masak.juri || []).length) return [];
+                        return (this.masak.menus || []).filter(m => !this.masakJuriEmailFor(m.id)).map(m => m.nama);
+                    },
+                    masakGroupMenuId(name) {
+                        const menu = this.masakGroupMenu(name);
+                        return menu ? menu.id : '';
+                    },
+                    // Juri boleh menilai bila belum ada pemetaan (perilaku lama),
+                    // atau grup tersebut berada di menu yang dipegangnya. Admin selalu boleh.
+                    juriCanScore(name) {
+                        if (!name || name === 'PANITIA') return false;
+                        if (this.isAdmin) return true;
+                        if (!this.isJuri) return false;
+                        if (!(this.masak.juri || []).length) return true;
+                        const myMenuId = this.masakJuriMenuId;
+                        return !!myMenuId && this.masakGroupMenuId(name) === myMenuId;
+                    },
+                    get masakJuriProgress() {
+                        const myMenuId = this.masakJuriMenuId;
+                        if (!myMenuId) return { done: 0, total: 0 };
+                        const groups = this.masakGroupNamesForMenu(myMenuId);
+                        const email = (this.userEmail || '').toString().trim().toLowerCase();
+                        const done = groups.filter(g =>
+                            (this.skorGrupJuriMap[g] || []).some(e => e.toString().trim().toLowerCase() === email)).length;
+                        return { done, total: groups.length };
+                    },
+                    masakGroupNamesForMenu(menuId) {
+                        if (!menuId) return [];
+                        const names = [...new Set(this.participants
+                            .filter(p => p.group && p.group !== 'PANITIA')
+                            .map(p => p.group))];
+                        return names
+                            .filter(g => this.masakGroupMenuId(g) === menuId)
+                            .sort((a, b) => this._numGroup(a) - this._numGroup(b));
+                    },
+                    // Peringkat 1-3 di dalam satu menu (hanya grup yang sudah dinilai).
+                    masakMenuPodium(menuId) {
+                        if (!menuId) return [];
+                        const scored = this.masakGroupNamesForMenu(menuId)
+                            .filter(g => this.skorGrup[g])
+                            .map(g => ({ name: g, skor: parseFloat(this.skorGrup[g]) || 0 }))
+                            .sort((a, b) => (b.skor - a.skor) || (this._numGroup(a.name) - this._numGroup(b.name)));
+                        return scored.slice(0, 3).map((g, i) => ({ name: g.name, skor: g.skor, rank: i + 1 }));
+                    },
+                    masakMenuWinner(menuId) {
+                        return this.masakMenuPodium(menuId)[0] || null;
+                    },
+                    masakIsMenuWinner(name) {
+                        if (!(this.config.showJuri || this.isAdmin || this.isJuri)) return false;
+                        if (!this.isAdmin && !this.isJuri && !(this.masak.config && this.masak.config.aktif)) return false;
+                        const menu = this.masakGroupMenu(name);
+                        if (!menu) return false;
+                        const top = this.masakMenuWinner(menu.id);
+                        return !!top && top.name === name;
+                    },
+                    get masakHasPodium() {
+                        return (this.masak.menus || []).some(m => this.masakMenuPodium(m.id).length > 0);
+                    },
+                    // Susunan podium 2-1-3 agar juara di tengah dan lebih tinggi.
+                    masakPodiumSlots(menuId) {
+                        const podium = this.masakMenuPodium(menuId);
+                        if (!podium.length) return [];
+                        const heights = { 1: 92, 2: 64, 3: 48 };
+                        const colors = {
+                            1: 'linear-gradient(180deg,#FFE55C,#E6B800)',
+                            2: 'linear-gradient(180deg,#EDEDED,#BDBDBD)',
+                            3: 'linear-gradient(180deg,#E0A060,#A05A1F)'
+                        };
+                        return [2, 1, 3].map(rank => {
+                            const row = podium.find(p => p.rank === rank);
+                            if (!row) return null;
+                            return { rank, name: row.name, skor: row.skor, height: heights[rank], color: colors[rank] };
+                        }).filter(Boolean);
+                    },
+                    get masakWheelMenus() {
+                        return this.masak.menus || [];
+                    },
+                    get masakWheelAvailable() {
+                        return (this.masak.menus || []).some(m => this.masakUsed(m.id) < m.kuota);
+                    },
+                    get masakWheelStyle() {
+                        const menus = this.masak.menus || [];
+                        if (!menus.length) return 'background:#1a1919;';
+                        const seg = 360 / menus.length;
+                        const stops = menus.map((menu, i) => {
+                            const color = this.masakUsed(menu.id) >= menu.kuota ? '#262424' : this.masakWheelColor(i);
+                            return color + ' ' + (i * seg) + 'deg ' + ((i + 1) * seg) + 'deg';
+                        });
+                        return 'background: conic-gradient(' + stops.join(',') + ');';
+                    },
+
+                    masakWheelColor(i) {
+                        return this.masakWheelColors[i % this.masakWheelColors.length];
+                    },
+                    masakWheelLabelAngle(i) {
+                        const n = Math.max(1, (this.masak.menus || []).length);
+                        return (i + 0.5) * (360 / n);
+                    },
+                    // Label nama menu tetap mendatar: putaran wadah dibatalkan
+                    // oleh putaran balik sebesar sudut segmen + rotasi roda.
+                    masakWheelLabelStyle(i) {
+                        const n = Math.max(1, (this.masak.menus || []).length);
+                        const counter = -((i + 0.5) * (360 / n) + this.masakWheelRotation);
+                        return 'transform: rotate(' + counter + 'deg); transition: ' + this.masakWheelTransition;
                     },
 
                     groupRank(name) {
@@ -3638,6 +4440,72 @@
                         });
                     },
 
+                    // Listener realtime khusus node pembagian menu.
+                    startMasakListener() {
+                        if (typeof DB === "undefined") return;
+                        if (!this.masakUnsubscribe && DB.watchMasak) {
+                            this.masakUnsubscribe = DB.watchMasak((masak) => {
+                                if (!masak) return;
+                                try {
+                                    if (JSON.stringify(this.masak) === JSON.stringify(masak)) return;
+                                } catch (e) { /* lanjut */ }
+                                this.masak = masak;
+                                // Jalur cadangan: Live ikut terbaca lewat listener Masak,
+                                // jadi spinner tetap sampai walau listener Live gagal.
+                                this._applyMasakLive(masak.live);
+                            });
+                        }
+                        // Node Live punya listener sendiri agar overlay spinner selalu
+                        // diterima semua perangkat (papan, peserta, juri).
+                        if (!this.masakLiveUnsubscribe && DB.watchMasakLive) {
+                            this.masakLiveUnsubscribe = DB.watchMasakLive((live) => {
+                                this._applyMasakLive(live);
+                            });
+                        }
+                        this._startMasakLiveWatchdog();
+                    },
+
+                    // Pengawas status Live: polling ringan + cek ulang saat tab kembali
+                    // aktif. Ini yang menyelamatkan papan bila koneksi realtime sempat
+                    // putus atau listener tidak terpasang (mis. file lama tercache).
+                    _startMasakLiveWatchdog() {
+                        if (this.masakLivePollTimer) return;
+                        this.masakLivePollTimer = setInterval(() => { this._pollMasakLive(); }, 2000);
+                        const wake = () => { this._pollMasakLive(true); };
+                        if (typeof window !== "undefined") {
+                            window.addEventListener("focus", wake);
+                            window.addEventListener("online", wake);
+                            window.addEventListener("pageshow", wake);
+                        }
+                        if (typeof document !== "undefined") {
+                            document.addEventListener("visibilitychange", () => {
+                                if (document.visibilityState === "visible") wake();
+                            });
+                        }
+                    },
+                    async _pollMasakLive(force = false) {
+                        if (this._masakPollBusy) return;
+                        if (!force && !this.isAdmin && !this.isJuri && !this.showMasakPage && !this.masakRemote) return;
+                        if (typeof DB === "undefined") return;
+                        this._masakPollBusy = true;
+                        const timeout = (p, ms) => Promise.race([
+                            p,
+                            new Promise(resolve => setTimeout(() => resolve(null), ms))
+                        ]);
+                        try {
+                            let live = null;
+                            // REST dulu: tidak bergantung pada koneksi realtime SDK.
+                            if (typeof DB.getMasakLiveHttp === "function") {
+                                live = await timeout(DB.getMasakLiveHttp(), 2500);
+                            }
+                            if (!live && typeof DB.getMasakLive === "function") {
+                                live = await timeout(DB.getMasakLive(), 2500);
+                            }
+                            if (live) this._applyMasakLive(live);
+                        } catch (e) { /* abaikan */ }
+                        finally { this._masakPollBusy = false; }
+                    },
+
                     _scheduleRefreshRetry(delay = 10000) {
                         if (this.retryTimer) return;
                         this.retryTimer = setTimeout(() => {
@@ -3657,6 +4525,7 @@
                         if (this.ovtSubmitForm && (this.ovtSubmitForm.groupName || (this.ovtSubmitForm.answers || []).some(a => a.a1 || a.a2 || a.a3))) return true;
                         if (this.showLogin) return true;
                         if (this.selectedGroupDialogName) return true;
+                        if (this.showMasakPage || this.masakSpinning || this.masakRemote) return true;
                         const el = typeof document !== "undefined" ? document.activeElement : null;
                         if (el && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)) return true;
                         return false;
@@ -3698,6 +4567,592 @@
 
                     openGroupDialog(groupName) { this.selectedGroupDialogName = groupName; },
 
+                    // Klik kartu grup: pemenang membuka detail biasa; grup non-pemenang
+                    // saat fase undian langsung membuka halaman spinner penuh.
+                    handleGroupCardClick(name) {
+                        const configured = (this.masak.menus || []).length > 0;
+                        const active = !!(this.masak && this.masak.config && this.masak.config.aktif);
+                        if (this.isAdmin && name !== 'PANITIA' && configured && !this.masakIsPemenang(name)) {
+                            if (!active) {
+                                alert('Fitur Pembagian Menu masih nonaktif. Buka tab Settings, nyalakan "Aktifkan Fitur", lalu simpan.');
+                            } else if (this.masakPhase !== 'undian') {
+                                alert('Spinner belum bisa dibuka. Masih ada pemenang yang belum memilih menu (' + this.masakPemenangDone + '/' + (this.masak.pemenang || []).length + ').');
+                            } else {
+                                this.openMasakGroup(name);
+                                return;
+                            }
+                        }
+                        this.openGroupDialog(name);
+                    },
+                    // Tombol pilihan menu muncul di popup grup untuk admin saat grup pemenang belum memilih.
+                    masakPickVisible(name) {
+                        return !!name && this.isAdmin && !!(this.masak && this.masak.config && this.masak.config.aktif) &&
+                            (this.masak.menus || []).length > 0 && this.masakIsPemenang(name) && !this.masakGroupMenu(name);
+                    },
+
+                    // ========== PEMBAGIAN MENU MASAK ==========
+                    masakMenuById(id) {
+                        return (this.masak.menus || []).find(m => m.id === id) || null;
+                    },
+                    masakMenuName(id) {
+                        const menu = this.masakMenuById(id);
+                        return menu ? menu.nama : "";
+                    },
+                    masakUsed(menuId) {
+                        if (!menuId) return 0;
+                        return (this.masak.pemenang || []).filter(p => p.menuId === menuId).length +
+                            (this.masak.undian || []).filter(u => u.menuId === menuId).length;
+                    },
+                    masakPemenangFor(name) {
+                        return (this.masak.pemenang || []).find(p => p.grup === name) || null;
+                    },
+                    masakUndianFor(name) {
+                        return (this.masak.undian || []).find(u => u.grup === name) || null;
+                    },
+                    masakIsPemenang(name) {
+                        return !!this.masakPemenangFor(name);
+                    },
+                    masakGroupMenu(name) {
+                        const pemenang = this.masakPemenangFor(name);
+                        if (pemenang && pemenang.menuId) return this.masakMenuById(pemenang.menuId);
+                        const undian = this.masakUndianFor(name);
+                        if (undian && undian.menuId) return this.masakMenuById(undian.menuId);
+                        return null;
+                    },
+                    // Badge nama menu di kartu grup, hanya saat fitur aktif.
+                    masakCardMenu(name) {
+                        if (!(this.masak.config && this.masak.config.aktif)) return null;
+                        return this.masakGroupMenu(name);
+                    },
+                    masakBadgeCount(name) {
+                        return (this.masakIsPemenang(name) ? 1 : 0) + (this.masakCardMenu(name) ? 1 : 0) + (this.masakIsMenuWinner(name) ? 1 : 0);
+                    },
+                    // Untuk peserta: menu hanya tampil bila fitur sudah diaktifkan admin.
+                    masakPublicMenu(name) {
+                        if (!this.isAdmin && !(this.masak.config && this.masak.config.aktif)) return null;
+                        return this.masakGroupMenu(name);
+                    },
+
+                    // ===== Sinkronisasi spinner ke semua perangkat =====
+                    _cancelLiveClearTimer() {
+                        if (this._masakLiveClearTimer) {
+                            clearTimeout(this._masakLiveClearTimer);
+                            this._masakLiveClearTimer = null;
+                        }
+                    },
+                    _scheduleClearMasakLive(delay = 0) {
+                        this._cancelLiveClearTimer();
+                        const email = this.userEmail, pass = this.userPassword, id = this.masakLiveId;
+                        const run = () => { try { DB.clearMasakLive(email, pass, id); } catch (e) { /* abaikan */ } };
+                        if (!delay) { run(); return; }
+                        this._masakLiveClearTimer = setTimeout(() => {
+                            this._masakLiveClearTimer = null;
+                            run();
+                        }, delay);
+                    },
+                    // Dipanggil setiap node Masak berubah. Perangkat selain pembuka spinner
+                    // (papan proyektor, HP peserta) menampilkan overlay spinner yang sama.
+                    _applyMasakLive(live) {
+                        live = live || {};
+                        const grup = (live.grup || '').trim();
+                        if (grup) this.masakLiveSeen = true;
+                        if (grup && live.pembuka && live.pembuka === this.masakLiveId) return;
+                        if (!grup) {
+                            this._masakRemoteSig = "";
+                            if (this.masakRemote) this._hideRemoteMasak();
+                            return;
+                        }
+                        // Jangan ganggu admin yang sedang memegang spinner sendiri.
+                        if (this.masakSpinnerGroup) return;
+
+                        // Satu event Live hanya diputar sekali. Ini mencegah polling
+                        // memutar ulang hasil yang sudah selesai ditampilkan.
+                        const sig = [grup, live.status || '', live.mulai || 0,
+                            live.menuId || '', live.urutan || 0, live.diperbarui || 0].join('|');
+                        if (this._masakRemoteSig === sig && !this.masakRemote) return;
+                        this._masakRemoteSig = sig;
+
+                        const mulai = live.mulai || 0;
+                        if (this.masakRemote && (this.masakRemoteGroup !== grup ||
+                            (mulai && this.masakRemoteMulai && mulai !== this.masakRemoteMulai))) {
+                            this._hideRemoteMasak();
+                        }
+                        if (this.masakRemoteDone) return;
+                        if (!this.masakRemote) this._showRemoteMasak(grup);
+
+                        if (live.status === 'open' || !live.status) {
+                            this._masakRemoteResultLive = null;
+                            this.masakSpinResult = null;
+                            this.masakWheelTransition = 'none';
+                            this.masakWheelRotation = 0;
+                            return;
+                        }
+
+                        if (live.status === 'result' && live.menuId) {
+                            this._masakRemoteResultLive = {
+                                menuId: live.menuId,
+                                menuNama: live.menuNama || this.masakMenuName(live.menuId),
+                                urutan: live.urutan || 0
+                            };
+                        }
+
+                        if (mulai && this.masakRemoteMulai !== mulai) {
+                            this.masakRemoteMulai = mulai;
+                            this._runRemoteMasakSpin(mulai);
+                        } else if (!mulai && !this._masakWheelRaf && !this.masakSpinResult) {
+                            this.masakRemoteMulai = live.diperbarui || Date.now();
+                            this._runRemoteMasakSpin(this.masakRemoteMulai);
+                        }
+                    },
+                    _showRemoteMasak(grup) {
+                        if (this.masakRemoteHideTimer) {
+                            clearTimeout(this.masakRemoteHideTimer);
+                            this.masakRemoteHideTimer = null;
+                        }
+                        this._cancelMasakWheelRaf();
+                        this.masakRemote = true;
+                        this.masakRemoteGroup = grup;
+                        this.masakRemoteMulai = 0;
+                        this.masakRemoteDone = false;
+                        this.masakSpinning = false;
+                        this.masakSpinResult = null;
+                        this.masakSpinError = '';
+                        this._masakRemoteResultLive = null;
+                        this.masakWheelTransition = 'none';
+                        this.masakWheelRotation = 0;
+                    },
+                    _hideRemoteMasak() {
+                        if (this.masakRemoteHideTimer) {
+                            clearTimeout(this.masakRemoteHideTimer);
+                            this.masakRemoteHideTimer = null;
+                        }
+                        this._cancelMasakWheelRaf();
+                        this.masakRemote = false;
+                        this.masakRemoteGroup = '';
+                        this.masakRemoteMulai = 0;
+                        this.masakRemoteDone = false;
+                        this.masakSpinning = false;
+                        this.masakSpinResult = null;
+                        this.masakSpinError = '';
+                        this._masakRemoteResultLive = null;
+                    },
+                    // Animasi roda di perangkat penonton: hasilnya mengikuti menu yang
+                    // ditentukan server, jadi semua perangkat berhenti di menu yang sama.
+                    _runRemoteMasakSpin(mulai) {
+                        this._cancelMasakWheelRaf();
+                        const menus = this.masak.menus || [];
+                        const n = Math.max(1, menus.length);
+                        const seg = 360 / n;
+                        const base = Number(this.masakWheelRotation) || 0;
+                        const fastDur = 4000;
+                        const brakeDur = 1000;
+                        const fastSpeed = 450;
+                        const startedAt = performance.now();
+                        let brake = null;
+
+                        this.masakSpinning = true;
+                        this.masakSpinResult = null;
+                        this.masakWheelTransition = 'none';
+
+                        const tick = (now) => {
+                            if (!this.masakRemote || this.masakRemoteMulai !== mulai) return;
+                            const elapsed = now - startedAt;
+                            if (!brake) {
+                                const liveResult = this._masakRemoteResultLive;
+                                if (elapsed < fastDur || !liveResult) {
+                                    this.masakWheelRotation = base + fastSpeed * (elapsed / 1000);
+                                    this._masakWheelRaf = requestAnimationFrame(tick);
+                                    return;
+                                }
+                                const angle0 = base + fastSpeed * (elapsed / 1000);
+                                let idx = menus.findIndex(m => m.id === liveResult.menuId);
+                                if (idx < 0) idx = 0;
+                                const jitter = (Math.random() * 0.5 - 0.25) * seg;
+                                const desired = ((-(idx * seg + seg / 2) + jitter) % 360 + 360) % 360;
+                                let distance = ((desired - angle0) % 360 + 360) % 360;
+                                while (distance < 200) distance += 360;
+                                brake = {
+                                    angle0,
+                                    distance,
+                                    m0: (fastSpeed * (brakeDur / 1000)) / distance,
+                                    startedAt: now
+                                };
+                            }
+                            const p = Math.min(1, (now - brake.startedAt) / brakeDur);
+                            const e = brake.m0 * (p * p * p - 2 * p * p + p) + (-2 * p * p * p + 3 * p * p);
+                            this.masakWheelRotation = brake.angle0 + brake.distance * e;
+                            if (p < 1) {
+                                this._masakWheelRaf = requestAnimationFrame(tick);
+                                return;
+                            }
+                            this.masakWheelRotation = brake.angle0 + brake.distance;
+                            this._masakWheelRaf = null;
+                            this.masakSpinResult = this._masakRemoteResultLive || { menuId: '', menuNama: '', urutan: 0 };
+                            this.masakSpinning = false;
+                            this.masakRemoteDone = true;
+                            if (this.masakRemoteHideTimer) clearTimeout(this.masakRemoteHideTimer);
+                            this.masakRemoteHideTimer = setTimeout(() => {
+                                this.masakRemoteHideTimer = null;
+                                this._hideRemoteMasak();
+                            }, 2000);
+                        };
+                        this._masakWheelRaf = requestAnimationFrame(tick);
+                    },
+                    masakPapanSlots(menuId) {
+                        const menu = this.masakMenuById(menuId);
+                        if (!menu) return [];
+                        const filled = [];
+                        (this.masak.pemenang || []).forEach(p => {
+                            if (p.menuId === menuId) filled.push({ grup: p.grup, winner: true });
+                        });
+                        (this.masak.undian || []).forEach(u => {
+                            if (u.menuId === menuId) filled.push({ grup: u.grup, winner: false });
+                        });
+                        filled.sort((a, b) => (a.winner === b.winner)
+                            ? this._numGroup(a.grup) - this._numGroup(b.grup)
+                            : (a.winner ? -1 : 1));
+                        const slots = [];
+                        for (let i = 0; i < menu.kuota; i++) {
+                            const f = filled[i];
+                            if (f) {
+                                slots.push({ key: 'f-' + f.grup, num: String(i + 1), label: f.grup + (f.winner ? ' (P)' : ''), filled: true, winner: !!f.winner });
+                            } else {
+                                slots.push({ key: 'e-' + i, num: String(i + 1), label: 'Kosong', filled: false, winner: false });
+                            }
+                        }
+                        return slots;
+                    },
+
+                    openMasakPage() {
+                        if (!this.isAdmin) return;
+                        this.showMasakPage = true;
+                        this.masakSpinnerGroup = '';
+                        this.masakSpinResult = null;
+                        this.masakSpinError = '';
+                        this._syncMasakEditFromServer(true);
+                        // Papan yang baru dibuka saat spinner sudah berjalan langsung ikut.
+                        this._pollMasakLive(true);
+                    },
+                    openSettingsTab() {
+                        this.currentTab = 'setting';
+                        this._syncMasakEditFromServer(true);
+                    },
+                    closeMasakPage() {
+                        if (this.masakSpinning) return;
+                        if (this.masakSpinnerGroup) {
+                            this._scheduleClearMasakLive(this.masakSpinResult ? 3000 : 0);
+                        }
+                        this.showMasakPage = false;
+                        this.masakSpinnerGroup = '';
+                        this.masakSpinResult = null;
+                        this.masakSpinError = '';
+                    },
+                    openMasakSettings() {
+                        this.showMasakPage = false;
+                        this.masakSpinnerGroup = '';
+                        this.currentTab = 'setting';
+                        this._syncMasakEditFromServer(true);
+                        setTimeout(() => {
+                            const el = document.querySelector('.masak-settings-block');
+                            if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                        }, 180);
+                    },
+                    _syncMasakEditFromServer(force = false) {
+                        const el = typeof document !== 'undefined' ? document.activeElement : null;
+                        if (!force && el && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) && el.closest('.masak-settings-block')) return;
+                        this.masakEdit = {
+                            aktif: !!(this.masak.config && this.masak.config.aktif),
+                            judul: (this.masak.config && this.masak.config.judul) || '',
+                            menus: (this.masak.menus || []).map(m => ({
+                                uid: ++this.masakEditUid,
+                                key: m.key,
+                                id: m.id,
+                                nama: m.nama,
+                                kuota: m.kuota
+                            })),
+                            pemenangText: (this.masak.pemenang || []).map(p => this._numGroup(p.grup)).filter(n => n !== 999999).join(', ')
+                        };
+                        const juriEdit = {};
+                        (this.masak.juri || []).forEach(j => { juriEdit[j.menuId] = j.email; });
+                        this.masakJuriEdit = juriEdit;
+                    },
+                    addMasakMenuRow() {
+                        this.masakEdit.menus.push({ uid: ++this.masakEditUid, key: '', id: '', nama: '', kuota: 6 });
+                    },
+                    removeMasakMenuRow(idx) {
+                        this.masakEdit.menus.splice(idx, 1);
+                    },
+                    async saveMasakSetupAction() {
+                        if (!this.masakEdit.menus.length) { alert('Minimal satu menu harus diisi.'); return; }
+                        const payload = {
+                            aktif: this.masakEdit.aktif,
+                            judul: this.masakEdit.judul,
+                            menus: this.masakEdit.menus.map(m => ({
+                                key: m.key,
+                                nama: m.nama,
+                                kuota: parseInt(m.kuota, 10) || 1
+                            })),
+                            pemenang: this.masakEdit.pemenangText
+                        };
+                        this.masakLoading = true;
+                        try {
+                            const result = await DB.saveMasakSetup(payload, this.userEmail, this.userPassword);
+                            if (result.status === 'success') {
+                                if (result.data) this.masak = result.data;
+                                this._syncMasakEditFromServer(true);
+                                alert(result.message);
+                            } else {
+                                alert(result.message);
+                            }
+                        } catch (e) {
+                            alert('Gagal menyimpan pengaturan menu.');
+                        } finally {
+                            this.masakLoading = false;
+                        }
+                    },
+                    async saveMasakJuriAction() {
+                        if (!this.isAdmin) return;
+                        const mapping = {};
+                        for (const m of this.masakEdit.menus) {
+                            if (m.id && this.masakJuriEdit[m.id]) mapping[m.id] = this.masakJuriEdit[m.id];
+                        }
+                        this.masakLoading = true;
+                        try {
+                            const result = await DB.saveMasakJuri(mapping, this.userEmail, this.userPassword);
+                            if (result.status === 'success') {
+                                if (result.data) this.masak = result.data;
+                                const juriEdit = {};
+                                (this.masak.juri || []).forEach(j => { juriEdit[j.menuId] = j.email; });
+                                this.masakJuriEdit = juriEdit;
+                                alert(result.message);
+                            } else {
+                                alert(result.message);
+                            }
+                        } catch (e) {
+                            alert('Gagal menyimpan juri per menu.');
+                        } finally {
+                            this.masakLoading = false;
+                        }
+                    },
+                    async resetMasakAction(mode = 'assign') {
+                        const msg = mode === 'all'
+                            ? 'Hapus daftar pemenang dan semua pembagian menu?'
+                            : 'Kosongkan pilihan menu pemenang dan semua hasil undian?';
+                        if (!confirm(msg)) return;
+                        const hasScores = Object.keys(this.skorGrup || {}).length > 0;
+                        let clearScores = false;
+                        if (hasScores) {
+                            clearScores = confirm('Hapus juga nilai juri yang sudah masuk? Tekan OK untuk menghapus nilai, Batal untuk menyimpannya.');
+                        }
+                        this.masakLoading = true;
+                        try {
+                            const result = await DB.resetMasak(mode, this.userEmail, this.userPassword, clearScores);
+                            if (result.status === 'success') {
+                                await this.fetchData();
+                                this._syncMasakEditFromServer(true);
+                                alert(result.message);
+                            } else {
+                                alert(result.message);
+                            }
+                        } catch (e) {
+                            alert('Gagal mereset pembagian menu.');
+                        } finally {
+                            this.masakLoading = false;
+                        }
+                    },
+                    openMasakGroup(name) {
+                        if (!this.isAdmin || name === 'PANITIA') return;
+                        if (this.masakPhase !== 'undian') {
+                            alert(this.masakPhase === 'setup'
+                                ? 'Menu belum diatur admin.'
+                                : 'Masih ada pemenang yang belum memilih menu (' + this.masakPemenangDone + '/' + this.masak.pemenang.length + ').');
+                            return;
+                        }
+                        this.showMasakPage = true;
+                        this.masakSpinnerGroup = name;
+                        this.masakWheelTransition = 'none';
+                        this._cancelMasakWheelRaf();
+                        this.masakSpinError = '';
+                        const undian = this.masakUndianFor(name);
+                        if (undian) {
+                            // Roda langsung menunjuk menu hasil undian yang sudah tersimpan.
+                            const n = Math.max(1, (this.masak.menus || []).length);
+                            const seg = 360 / n;
+                            const idx = Math.max(0, (this.masak.menus || []).findIndex(m => m.id === undian.menuId));
+                            this.masakWheelRotation = ((-(idx * seg + seg / 2)) % 360 + 360) % 360;
+                            this.masakSpinResult = {
+                                menuId: undian.menuId,
+                                menuNama: this.masakMenuName(undian.menuId),
+                                urutan: undian.urutan
+                            };
+                            return;
+                        }
+                        this.masakWheelRotation = 0;
+                        this.masakSpinResult = null;
+                        // Siarkan ke semua perangkat: spinner grup ini sedang dibuka.
+                        this._cancelLiveClearTimer();
+                        this._masakLiveMulai = 0;
+                        try {
+                            DB.setMasakLive({ grup: name, status: 'open', pembuka: this.masakLiveId }, this.userEmail, this.userPassword);
+                        } catch (e) { /* abaikan */ }
+                    },
+                    async chooseMasakMenu(groupName, menu) {
+                        if (!groupName || !menu) return;
+                        if (!this.masakIsPemenang(groupName)) { alert('Grup ini bukan pemenang.'); return; }
+                        if (this.masakUsed(menu.id) >= menu.kuota) { alert('Menu ini sudah penuh.'); return; }
+                        if (this.masakGroupMenu(groupName)) { alert('Pemenang ini sudah memilih menu.'); return; }
+                        if (!confirm('Pilih "' + menu.nama + '" untuk ' + groupName + '?\nPilihan langsung final.')) return;
+                        this.masakLoading = true;
+                        try {
+                            const result = await DB.assignMasakPemenang(groupName, menu.id, this.userEmail, this.userPassword);
+                            if (result.status === 'success') {
+                                await this.fetchData();
+                            } else {
+                                alert(result.message);
+                            }
+                        } catch (e) {
+                            alert('Gagal menyimpan pilihan menu.');
+                        } finally {
+                            this.masakLoading = false;
+                        }
+                    },
+                    _cancelMasakWheelRaf() {
+                        if (this._masakWheelRaf) {
+                            cancelAnimationFrame(this._masakWheelRaf);
+                            this._masakWheelRaf = null;
+                        }
+                    },
+                    async runMasakSpin() {
+                        if (this.masakSpinning || !this.masakSpinnerGroup || this.masakSpinResult) return;
+                        const group = this.masakSpinnerGroup;
+                        const menus = this.masak.menus || [];
+                        const n = Math.max(1, menus.length);
+                        const seg = 360 / n;
+
+                        this.masakSpinError = '';
+                        this.masakLoading = true;
+                        this.masakSpinning = true;
+                        this.masakWheelTransition = 'none';
+                        this._cancelMasakWheelRaf();
+                        this._cancelLiveClearTimer();
+
+                        // Siarkan status spinning ke papan & HP peserta.
+                        const liveMulai = Date.now();
+                        this._masakLiveMulai = liveMulai;
+                        try {
+                            DB.setMasakLive({ grup: group, status: 'spinning', mulai: liveMulai, pembuka: this.masakLiveId }, this.userEmail, this.userPassword);
+                        } catch (e) { /* abaikan */ }
+
+                        // Satu loop requestAnimationFrame: fase cepat linear 4 detik,
+                        // lalu fase melambat 1 detik memakai kurva Hermite. Kecepatan
+                        // awal kurva dibuat sama persis dengan kecepatan fase cepat dan
+                        // berakhir di 0, jadi tidak ada hentakan saat pergantian fase.
+                        const base = Number(this.masakWheelRotation) || 0;
+                        const fastDur = 4000;
+                        const brakeDur = 1000;
+                        const fastSpeed = 450; // derajat/detik -> 5 putaran dalam 4 detik
+                        const startedAt = performance.now();
+
+                        let serverResult = null;
+                        let serverDone = false;
+                        let brake = null;
+
+                        const spinPromise = DB.spinMasak(group, this.userEmail, this.userPassword)
+                            .then(res => {
+                                serverResult = res;
+                                if (res && res.status === 'success') {
+                                    // Bagikan hasil segera supaya perangkat lain bisa
+                                    // menyiapkan roda mendarat di menu yang sama.
+                                    try {
+                                        DB.setMasakLive({
+                                            grup: group, status: 'result',
+                                            menuId: res.menuId, menuNama: res.menuNama, urutan: res.urutan,
+                                            mulai: liveMulai, pembuka: this.masakLiveId
+                                        }, this.userEmail, this.userPassword);
+                                    } catch (e) { /* abaikan */ }
+                                }
+                            })
+                            .catch(() => { serverResult = { status: 'error', message: 'Gagal mengundi menu. Periksa koneksi.' }; })
+                            .finally(() => { serverDone = true; });
+
+                        await new Promise((resolve) => {
+                            const tick = (now) => {
+                                const elapsed = now - startedAt;
+                                if (!brake) {
+                                    if (elapsed < fastDur || !serverDone) {
+                                        this.masakWheelRotation = base + fastSpeed * (elapsed / 1000);
+                                        this._masakWheelRaf = requestAnimationFrame(tick);
+                                        return;
+                                    }
+                                    if (!serverResult || serverResult.status !== 'success') {
+                                        this._masakWheelRaf = null;
+                                        this.masakSpinning = false;
+                                        this.masakLoading = false;
+                                        this.masakSpinError = (serverResult && serverResult.message) || 'Gagal mengundi menu.';
+                                        this._scheduleClearMasakLive(0);
+                                        resolve();
+                                        return;
+                                    }
+                                    // Sudut saat ini (akhir fase cepat) dan sudut tujuan agar
+                                    // pointer berhenti di tengah segmen menu hasil undian.
+                                    const angle0 = base + fastSpeed * (elapsed / 1000);
+                                    let idx = menus.findIndex(m => m.id === serverResult.menuId);
+                                    if (idx < 0) idx = 0;
+                                    const jitter = (Math.random() * 0.5 - 0.25) * seg;
+                                    const desired = ((-(idx * seg + seg / 2) + jitter) % 360 + 360) % 360;
+                                    let distance = ((desired - angle0) % 360 + 360) % 360;
+                                    while (distance < 200) distance += 360;
+                                    brake = {
+                                        angle0,
+                                        distance,
+                                        // kemiringan awal kurva = kecepatan fase cepat
+                                        m0: (fastSpeed * (brakeDur / 1000)) / distance,
+                                        startedAt: now
+                                    };
+                                }
+                                const p = Math.min(1, (now - brake.startedAt) / brakeDur);
+                                const e = brake.m0 * (p * p * p - 2 * p * p + p) + (-2 * p * p * p + 3 * p * p);
+                                this.masakWheelRotation = brake.angle0 + brake.distance * e;
+                                if (p < 1) {
+                                    this._masakWheelRaf = requestAnimationFrame(tick);
+                                    return;
+                                }
+                                this.masakWheelRotation = brake.angle0 + brake.distance;
+                                this._masakWheelRaf = null;
+                                this.masakSpinResult = serverResult;
+                                this.masakSpinning = false;
+                                this.masakLoading = false;
+                                resolve();
+                            };
+                            this._masakWheelRaf = requestAnimationFrame(tick);
+                        });
+
+                        await spinPromise;
+                        try { await this.fetchData(); } catch (e) { /* abaikan */ }
+                        // Biarkan papan menampilkan hasil ±2 detik sebelum dibersihkan.
+                        this._scheduleClearMasakLive(4500);
+                    },
+                    async undoMasakGroupAction(name) {
+                        if (!confirm('Batalkan hasil undian ' + name + '?')) return;
+                        this.masakLoading = true;
+                        try {
+                            const result = await DB.undoMasakUndian(name, this.userEmail, this.userPassword);
+                            if (result.status === 'success') {
+                                await this.fetchData();
+                                this._scheduleClearMasakLive(0);
+                                if (this.masakSpinnerGroup === name) {
+                                    this.masakSpinnerGroup = '';
+                                    this.masakSpinResult = null;
+                                }
+                            } else {
+                                alert(result.message);
+                            }
+                        } catch (e) {
+                            alert('Gagal membatalkan undian.');
+                        } finally {
+                            this.masakLoading = false;
+                        }
+                    },
                     _setFirstTab() {
                         const tabs = ['grup', 'rundown', 'anon', 'kesan'];
                         const vis = {

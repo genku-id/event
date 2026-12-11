@@ -11,6 +11,19 @@ const DB = {
   ANON_CIE_COOLDOWN_MS: 5 * 60 * 1000,
   SUBMIT_MESSAGE_COOLDOWN_MS: 60 * 1000,
 
+  // Node penyimpanan pembagian menu. Saat dibuka lewat localhost / IP LAN,
+  // memakai node DEV supaya uji coba tidak mengubah data produksi.
+  get MASAK_NODE() {
+    try {
+      const h = ((typeof window !== 'undefined' && window.location && window.location.hostname) || '').toLowerCase();
+      const isLocal = !h || h === 'localhost' || h === '127.0.0.1' || h === '::1' ||
+        /^192\.168\./.test(h) || /^10\./.test(h) || /^172\.(1[6-9]|2\d|3[01])\./.test(h);
+      return isLocal ? 'Masak_DEV' : 'Masak';
+    } catch (e) {
+      return 'Masak';
+    }
+  },
+
   // -------- HELPERS --------
   _ref(path) {
     return database.ref(path);
@@ -136,7 +149,10 @@ const DB = {
     // 10. Skor Grup (kalkulasi)
     const { skorGrup, skorGrupDetail, skorGrupJuriMap, skorGrupJuriDetail } = this._calculateSkorGrup(skorArr, kriteriaJuri);
 
-    return { participants, config, rundown, ovtSoalList, ovtSubmitList, ovtReviewMap, anonMessages, kesanMessages, kriteriaJuri, skorGrup, skorGrupDetail, skorGrupJuriMap, skorGrupJuriDetail };
+    // 11. Pembagian menu masak
+    const masak = this._parseMasak(all[this.MASAK_NODE]);
+
+    return { participants, config, rundown, ovtSoalList, ovtSubmitList, ovtReviewMap, anonMessages, kesanMessages, kriteriaJuri, skorGrup, skorGrupDetail, skorGrupJuriMap, skorGrupJuriDetail, masak };
   },
 
   // -------- DATA PARSERS --------
@@ -1150,6 +1166,25 @@ const DB = {
       const juriEmail = email.toString();
       const now = this._timestamp();
 
+      // Pengaman juri per menu: bila pemetaan sudah diisi, juri hanya boleh
+      // menilai grup yang menunya dipegangnya. Admin tetap boleh (cadangan).
+      let masakParsed = null;
+      try {
+        const masakSnap = await this._ref(this.MASAK_NODE).once('value');
+        masakParsed = this._parseMasak(masakSnap.val());
+      } catch (e) { masakParsed = null; }
+      if (masakParsed && masakParsed.juri.length && user.Role === 'juri') {
+        const groupMenuId = this._masakMenuIdForGroup(masakParsed, groupName);
+        const mine = masakParsed.juri.find(j =>
+          j.email.toString().trim().toLowerCase() === juriEmail.trim().toLowerCase());
+        if (!mine) {
+          return { status: 'error', message: 'Anda belum ditugaskan ke menu mana pun.' };
+        }
+        if (!groupMenuId || mine.menuId !== groupMenuId) {
+          return { status: 'error', message: 'Grup ini bukan bagian dari menu yang Anda nilai.' };
+        }
+      }
+
       // Ambil nama juri dari Akun_Pengguna
       let juriNama = juriEmail;
       try {
@@ -1161,13 +1196,15 @@ const DB = {
         }
       } catch (e) {}
 
-      // Jika juri sudah menilai grup ini, hapus nilai lama dulu (allow update)
-      if (user.Role === "juri") {
+      // Ganti nilai lama pengirim untuk grup ini (berlaku juga untuk admin)
+      // supaya tidak ada nilai ganda saat admin mengisi sebagai cadangan.
+      {
         const checkSnapshot = await database.ref('Skor_Juri').once('value');
         const checkData = checkSnapshot.val() || {};
         const deletePromises = [];
         for (let key in checkData) {
-          if (checkData[key].Grub === groupName && checkData[key]["Email Juri"] === juriEmail) {
+          if (checkData[key].Grub === groupName &&
+              (checkData[key]["Email Juri"] || '').toString().trim().toLowerCase() === juriEmail.trim().toLowerCase()) {
             deletePromises.push(database.ref(`Skor_Juri/${key}`).remove());
           }
         }
@@ -1621,6 +1658,538 @@ const DB = {
       return () => ref.off('value', handler);
     } catch (e) {
       return null;
+    }
+  },
+
+  // -------- MASAK: PEMBAGIAN MENU --------
+  _groupNumber(name) {
+    const m = String(name || '').match(/\d+/g);
+    return m && m.length ? parseInt(m[m.length - 1], 10) : 0;
+  },
+
+  _parseMasak(val) {
+    const empty = {
+      config: { aktif: false, judul: 'Pembagian Menu Masak', diperbarui: 0 },
+      menus: [], pemenang: [], undian: [], juri: [],
+      live: { grup: '', status: '', menuId: '', menuNama: '', urutan: 0, mulai: 0, pembuka: '', diperbarui: 0 }
+    };
+    if (!val || typeof val !== 'object') return empty;
+
+    const cfgRaw = val.Config;
+    const cfg = Array.isArray(cfgRaw) ? (cfgRaw[0] || {}) : (cfgRaw || {});
+    const config = {
+      aktif: cfg.Aktif === true || cfg.Aktif === 'true',
+      judul: cfg.Judul || 'Pembagian Menu Masak',
+      diperbarui: parseInt(cfg.Diperbarui || 0, 10) || 0
+    };
+
+    const menuRaw = val.Menu || {};
+    const menus = Object.keys(menuRaw).map(k => {
+      const m = menuRaw[k] || {};
+      return {
+        key: k,
+        id: m.ID || k,
+        nama: m.Nama || 'Menu',
+        kuota: this._toPositiveInt(m.Kuota, 1),
+        urutan: this._toNonNegativeInt(m.Urutan, 0)
+      };
+    }).sort((a, b) => (a.urutan - b.urutan) || this._groupNumber(a.nama) - this._groupNumber(b.nama) || a.nama.localeCompare(b.nama, undefined, { numeric: true }));
+
+    const pRaw = val.Pemenang || {};
+    const pemenang = Object.keys(pRaw).map(k => {
+      const p = pRaw[k] || {};
+      return { grup: p.Grup_ID || k, menuId: p.Menu_ID || '' };
+    }).sort((a, b) => this._groupNumber(a.grup) - this._groupNumber(b.grup));
+
+    const uRaw = val.Undian || {};
+    const undian = Object.keys(uRaw).map(k => {
+      const u = uRaw[k] || {};
+      return {
+        grup: u.Grup_ID || k,
+        menuId: u.Menu_ID || '',
+        urutan: parseInt(u.Urutan || 0, 10) || 0,
+        waktu: parseInt(u.Waktu || 0, 10) || 0
+      };
+    }).sort((a, b) => (a.urutan - b.urutan) || this._groupNumber(a.grup) - this._groupNumber(b.grup));
+
+    // Status spinner live: dibagikan ke semua perangkat lewat node yang sama.
+    const live = this._parseMasakLive(val.Live);
+
+    // Juri per menu: satu menu hanya dipegang satu juri.
+    const jRaw = val.Juri || {};
+    const juri = Object.keys(jRaw).map(menuId => {
+      const j = jRaw[menuId] || {};
+      return {
+        menuId,
+        email: (j.Email || '').toString(),
+        nama: (j.Nama || j.Email || '').toString()
+      };
+    }).filter(j => !!j.email).sort((a, b) =>
+      menus.findIndex(m => m.id === a.menuId) - menus.findIndex(m => m.id === b.menuId));
+
+    return { config, menus, pemenang, undian, juri, live };
+  },
+
+  // Menu yang didapat satu grup (dari pemenang atau hasil undian).
+  _masakMenuIdForGroup(parsed, groupName) {
+    const p = (parsed.pemenang || []).find(x => x.grup === groupName && x.menuId);
+    if (p) return p.menuId;
+    const u = (parsed.undian || []).find(x => x.grup === groupName && x.menuId);
+    return u ? u.menuId : '';
+  },
+
+  _parseMasakLive(raw) {
+    const lRaw = raw || {};
+    return {
+      grup: lRaw.Grup || '',
+      status: lRaw.Status || '',
+      menuId: lRaw.Menu_ID || '',
+      menuNama: lRaw.Menu_Nama || '',
+      urutan: parseInt(lRaw.Urutan || 0, 10) || 0,
+      mulai: parseInt(lRaw.Mulai || 0, 10) || 0,
+      pembuka: lRaw.Pembuka || '',
+      diperbarui: parseInt(lRaw.Diperbarui || 0, 10) || 0
+    };
+  },
+
+  // Jumlah slot terpakai untuk satu menu (pemenang + hasil undian).
+  _masakUsed(parsed, menuId) {
+    if (!parsed || !menuId) return 0;
+    let n = 0;
+    parsed.pemenang.forEach(p => { if (p.menuId === menuId) n++; });
+    parsed.undian.forEach(u => { if (u.menuId === menuId) n++; });
+    return n;
+  },
+
+  _masakPhase(parsed) {
+    if (!parsed || !parsed.menus.length) return 'setup';
+    if (parsed.pemenang.some(p => !p.menuId)) return 'pemenang';
+    return 'undian';
+  },
+
+  // Daftar grup peserta (tanpa PANITIA) dari Hasil_Acak.
+  async _masakGroupList() {
+    const raw = await this._once('Hasil_Acak');
+    const participants = this._parseParticipants(this._toArray(raw));
+    return [...new Set(participants.filter(p => p.group && p.group !== 'PANITIA').map(p => p.group))]
+      .sort((a, b) => this._groupNumber(a) - this._groupNumber(b));
+  },
+
+  _resolveMasakPemenang(input, groups) {
+    const tokens = Array.isArray(input) ? input : String(input || '').split(/[\s,;]+/);
+    const byNum = new Map();
+    groups.forEach(g => byNum.set(this._groupNumber(g), g));
+    const picked = [];
+    const invalid = [];
+    for (const raw of tokens) {
+      const t = String(raw || '').trim();
+      if (!t || /^(grup|group)$/i.test(t)) continue;
+      let name = groups.includes(t) ? t : null;
+      if (!name) {
+        const nums = t.match(/\d+/g);
+        if (nums && nums.length) {
+          const n = parseInt(nums[nums.length - 1], 10);
+          name = byNum.get(n) || null;
+        }
+      }
+      if (!name) { invalid.push(t); continue; }
+      if (!picked.includes(name)) picked.push(name);
+    }
+    picked.sort((a, b) => this._groupNumber(a) - this._groupNumber(b));
+    return { picked, invalid };
+  },
+
+  // Listener realtime khusus node Masak (tanpa mengunduh seluruh database).
+  watchMasak(onChange) {
+    try {
+      const ref = this._ref(this.MASAK_NODE);
+      const handler = (snapshot) => {
+        try { onChange(this._parseMasak(snapshot.val())); } catch (e) { /* abaikan */ }
+      };
+      ref.on('value', handler, () => {});
+      return () => ref.off('value', handler);
+    } catch (e) {
+      return null;
+    }
+  },
+
+  // Listener khusus status spinner live. Dipisah dari watchMasak supaya
+  // papan dan HP peserta selalu menerima event spinner apa pun kondisinya.
+  watchMasakLive(onChange) {
+    try {
+      const ref = this._ref(this.MASAK_NODE + '/Live');
+      const handler = (snapshot) => {
+        try { onChange(this._parseMasakLive(snapshot.val())); } catch (e) { /* abaikan */ }
+      };
+      ref.on('value', handler, () => {});
+      return () => ref.off('value', handler);
+    } catch (e) {
+      return null;
+    }
+  },
+
+  // Baca status Live sekali (dipakai polling cadangan di UI).
+  async getMasakLive() {
+    try {
+      const snapshot = await this._ref(this.MASAK_NODE + '/Live').once('value');
+      return this._parseMasakLive(snapshot.val());
+    } catch (e) {
+      return null;
+    }
+  },
+
+  // Baca status Live lewat REST. Dipakai saat koneksi realtime SDK bermasalah,
+  // supaya papan tetap menerima spinner.
+  async getMasakLiveHttp() {
+    try {
+      const base = (typeof firebaseConfig !== 'undefined' && firebaseConfig.databaseURL) || '';
+      if (!base) return null;
+      const url = base.replace(/\/+$/, '') + '/' + this.MASAK_NODE + '/Live.json?ts=' + Date.now();
+      const res = await fetch(url, { cache: 'no-store' });
+      if (!res.ok) return null;
+      return this._parseMasakLive(await res.json());
+    } catch (e) {
+      return null;
+    }
+  },
+
+  // Siarkan status spinner live ke seluruh perangkat (khusus admin).
+  // Node kecil ini yang membuat papan proyektor dan HP peserta ikut menampilkan spinner.
+  async setMasakLive(payload, email, password) {
+    try {
+      const user = await this._verifyCredentials(email, password);
+      if (!user || user.Role !== 'admin') {
+        return { status: 'error', message: 'Unauthorized' };
+      }
+      const p = payload || {};
+      await this._ref(this.MASAK_NODE + '/Live').set({
+        Grup: (p.grup || '').toString(),
+        Status: (p.status || 'open').toString(),
+        Menu_ID: (p.menuId || '').toString(),
+        Menu_Nama: (p.menuNama || '').toString(),
+        Urutan: this._toNonNegativeInt(p.urutan, 0),
+        Mulai: this._toNonNegativeInt(p.mulai, 0),
+        Pembuka: (p.pembuka || '').toString(),
+        Diperbarui: Date.now()
+      });
+      // Kalau perangkat ini terputus/tertutup, status live ikut dibersihkan
+      // supaya papan tidak tertahan di spinner.
+      try { this._ref(this.MASAK_NODE + '/Live').onDisconnect().remove(); } catch (e) { /* abaikan */ }
+      return { status: 'success' };
+    } catch (error) {
+      return { status: 'error', message: error.toString() };
+    }
+  },
+
+  // Hapus status live. Bila pembuka diisi, hanya event milik perangkat itu yang dihapus.
+  async clearMasakLive(email, password, pembuka) {
+    try {
+      const user = await this._verifyCredentials(email, password);
+      if (!user || user.Role !== 'admin') {
+        return { status: 'error', message: 'Unauthorized' };
+      }
+      const ref = this._ref(this.MASAK_NODE + '/Live');
+      if (pembuka) {
+        await ref.transaction((cur) => {
+          if (cur && cur.Pembuka && cur.Pembuka !== pembuka) return; // milik perangkat lain
+          return null;
+        });
+      } else {
+        await ref.remove();
+      }
+      try { ref.onDisconnect().cancel(); } catch (e) { /* abaikan */ }
+      return { status: 'success' };
+    } catch (error) {
+      return { status: 'error', message: error.toString() };
+    }
+  },
+
+  // Simpan pengaturan menu + daftar pemenang.
+  async saveMasakSetup(payload, email, password) {
+    try {
+      const user = await this._verifyCredentials(email, password);
+      if (!user || user.Role !== 'admin') {
+        return { status: 'error', message: 'Unauthorized' };
+      }
+
+      const node = this.MASAK_NODE;
+      const snapshot = await this._ref(node).once('value');
+      const current = this._parseMasak(snapshot.val());
+      const groups = await this._masakGroupList();
+      const groupsSet = new Set(groups);
+
+      const incoming = Array.isArray(payload.menus) ? payload.menus : [];
+      if (!incoming.length) return { status: 'error', message: 'Minimal satu menu harus diisi.' };
+
+      const keptKeys = new Set();
+      const menuUpdates = {};
+      const menuIdByKey = {};
+      for (let i = 0; i < incoming.length; i++) {
+        const row = incoming[i] || {};
+        const nama = (row.nama || '').toString().trim();
+        if (!nama) return { status: 'error', message: 'Nama menu ke-' + (i + 1) + ' masih kosong.' };
+        const kuota = this._toPositiveInt(row.kuota, 1);
+        const existing = current.menus.find(m => m.key === row.key);
+        const key = existing ? existing.key : this._ref(node + '/Menu').push().key;
+        const id = existing ? existing.id : this._generateId('MENU');
+        const used = this._masakUsed(current, id);
+        if (kuota < used) {
+          return { status: 'error', message: 'Kuota "' + nama + '" (' + kuota + ') lebih kecil dari jumlah yang sudah terisi (' + used + ').' };
+        }
+        keptKeys.add(key);
+        menuIdByKey[key] = id;
+        menuUpdates[key] = { ID: id, Nama: nama, Kuota: kuota, Urutan: i + 1 };
+      }
+
+      const removed = current.menus.filter(m => !keptKeys.has(m.key));
+      for (const m of removed) {
+        if (this._masakUsed(current, m.id) > 0) {
+          return { status: 'error', message: 'Menu "' + m.nama + '" masih terisi. Reset pembagian dulu sebelum menghapusnya.' };
+        }
+      }
+
+      const resolved = this._resolveMasakPemenang(payload.pemenang, groups);
+      if (resolved.invalid.length) {
+        return { status: 'error', message: 'Nomor grup tidak ditemukan: ' + resolved.invalid.join(', ') };
+      }
+      if (resolved.picked.length > groups.length) {
+        return { status: 'error', message: 'Jumlah pemenang melebihi jumlah grup (' + groups.length + ').' };
+      }
+
+      const currentNames = current.pemenang.map(p => p.grup).slice().sort();
+      const nextNames = resolved.picked.slice().sort();
+      const sameWinners = currentNames.length === nextNames.length && currentNames.every((n, i) => n === nextNames[i]);
+      const hasAssignments = current.undian.length > 0 || current.pemenang.some(p => !!p.menuId);
+      if (hasAssignments && !sameWinners) {
+        return { status: 'error', message: 'Pembagian menu sudah berjalan. Klik "Reset Pembagian" dulu untuk mengubah daftar pemenang.' };
+      }
+
+      const pemenangUpdates = {};
+      for (const name of resolved.picked) {
+        if (!groupsSet.has(name)) continue;
+        const old = current.pemenang.find(p => p.grup === name);
+        let menuId = old ? old.menuId : '';
+        if (menuId && !Object.values(menuIdByKey).includes(menuId)) menuId = '';
+        pemenangUpdates[name] = { Grup_ID: name, Menu_ID: menuId };
+      }
+
+      const totalCapacity = Object.values(menuUpdates).reduce((sum, m) => sum + m.Kuota, 0);
+      const aktif = payload.aktif === true || payload.aktif === 'true';
+      if (aktif && groups.length > totalCapacity) {
+        return { status: 'error', message: 'Total kuota menu (' + totalCapacity + ') lebih kecil dari jumlah grup (' + groups.length + '). Tambah kuota sebelum mengaktifkan.' };
+      }
+
+      const updates = {};
+      updates[node + '/Config'] = {
+        Aktif: aktif,
+        Judul: (payload.judul || '').toString().trim() || 'Pembagian Menu Masak',
+        Diperbarui: Date.now()
+      };
+      updates[node + '/Menu'] = menuUpdates;
+      updates[node + '/Pemenang'] = resolved.picked.length ? pemenangUpdates : null;
+      // Menu yang dihapus juga melepas pemetaan jurinya.
+      for (const m of removed) updates[node + '/Juri/' + m.id] = null;
+      await database.ref().update(updates);
+
+      const after = await this._ref(node).once('value');
+      return { status: 'success', message: 'Pengaturan pembagian menu disimpan.', data: this._parseMasak(after.val()) };
+    } catch (error) {
+      return { status: 'error', message: error.toString() };
+    }
+  },
+
+  // Simpan pemetaan juri per menu (satu menu satu juri).
+  async saveMasakJuri(mapping, email, password) {
+    try {
+      const user = await this._verifyCredentials(email, password);
+      if (!user || user.Role !== 'admin') {
+        return { status: 'error', message: 'Unauthorized' };
+      }
+
+      const node = this.MASAK_NODE;
+      const snapshot = await this._ref(node).once('value');
+      const current = this._parseMasak(snapshot.val());
+
+      const users = (await this._once('Akun_Pengguna')) || {};
+      const userArr = Object.keys(users).map(k => users[k]);
+
+      const incoming = mapping && typeof mapping === 'object' ? mapping : {};
+      const byMenu = {};
+      const usedEmails = new Set();
+      for (const menu of current.menus) {
+        const wanted = (incoming[menu.id] || '').toString().trim();
+        if (!wanted) continue;
+        const found = userArr.find(u => u.Email && u.Email.toString().trim().toLowerCase() === wanted.toLowerCase());
+        if (!found || (found.Role !== 'juri' && found.Role !== 'admin')) {
+          return { status: 'error', message: 'Akun "' + wanted + '" bukan juri yang valid.' };
+        }
+        const emailKey = found.Email.toString().trim().toLowerCase();
+        if (usedEmails.has(emailKey)) {
+          return { status: 'error', message: 'Akun "' + (found.Nama || found.Email) + '" sudah dipakai menu lain.' };
+        }
+        usedEmails.add(emailKey);
+        byMenu[menu.id] = { Email: found.Email.toString().trim(), Nama: (found.Nama || found.Email).toString() };
+      }
+
+      const updates = {};
+      updates[node + '/Juri'] = Object.keys(byMenu).length ? byMenu : null;
+      updates[node + '/Config/Diperbarui'] = Date.now();
+      await database.ref().update(updates);
+
+      const after = await this._ref(node).once('value');
+      return { status: 'success', message: 'Pemetaan juri per menu disimpan.', data: this._parseMasak(after.val()) };
+    } catch (error) {
+      return { status: 'error', message: error.toString() };
+    }
+  },
+
+  // Pemenang memilih menu (final, tidak bisa diganti).
+  async assignMasakPemenang(groupName, menuId, email, password) {
+    try {
+      const user = await this._verifyCredentials(email, password);
+      if (!user || user.Role !== 'admin') {
+        return { status: 'error', message: 'Unauthorized' };
+      }
+
+      const node = this.MASAK_NODE;
+      // Panaskan cache dulu supaya transaksi pertama tidak melihat data kosong.
+      await this._ref(node).once('value');
+      let outcome = { status: 'error', message: 'Gagal menyimpan pilihan menu.' };
+      const tx = await this._ref(node).transaction((cur) => {
+        const parsed = this._parseMasak(cur);
+        const pemenang = parsed.pemenang.find(p => p.grup === groupName);
+        if (!pemenang) { outcome = { status: 'error', message: 'Grup ini bukan pemenang.' }; return; }
+        if (pemenang.menuId) { outcome = { status: 'error', message: 'Pemenang ini sudah memilih menu (final).' }; return; }
+        const menu = parsed.menus.find(m => m.id === menuId);
+        if (!menu) { outcome = { status: 'error', message: 'Menu tidak ditemukan.' }; return; }
+        if (this._masakUsed(parsed, menuId) >= menu.kuota) {
+          outcome = { status: 'error', message: 'Menu "' + menu.nama + '" sudah penuh.' };
+          return;
+        }
+        if (!cur.Pemenang) cur.Pemenang = {};
+        const key = Object.keys(cur.Pemenang).find(k => ((cur.Pemenang[k] || {}).Grup_ID || k) === groupName) || groupName;
+        if (!cur.Pemenang[key]) cur.Pemenang[key] = { Grup_ID: groupName };
+        cur.Pemenang[key].Menu_ID = menuId;
+        outcome = { status: 'success', message: groupName + ' masuk ke ' + menu.nama + '.', menuId, menuNama: menu.nama };
+        return cur;
+      });
+
+      if (!tx.committed) return outcome.status === 'error' ? outcome : { status: 'error', message: 'Gagal menyimpan pilihan menu.' };
+      return outcome;
+    } catch (error) {
+      return { status: 'error', message: error.toString() };
+    }
+  },
+
+  // Undian spinner untuk grup non-pemenang. Menu dipilih acak dari yang masih bersisa,
+  // lalu ditulis dalam satu transaksi agar kuota tidak bisa terlampaui.
+  async spinMasak(groupName, email, password) {
+    try {
+      const user = await this._verifyCredentials(email, password);
+      if (!user || user.Role !== 'admin') {
+        return { status: 'error', message: 'Unauthorized' };
+      }
+
+      const node = this.MASAK_NODE;
+      // Panaskan cache dulu supaya transaksi pertama tidak melihat data kosong.
+      await this._ref(node).once('value');
+      let outcome = { status: 'error', message: 'Gagal mengundi menu.' };
+      const tx = await this._ref(node).transaction((cur) => {
+        const parsed = this._parseMasak(cur);
+        if (parsed.pemenang.some(p => p.grup === groupName)) {
+          outcome = { status: 'error', message: 'Grup pemenang memilih menu lewat daftar pemenang, bukan spinner.' };
+          return;
+        }
+        if (parsed.undian.some(u => u.grup === groupName)) {
+          outcome = { status: 'error', message: 'Grup ini sudah mendapat menu.' };
+          return;
+        }
+        if (!parsed.config.aktif) {
+          outcome = { status: 'error', message: 'Fitur pembagian menu belum diaktifkan admin.' };
+          return;
+        }
+        if (!parsed.menus.length) {
+          outcome = { status: 'error', message: 'Menu belum diatur admin.' };
+          return;
+        }
+        if (parsed.pemenang.some(p => !p.menuId)) {
+          outcome = { status: 'error', message: 'Masih ada pemenang yang belum memilih menu.' };
+          return;
+        }
+        const available = parsed.menus.filter(m => this._masakUsed(parsed, m.id) < m.kuota);
+        if (!available.length) {
+          outcome = { status: 'error', message: 'Semua menu sudah penuh.' };
+          return;
+        }
+        const menu = available[Math.floor(Math.random() * available.length)];
+        const maxUrutan = parsed.undian.reduce((m, u) => Math.max(m, u.urutan || 0), 0);
+        const urutan = maxUrutan + 1;
+        if (!cur.Undian) cur.Undian = {};
+        cur.Undian[groupName] = {
+          Grup_ID: groupName,
+          Menu_ID: menu.id,
+          Urutan: urutan,
+          Waktu: Date.now()
+        };
+        outcome = { status: 'success', message: groupName + ' mendapat ' + menu.nama + '.', menuId: menu.id, menuNama: menu.nama, urutan };
+        return cur;
+      });
+
+      if (!tx.committed) return outcome.status === 'error' ? outcome : { status: 'error', message: 'Gagal menyimpan hasil undian.' };
+      return outcome;
+    } catch (error) {
+      return { status: 'error', message: error.toString() };
+    }
+  },
+
+  // Batalkan hasil undian satu grup (khusus admin).
+  async undoMasakUndian(groupName, email, password) {
+    try {
+      const user = await this._verifyCredentials(email, password);
+      if (!user || user.Role !== 'admin') {
+        return { status: 'error', message: 'Unauthorized' };
+      }
+      await this._ref(this.MASAK_NODE + '/Undian/' + groupName).remove();
+      return { status: 'success', message: 'Hasil undian ' + groupName + ' dibatalkan.' };
+    } catch (error) {
+      return { status: 'error', message: error.toString() };
+    }
+  },
+
+  // Reset pembagian menu. mode "assign" mengosongkan pilihan pemenang + undian,
+  // mode "all" juga menghapus daftar pemenang.
+  async resetMasak(mode, email, password, clearScores) {
+    try {
+      const user = await this._verifyCredentials(email, password);
+      if (!user || user.Role !== 'admin') {
+        return { status: 'error', message: 'Unauthorized' };
+      }
+
+      const node = this.MASAK_NODE;
+      const snapshot = await this._ref(node).once('value');
+      const parsed = this._parseMasak(snapshot.val());
+      const updates = {};
+
+      if (mode === 'all') {
+        updates[node + '/Pemenang'] = null;
+        updates[node + '/Undian'] = null;
+      } else {
+        parsed.pemenang.forEach(p => {
+          updates[node + '/Pemenang/' + p.grup + '/Menu_ID'] = '';
+        });
+        updates[node + '/Undian'] = null;
+      }
+      updates[node + '/Config/Diperbarui'] = Date.now();
+      updates[node + '/Live'] = null;
+      // Nilai juri ikut dihapus agar tidak salah alamat setelah grup pindah menu.
+      if (clearScores) updates['Skor_Juri'] = null;
+
+      if (Object.keys(updates).length) await database.ref().update(updates);
+
+      const base = mode === 'all' ? 'Daftar pemenang dan pembagian menu direset.' : 'Pilihan menu dan hasil undian direset.';
+      return { status: 'success', message: clearScores ? base + ' Nilai juri juga dihapus.' : base };
+    } catch (error) {
+      return { status: 'error', message: error.toString() };
     }
   },
 
