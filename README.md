@@ -63,3 +63,16 @@ adalah root (`.`).
   pertama di repo ini.
 - Jangan menghapus project Vercel `pat2026` sebelum source ini aman tersimpan
   (mis. di-push ke GitHub).
+
+## App Instan (foto acara)
+
+Tombol **Instan** di atas bottom nav membuka app terpisah lewat overlay iframe:
+
+- URL diatur di `instant-config.js` (`window.PAT_INSTANT_URL`).
+- Deploy & database app instan ada di folder `../instan-app` (Cloudflare
+  Workers + R2 + D1) — lihat `../instan-app/README.md`.
+- Tombol X di app instan mengirim `postMessage` sehingga overlay tertutup tanpa
+  reload; pat2026 tetap di tab dan posisi terakhir.
+- Untuk dev lokal: buka `http://localhost:8080/?instan=http://127.0.0.1:8787`
+  setelah `npm run dev` di folder `instan-app`.
+
