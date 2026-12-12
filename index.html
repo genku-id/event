@@ -2538,7 +2538,7 @@
                 <button
                     x-show="config.showGrup || isAdmin"
                     @click="currentTab = 'grup'"
-                    :class="currentTab === 'grup' ? 'text-white font-bold' : 'text-[#5f5f5f]'"
+                    :class="currentTab === 'grup' ? 'text-[#9a9a9a] font-bold' : 'text-white'"
                     class="flex flex-col items-center gap-0.5 transition-colors"
                 >
                     <svg
@@ -2561,7 +2561,7 @@
                 <button
                     x-show="config.showRundown || isAdmin"
                     @click="currentTab = 'rundown'"
-                    :class="currentTab === 'rundown' ? 'text-white font-bold' : 'text-[#5f5f5f]'"
+                    :class="currentTab === 'rundown' ? 'text-[#9a9a9a] font-bold' : 'text-white'"
                     class="flex flex-col items-center gap-0.5 transition-colors"
                 >
                     <svg
@@ -2585,7 +2585,7 @@
                     x-show="quizUrl"
                     x-cloak
                     @click="openQuiz()"
-                    class="flex flex-col items-center gap-0.5 transition-colors text-[#5f5f5f]"
+                    class="flex flex-col items-center gap-0.5 transition-colors text-white"
                     aria-label="Buka Kuis PAT 2026"
                 >
                     <svg
@@ -2612,7 +2612,7 @@
                 <button
                     x-show="config.showOverthink || isAdmin"
                     @click="currentTab = 'anon'"
-                    :class="currentTab === 'anon' ? 'text-white font-bold' : 'text-[#5f5f5f]'"
+                    :class="currentTab === 'anon' ? 'text-[#9a9a9a] font-bold' : 'text-white'"
                     class="flex flex-col items-center gap-0.5 transition-colors"
                 >
                     <svg
@@ -2635,7 +2635,7 @@
                 <button
                     x-show="config.showKesan || isAdmin"
                     @click="currentTab = 'kesan'"
-                    :class="currentTab === 'kesan' ? 'text-white font-bold' : 'text-[#5f5f5f]'"
+                    :class="currentTab === 'kesan' ? 'text-[#9a9a9a] font-bold' : 'text-white'"
                     class="flex flex-col items-center gap-0.5 transition-colors"
                 >
                     <svg
@@ -2658,7 +2658,7 @@
                 <button
                     x-show="isAdmin"
                     @click="openSettingsTab()"
-                    :class="currentTab === 'setting' ? 'text-white font-bold' : 'text-[#5f5f5f]'"
+                    :class="currentTab === 'setting' ? 'text-[#9a9a9a] font-bold' : 'text-white'"
                     class="flex flex-col items-center gap-0.5 transition-colors"
                 >
                     <svg
@@ -3315,7 +3315,7 @@
                                 <h2 class="text-base sm:text-lg font-black text-white truncate" x-text="masak.config.judul || 'Pembagian Menu Masak'"></h2>
                             </div>
                         </div>
-                        <span class="text-[9px] font-black text-gray-600 shrink-0 select-none" title="Versi tampilan">v19</span>
+                        <span class="text-[9px] font-black text-gray-600 shrink-0 select-none" title="Versi tampilan">v20</span>
                     </div>
 
                     <!-- Belum ada menu -->
