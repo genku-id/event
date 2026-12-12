@@ -27,7 +27,8 @@
         <script src="firebase-config.js?v=20261212c"></script>
         <script src="firebase-db.js?v=20261212c"></script>
         <script src="instant-config.js?v=20261212e"></script>
-        <script src="denah-peta.js?v=20261212m"></script>
+<script src="quiz-config.js?v=20261213a"></script>
+        <script src="denah-peta.js?v=20261212n"></script>
         <script src="dialog.js?v=20261212a"></script>
         <script
             defer
@@ -47,11 +48,18 @@
                 --border: #2a2a2a;
                 --text: #f5f5f5;
                 --muted: #9a9a9a;
-                --blue-card: #214fb5;
-                --pink-card: #a9225e;
+                /* Satu biru + satu pink untuk seluruh app */
+                --blue: #2563eb;
+                --blue-rgb: 37, 99, 235;
+                --blue-soft: #7ea6ff;
+                --pink: #db2777;
+                --pink-rgb: 219, 39, 119;
+                --pink-soft: #ff7ab8;
                 --gray-card: #656565;
-                --chip-blue: #2563eb;
-                --chip-pink: #db2777;
+                --blue-card: var(--blue);
+                --pink-card: var(--pink);
+                --chip-blue: var(--blue);
+                --chip-pink: var(--pink);
             }
             html,
             body {
@@ -163,8 +171,8 @@
             }
 
             /* pastel surfaces -> translucent dark */
-            .mobile-container .bg-blue-50 { background-color: rgba(37, 99, 235, 0.14) !important; }
-            .mobile-container .bg-pink-50 { background-color: rgba(219, 39, 119, 0.14) !important; }
+            .mobile-container .bg-blue-50 { background-color: rgba(var(--blue-rgb), 0.14) !important; }
+            .mobile-container .bg-pink-50 { background-color: rgba(var(--pink-rgb), 0.14) !important; }
             .mobile-container .bg-purple-50 { background-color: rgba(139, 92, 246, 0.14) !important; }
             .mobile-container .bg-indigo-50 { background-color: rgba(99, 102, 241, 0.14) !important; }
             .mobile-container .bg-emerald-50 { background-color: rgba(16, 185, 129, 0.14) !important; }
@@ -175,13 +183,15 @@
 
             /* accent text */
             .mobile-container .text-blue-700,
-            .mobile-container .text-blue-600 { color: #7ea6ff !important; }
-            .mobile-container .text-blue-400 { color: #6d95e8 !important; }
-            .mobile-container .text-blue-800\/70 { color: rgba(203, 213, 225, 0.82) !important; }
-            .mobile-container .text-blue-800 { color: #cbd5e1 !important; }
+            .mobile-container .text-blue-600,
+            .mobile-container .text-blue-500,
+            .mobile-container .text-blue-400 { color: var(--blue-soft) !important; }
+            .mobile-container .text-blue-800\/70 { color: rgba(126, 166, 255, 0.8) !important; }
+            .mobile-container .text-blue-800 { color: var(--blue-soft) !important; }
             .mobile-container .text-pink-700,
-            .mobile-container .text-pink-600 { color: #ff7ab8 !important; }
-            .mobile-container .text-pink-400 { color: #e26a9f !important; }
+            .mobile-container .text-pink-600,
+            .mobile-container .text-pink-500,
+            .mobile-container .text-pink-400 { color: var(--pink-soft) !important; }
             .mobile-container .text-purple-700,
             .mobile-container .text-purple-600 { color: #c4b5fd !important; }
             .mobile-container .text-purple-400 { color: #9d8bd6 !important; }
@@ -198,9 +208,13 @@
 
             /* colored borders */
             .mobile-container .border-blue-100,
-            .mobile-container .border-blue-200 { border-color: rgba(37, 99, 235, 0.35) !important; }
+            .mobile-container .border-blue-200 { border-color: rgba(var(--blue-rgb), 0.35) !important; }
+            .mobile-container .border-blue-300 { border-color: rgba(var(--blue-rgb), 0.55) !important; }
             .mobile-container .border-pink-100,
-            .mobile-container .border-pink-200 { border-color: rgba(219, 39, 119, 0.35) !important; }
+            .mobile-container .border-pink-200 { border-color: rgba(var(--pink-rgb), 0.35) !important; }
+            .mobile-container .hover\:border-blue-500:hover { border-color: rgba(var(--blue-rgb), 0.75) !important; }
+            .mobile-container .focus\:border-blue-400:focus,
+            .mobile-container .focus\:border-blue-500:focus { border-color: var(--blue-soft) !important; }
             .mobile-container .border-purple-100 { border-color: rgba(139, 92, 246, 0.35) !important; }
             .mobile-container .border-indigo-100 { border-color: rgba(99, 102, 241, 0.35) !important; }
             .mobile-container .border-emerald-100 { border-color: rgba(16, 185, 129, 0.35) !important; }
@@ -401,13 +415,13 @@
                 padding: 11px 12px;
                 border-radius: 12px;
                 border: 1px solid var(--border);
-                background: linear-gradient(135deg, rgba(47, 107, 255, 0.16), rgba(26, 25, 25, 0.92) 62%);
+                background: linear-gradient(135deg, rgba(var(--blue-rgb), 0.16), rgba(26, 25, 25, 0.92) 62%);
                 color: var(--text);
                 text-align: left;
                 transition: border-color 0.15s ease, transform 0.15s ease;
             }
             .denah-entry:hover {
-                border-color: #3f4a63;
+                border-color: rgba(var(--blue-rgb), 0.5);
             }
             .denah-entry:active {
                 transform: scale(0.99);
@@ -419,8 +433,8 @@
                 display: grid;
                 place-items: center;
                 border-radius: 10px;
-                background: rgba(47, 107, 255, 0.2);
-                color: #8ab0ff;
+                background: rgba(var(--blue-rgb), 0.2);
+                color: var(--blue-soft);
             }
             .denah-entry-icon svg {
                 width: 18px;
@@ -484,8 +498,8 @@
             }
 
             /* badge pastel lebih gelap */
-            .mobile-container .bg-blue-100 { background-color: rgba(37, 99, 235, 0.18) !important; }
-            .mobile-container .bg-pink-100 { background-color: rgba(219, 39, 119, 0.18) !important; }
+            .mobile-container .bg-blue-100 { background-color: rgba(var(--blue-rgb), 0.18) !important; }
+            .mobile-container .bg-pink-100 { background-color: rgba(var(--pink-rgb), 0.18) !important; }
             .mobile-container .bg-purple-100 { background-color: rgba(139, 92, 246, 0.18) !important; }
             .mobile-container .bg-indigo-100 { background-color: rgba(99, 102, 241, 0.18) !important; }
             .mobile-container .bg-emerald-100 { background-color: rgba(16, 185, 129, 0.18) !important; }
@@ -493,15 +507,16 @@
             .mobile-container .bg-red-100 { background-color: rgba(239, 68, 68, 0.18) !important; }
             .mobile-container .bg-green-100 { background-color: rgba(34, 197, 94, 0.18) !important; }
             .mobile-container .bg-yellow-50 { background-color: rgba(245, 158, 11, 0.14) !important; }
-            .mobile-container .bg-blue-50\/55 { background-color: rgba(37, 99, 235, 0.14) !important; }
-            .mobile-container .bg-blue-50\/70 { background-color: rgba(37, 99, 235, 0.2) !important; }
-            .mobile-container .bg-blue-50\/75 { background-color: rgba(37, 99, 235, 0.24) !important; }
+            .mobile-container .bg-blue-50\/55 { background-color: rgba(var(--blue-rgb), 0.14) !important; }
+            .mobile-container .bg-blue-50\/70 { background-color: rgba(var(--blue-rgb), 0.2) !important; }
+            .mobile-container .bg-blue-50\/75 { background-color: rgba(var(--blue-rgb), 0.24) !important; }
             .mobile-container .bg-gray-200 { background-color: #2a2828 !important; }
             .mobile-container .bg-gray-300 { background-color: #3a3838 !important; }
 
             /* chip angka */
             .mobile-container .bg-blue-500 { background-color: var(--chip-blue) !important; }
             .mobile-container .bg-pink-500 { background-color: var(--chip-pink) !important; }
+            .mobile-container .bg-blue-300 { background-color: var(--blue) !important; }
 
             /* Ruang kosong di bawah konten: bisa discroll sampai konten berhenti
                di 3/4 layar, menyisakan 1/4 bawah hanya wallpaper */
@@ -855,7 +870,30 @@
                 display: block;
                 background: #000;
             }
-            body.instant-lock .mobile-container {
+            /* Overlay app Kuis (Quizzly) — pola sama dengan Instan */
+            .quiz-overlay {
+                position: fixed;
+                inset: 0;
+                z-index: 60;
+                background: #000;
+            }
+            .quiz-shell {
+                position: relative;
+                width: 100%;
+                max-width: 430px;
+                height: 100%;
+                margin: 0 auto;
+                background: #000;
+            }
+            .quiz-frame {
+                width: 100%;
+                height: 100%;
+                border: 0;
+                display: block;
+                background: #000;
+            }
+            body.instant-lock .mobile-container,
+            body.quiz-lock .mobile-container {
                 overflow: hidden;
             }
             body.denah-lock {
@@ -1063,11 +1101,11 @@
                                 <div class="shrink-0 min-w-[96px] pl-3 border-l border-white/10 text-[10px] space-y-1 self-center">
                                     <div class="flex items-center justify-between gap-2">
                                         <span class="text-[8px] uppercase tracking-wider text-white/50 font-bold">Biru</span>
-                                        <span class="text-base font-black text-[#8fb0ff] leading-none tabular-nums" x-text="stats.blueCount"></span>
+                                        <span class="text-base font-black text-[#7ea6ff] leading-none tabular-nums" x-text="stats.blueCount"></span>
                                     </div>
                                     <div class="flex items-center justify-between gap-2">
                                         <span class="text-[8px] uppercase tracking-wider text-white/50 font-bold">Pink</span>
-                                        <span class="text-base font-black text-[#ff8cb9] leading-none tabular-nums" x-text="stats.pinkCount"></span>
+                                        <span class="text-base font-black text-[#ff7ab8] leading-none tabular-nums" x-text="stats.pinkCount"></span>
                                     </div>
                                     <div class="flex items-center justify-between gap-2">
                                         <span class="text-[8px] uppercase tracking-wider text-white/50 font-bold">Total Kelompok</span>
@@ -1647,7 +1685,7 @@
                                 >
                                     <div class="flex items-start justify-between gap-3">
                                         <p
-                                            class="min-w-0 text-sm font-bold leading-snug text-[#3f7fa8]"
+                                            class="min-w-0 text-sm font-bold leading-snug text-[#7ea6ff]"
                                             x-text="'untuk: ' + item.target"
                                         ></p>
                                         <div class="-mr-1 -mt-1 flex shrink-0 items-center gap-1">
@@ -1700,7 +1738,7 @@
                                             <button
                                                 @click="incrementAnonCie(item.id, item.key)"
                                                 :disabled="item.hidden || anonCieBusy[item.id] || isAnonCieLocked(item.id)"
-                                                class="inline-flex min-h-[28px] items-center rounded-lg border border-[#b9d7e8] bg-[#eef7fc] px-2.5 py-1 text-[11px] font-bold text-[#3f7fa8] transition-colors hover:bg-[#e1f0f8] disabled:border-gray-100 disabled:bg-gray-50 disabled:text-gray-400 disabled:opacity-70"
+                                                class="inline-flex min-h-[28px] items-center rounded-lg border border-blue-200 bg-blue-50 px-2.5 py-1 text-[11px] font-bold text-blue-600 transition-colors hover:bg-blue-100 disabled:border-gray-100 disabled:bg-gray-50 disabled:text-gray-400 disabled:opacity-70"
                                             >
                                                 <span
                                                     x-text="isAnonCieLocked(item.id) ? anonCieCooldownRemaining(item.id) : '+1 auw'"
@@ -2402,6 +2440,30 @@
                     </svg>
                     <span class="text-[10px]">Rundown</span>
                 </button>
+
+                <button
+                    x-show="quizUrl"
+                    x-cloak
+                    @click="openQuiz()"
+                    class="flex flex-col items-center gap-0.5 transition-colors text-[#5f5f5f]"
+                    aria-label="Buka Kuis PAT 2026"
+                >
+                    <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        class="h-5 w-5"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                    >
+                        <path
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            stroke-width="2"
+                            d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                        />
+                    </svg>
+                    <span class="text-[10px]">Kuis</span>
+                </button>
                 </div>
 
                 <div class="nav-gap" aria-hidden="true"></div>
@@ -2521,6 +2583,21 @@
                 </div>
             </template>
 
+            <template x-if="quizOpen">
+                <div class="quiz-overlay" role="dialog" aria-modal="true" aria-label="Kuis PAT 2026">
+                    <div class="quiz-shell">
+                        <iframe
+                            x-ref="quizFrame"
+                            :src="quizUrl"
+                            class="quiz-frame"
+                            title="Kuis PAT 2026"
+                            allow="fullscreen; clipboard-write"
+                            referrerpolicy="origin"
+                        ></iframe>
+                    </div>
+                </div>
+            </template>
+
             <!-- Overlay Denah Lokasi (dibuka dari kartu peserta / menu titik 3 admin) -->
             <template x-if="denahOpen">
                 <div
@@ -2567,8 +2644,8 @@
                     </div>
 
                     <div class="grid grid-cols-2 gap-2">
-                        <button @click="bandForm.color = 'Biru'; bandError = ''" :class="bandForm.color === 'Biru' ? 'ring-2 ring-white' : 'opacity-70'" class="rounded-xl py-3 bg-[#214fb5] text-white font-black text-sm transition">Biru</button>
-                        <button @click="bandForm.color = 'Pink'; bandError = ''" :class="bandForm.color === 'Pink' ? 'ring-2 ring-white' : 'opacity-70'" class="rounded-xl py-3 bg-[#a9225e] text-white font-black text-sm transition">Pink</button>
+                        <button @click="bandForm.color = 'Biru'; bandError = ''" :class="bandForm.color === 'Biru' ? 'ring-2 ring-white' : 'opacity-70'" class="rounded-xl py-3 bg-[#2563eb] text-white font-black text-sm transition">Biru</button>
+                        <button @click="bandForm.color = 'Pink'; bandError = ''" :class="bandForm.color === 'Pink' ? 'ring-2 ring-white' : 'opacity-70'" class="rounded-xl py-3 bg-[#db2777] text-white font-black text-sm transition">Pink</button>
                     </div>
 
                     <div class="space-y-1">
@@ -2591,8 +2668,8 @@
                         :disabled="!bandSubmitReady"
                         :class="bandSubmitReady
                             ? (bandForm.color === 'Pink'
-                                ? 'bg-[#d6337a] text-white shadow-[0_0_26px_rgba(214,51,122,0.45)]'
-                                : 'bg-[#2f6bff] text-white shadow-[0_0_26px_rgba(47,107,255,0.45)]')
+                                ? 'bg-[#db2777] text-white shadow-[0_0_26px_rgba(219,39,119,0.45)]'
+                                : 'bg-[#2563eb] text-white shadow-[0_0_26px_rgba(37,99,235,0.45)]')
                             : 'bg-[#1b1b1b] text-[#6b6b6b]'"
                         class="w-full py-3 rounded-xl font-black text-sm transition-all duration-300 disabled:cursor-not-allowed"
                     >
@@ -2743,14 +2820,14 @@
                     class="w-[80vw] max-w-[380px] space-y-3"
                 >
                     <div
-                        class="relative max-h-[78vh] overflow-hidden rounded-2xl bg-[#17212f] p-5 shadow-2xl"
+                        class="relative max-h-[78vh] overflow-hidden rounded-2xl bg-[#141313] p-5 shadow-2xl"
                         style="aspect-ratio: 9 / 16;"
                     >
                         <div class="flex h-full flex-col justify-between">
                             <div class="space-y-4">
                                 <div class="flex items-start justify-between gap-4">
                                     <div class="rounded-full border border-white/10 px-3 py-1">
-                                        <p class="text-[9px] font-black uppercase tracking-[0.18em] text-[#c8d8e3]">
+                                        <p class="text-[9px] font-black uppercase tracking-[0.18em] text-[#7ea6ff]">
                                             Anonymous For You
                                         </p>
                                     </div>
@@ -2763,7 +2840,7 @@
                                         untuk
                                     </p>
                                     <h3
-                                        class="text-2xl font-black leading-tight text-[#8ec5df]"
+                                        class="text-2xl font-black leading-tight text-[#7ea6ff]"
                                         x-text="selectedAnonShare ? selectedAnonShare.target : ''"
                                     ></h3>
                                 </div>
@@ -2784,7 +2861,7 @@
                                         </p>
                                     </div>
                                     <p
-                                        class="shrink-0 text-right text-[11px] font-bold text-[#c8d8e3]"
+                                        class="shrink-0 text-right text-[11px] font-bold text-[#7ea6ff]"
                                         x-text="selectedAnonShare ? (selectedAnonShare.cieCount || 0) + ' auw • ' + formatAnonClock(selectedAnonShare.timestamp) + ' • ' + formatAnonDateShort(selectedAnonShare.timestamp) : ''"
                                     ></p>
                                 </div>
@@ -3092,7 +3169,7 @@
                                 <h2 class="text-base sm:text-lg font-black text-white truncate" x-text="masak.config.judul || 'Pembagian Menu Masak'"></h2>
                             </div>
                         </div>
-                        <span class="text-[9px] font-black text-gray-600 shrink-0 select-none" title="Versi tampilan">v15</span>
+                        <span class="text-[9px] font-black text-gray-600 shrink-0 select-none" title="Versi tampilan">v16</span>
                     </div>
 
                     <!-- Belum ada menu -->
@@ -3278,6 +3355,17 @@
                     _instantTokenCache: null,
                     _instantTokenPromise: null,
                     _instantTokenKey: "",
+                    // App Kuis (Quizzly): app terpisah, dimuat lewat iframe.
+                    // URL dev lokal bisa dipaksa dengan ?kuis=http://localhost:5173
+                    quizUrl: (() => {
+                        try {
+                            const override = new URLSearchParams(location.search).get("kuis");
+                            if (override && /^http:\/\/(127\.0\.0\.1|localhost):\d+$/.test(override)) return override;
+                        } catch (e) { /* abaikan */ }
+                        return (window.PAT_QUIZ_URL || "").trim();
+                    })(),
+                    quizOpen: false,
+                    _quizMsgHandler: null,
                     // Identitas gelang peserta (fitur opsional, diatur admin).
                     myBand: null,
                     bandForm: { color: "Biru", num: "" },
@@ -3482,6 +3570,12 @@
                         if (this.instantUrl) {
                             this._instantMsgHandler = (event) => this._handleInstantMessage(event);
                             window.addEventListener("message", this._instantMsgHandler);
+                        }
+
+                        // App Kuis: dengarkan pesan "tutup" dari iframe.
+                        if (this.quizUrl) {
+                            this._quizMsgHandler = (event) => this._handleQuizMessage(event);
+                            window.addEventListener("message", this._quizMsgHandler);
                         }
 
                         // Dibuka dari link share (?instan_foto=<id>): langsung
@@ -4959,18 +5053,18 @@
                         const ctx = canvas.getContext("2d");
                         const margin = 82, right = canvas.width - margin;
                         const meta = (item.cieCount || 0) + " auw • " + this.formatAnonClock(item.timestamp) + " • " + this.formatAnonDateShort(item.timestamp);
-                        ctx.fillStyle = "#17212f"; ctx.fillRect(0, 0, canvas.width, canvas.height);
-                        ctx.fillStyle = "#213246"; ctx.fillRect(0, 0, canvas.width, 28);
+                        ctx.fillStyle = "#141313"; ctx.fillRect(0, 0, canvas.width, canvas.height);
+                        ctx.fillStyle = "#232222"; ctx.fillRect(0, 0, canvas.width, 28);
                         ctx.strokeStyle = "rgba(255,255,255,0.12)"; ctx.lineWidth = 2; ctx.beginPath();
                         if (ctx.roundRect) ctx.roundRect(margin, 102, 386, 62, 31); else ctx.rect(margin, 102, 386, 62);
                         ctx.stroke();
-                        ctx.fillStyle = "#c8d8e3"; ctx.font = "900 24px Arial, sans-serif"; ctx.letterSpacing = "2px";
+                        ctx.fillStyle = "#7ea6ff"; ctx.font = "900 24px Arial, sans-serif"; ctx.letterSpacing = "2px";
                         ctx.fillText("ANONYMOUS FOR YOU", margin + 34, 143); ctx.letterSpacing = "0px";
                         ctx.fillStyle = "rgba(255,255,255,0.35)"; ctx.font = "900 24px Arial, sans-serif"; ctx.textAlign = "right";
                         ctx.fillText("9:16", right, 143); ctx.textAlign = "left";
                         ctx.fillStyle = "rgba(255,255,255,0.35)"; ctx.font = "900 26px Arial, sans-serif";
                         ctx.fillText("UNTUK", margin, 285);
-                        ctx.fillStyle = "#8ec5df"; ctx.font = "900 68px Arial, sans-serif";
+                        ctx.fillStyle = "#7ea6ff"; ctx.font = "900 68px Arial, sans-serif";
                         this.wrapCanvasText(ctx, item.target || "-", 916, 3).forEach((l, i) => ctx.fillText(l, margin, 370 + i * 78));
                         ctx.fillStyle = "#f4f1e9"; ctx.font = "600 66px Arial, sans-serif";
                         this.wrapCanvasText(ctx, item.message || "", 916, 11).forEach((l, i) => ctx.fillText(l, margin, 670 + i * 82));
@@ -4980,7 +5074,7 @@
                         ctx.fillText("SKENA SCRAMBLE", margin, 1740);
                         ctx.fillStyle = "rgba(255,255,255,0.45)"; ctx.font = "600 26px Arial, sans-serif";
                         ctx.fillText("pesan anonim", margin, 1788);
-                        ctx.fillStyle = "#c8d8e3"; ctx.font = "800 28px Arial, sans-serif"; ctx.textAlign = "right";
+                        ctx.fillStyle = "#7ea6ff"; ctx.font = "800 28px Arial, sans-serif"; ctx.textAlign = "right";
                         ctx.fillText(meta, right, 1788); ctx.textAlign = "left";
                         const link = document.createElement("a");
                         link.download = "anon-for-you.png"; link.href = canvas.toDataURL("image/png"); link.click();
@@ -6044,6 +6138,30 @@
                             // Kirim sesi admin (kalau ada) supaya app bisa menampilkan tombol hapus.
                             this._sendInstantAdminToken(origin);
                         }
+                    },
+
+                    // ---------- App Kuis (Quizzly, iframe terpisah) ----------
+                    openQuiz() {
+                        if (!this.quizUrl) return;
+                        this.quizOpen = true;
+                        document.body.classList.add("quiz-lock");
+                    },
+
+                    closeQuiz() {
+                        this.quizOpen = false;
+                        document.body.classList.remove("quiz-lock");
+                    },
+
+                    _handleQuizMessage(event) {
+                        if (!this.quizOpen || !this.quizUrl) return;
+                        let origin = "";
+                        try { origin = new URL(this.quizUrl).origin; } catch (e) { return; }
+                        if (event.origin !== origin) return;
+                        const frame = this.$refs.quizFrame;
+                        if (frame && event.source && event.source !== frame.contentWindow) return;
+                        const data = event.data;
+                        if (!data || typeof data !== "object") return;
+                        if (data.type === "pat-quiz:close") this.closeQuiz();
                     },
 
                     // Tukar email+password admin pat2026 dengan token sesi Worker Instan.

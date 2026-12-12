@@ -67,7 +67,7 @@
       title: "Ruang Tidur Perempuan",
       kicker: "ZONA ISTIRAHAT PEREMPUAN",
       category: "Khusus Perempuan",
-      color: "#FFC0DA",
+      color: "#FF7AB8",
       bg: "rgba(219,39,119,.16)",
       tags: ["perempuan"],
       desc: "Area istirahat/menginap khusus perempuan di bagian utara-timur laut, tepat di belakang panggung dengan pintu di sudut tenggara.",
@@ -80,8 +80,8 @@
       title: "Tempat Parkir Laki-Laki",
       kicker: "ZONA PARKIR BARAT",
       category: "Khusus Laki-Laki",
-      color: "#B7CDFF",
-      bg: "rgba(59,130,246,.16)",
+      color: "#7EA6FF",
+      bg: "rgba(37,99,235,.16)",
       tags: ["laki", "parkir"],
       desc: "Area parkir kendaraan tamu/peserta laki-laki di sisi barat, dipisahkan oleh jalan akses dari bangunan Pendopo.",
       specs: [
@@ -93,8 +93,8 @@
       title: "Lapangan Voli (Opsi Parkir)",
       kicker: "PARKIR CADANGAN",
       category: "Opsi Parkir",
-      color: "#B7CDFF",
-      bg: "rgba(59,130,246,.16)",
+      color: "#7EA6FF",
+      bg: "rgba(37,99,235,.16)",
       tags: ["laki", "parkir"],
       desc: "Area lapangan voli di sudut barat daya yang difungsikan sebagai opsi tempat parkir tambahan apabila area parkir utama penuh.",
       specs: [
@@ -106,7 +106,7 @@
       title: "Tempat Parkir Perempuan",
       kicker: "ZONA PARKIR TIMUR",
       category: "Khusus Perempuan",
-      color: "#FFC0DA",
+      color: "#FF7AB8",
       bg: "rgba(219,39,119,.16)",
       tags: ["perempuan", "parkir"],
       desc: "Jalur area parkir memanjang khusus kendaraan perempuan di sisi timur (kanan) bangunan Pendopo.",
@@ -132,7 +132,7 @@
       title: "Kamar Mandi Perempuan (Utama)",
       kicker: "SANITASI PEREMPUAN",
       category: "Khusus Perempuan",
-      color: "#FFC0DA",
+      color: "#FF7AB8",
       bg: "rgba(219,39,119,.16)",
       tags: ["perempuan"],
       desc: "Unit kamar mandi khusus perempuan di area luar bagian tenggara, berdekatan dengan Teras Registrasi dan Parkir Perempuan.",
@@ -145,7 +145,7 @@
       title: "KM Perempuan (Sisi VIP)",
       kicker: "SANITASI PEREMPUAN",
       category: "Khusus Perempuan",
-      color: "#FFC0DA",
+      color: "#FF7AB8",
       bg: "rgba(219,39,119,.16)",
       tags: ["perempuan"],
       desc: "Kamar mandi khusus perempuan di ujung paling barat laut, tepat di sebelah utara Ruang VIP.",
@@ -158,7 +158,7 @@
       title: "KM Perempuan (Dalam R. Tidur)",
       kicker: "SANITASI PEREMPUAN",
       category: "Khusus Perempuan",
-      color: "#FFC0DA",
+      color: "#FF7AB8",
       bg: "rgba(219,39,119,.16)",
       tags: ["perempuan"],
       desc: "Kamar mandi khusus perempuan di sudut timur laut yang terintegrasi dengan area Ruang Tidur Perempuan.",
@@ -171,8 +171,8 @@
       title: "Kamar Mandi Laki-Laki",
       kicker: "KETENTUAN SANITASI LAKI-LAKI",
       category: "Khusus Laki-Laki",
-      color: "#B7CDFF",
-      bg: "rgba(59,130,246,.16)",
+      color: "#7EA6FF",
+      bg: "rgba(37,99,235,.16)",
       tags: ["laki"],
       desc: "Sesuai catatan pada denah: seluruh sisa kamar mandi lain yang tersedia di lokasi (di luar 3 kamar mandi khusus perempuan) dialokasikan untuk kamar mandi laki-laki.",
       specs: [
@@ -193,18 +193,18 @@
       --ink-3: #8f8d87;
       --line: rgba(255,255,255,.12);
       --line-strong: rgba(255,255,255,.2);
-      --accent: #2f6bff;
-      --accent-soft: rgba(47,107,255,.16);
+      --accent: #2563eb;
+      --accent-soft: rgba(37,99,235,.16);
 
       --z-pendopo-bg: rgba(196,138,44,.14);
       --z-pendopo-bd: #C48A2C;
       --z-pendopo-tx: #F2C97E;
-      --z-male-bg: rgba(59,130,246,.16);
-      --z-male-bd: #4F8DF7;
-      --z-male-tx: #B7CDFF;
+      --z-male-bg: rgba(37,99,235,.16);
+      --z-male-bd: #2563eb;
+      --z-male-tx: #7EA6FF;
       --z-female-bg: rgba(219,39,119,.16);
-      --z-female-bd: #E85C9B;
-      --z-female-tx: #FFC0DA;
+      --z-female-bd: #db2777;
+      --z-female-tx: #FF7AB8;
       --z-vip-bg: rgba(124,58,237,.18);
       --z-vip-bd: #A578FF;
       --z-vip-tx: #D6C2FF;
@@ -307,7 +307,7 @@
       background: var(--accent);
       border-color: var(--accent);
       color: #fff;
-      box-shadow: 0 3px 12px rgba(47,107,255,.35);
+      box-shadow: 0 3px 12px rgba(37,99,235,.35);
     }
 
     .workspace {
@@ -457,14 +457,14 @@
       border-color: var(--z-male-bd);
       color: var(--z-male-tx);
     }
-    .zone--male .zone-badge { background: var(--z-male-bd); color: #071229; }
+    .zone--male .zone-badge { background: var(--z-male-bd); color: #0b0b0b; }
 
     .zone--female {
       background: var(--z-female-bg);
       border-color: var(--z-female-bd);
       color: var(--z-female-tx);
     }
-    .zone--female .zone-badge { background: var(--z-female-bd); color: #2a0716; }
+    .zone--female .zone-badge { background: var(--z-female-bd); color: #0b0b0b; }
 
     .zone--vip {
       background: var(--z-vip-bg);
@@ -601,10 +601,10 @@
       gap: 8px;
       margin-top: 10px;
       padding: 9px 11px;
-      border: 1px solid #2f6bff;
-      border-left: 4px solid #2f6bff;
+      border: 1px solid #2563eb;
+      border-left: 4px solid #2563eb;
       border-radius: 9px;
-      background: rgba(47,107,255,.11);
+      background: rgba(37,99,235,.11);
       cursor: pointer;
     }
 
@@ -616,7 +616,7 @@
       display: grid;
       place-items: center;
       border-radius: 50%;
-      background: #2f6bff;
+      background: #2563eb;
       color: #fff;
       font-family: "Raleway", ui-sans-serif, system-ui, sans-serif;
       font-size: 12px;
@@ -627,9 +627,9 @@
       display: block;
       margin-bottom: 1px;
       font-size: 10.5px;
-      color: #c7d7ff;
+      color: #7EA6FF;
     }
-    .note p { font-size: 10px; color: #a8bde8; line-height: 1.4; }
+    .note p { font-size: 10px; color: #7EA6FF; line-height: 1.4; }
 
     .side { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 
@@ -724,7 +724,7 @@
       font-weight: 700;
       letter-spacing: .08em;
       text-transform: uppercase;
-      color: #6f9bff;
+      color: #7EA6FF;
     }
 
     .insp-title {
