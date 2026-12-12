@@ -138,7 +138,7 @@ const DB = {
 
   _buildAppData(all, includeHidden) {
     // Convert all Firebase data (object or array) to arrays
-    const hasilAcak = this._toArray(all.Hasil_Acak);
+    const hasilAcak = this._entries(all.Hasil_Acak);
     const configArr = this._toArray(all.Config);
     const rundownArr = this._toArray(all.Rundown);
     const ovtSoalArr = this._toArray(all.Ovt_Soal);
@@ -190,6 +190,7 @@ const DB = {
     if (!Array.isArray(data)) return [];
     return data.map(item => ({
       id: (item.Warna || '') + (item.No_Gelang || ''),
+      key: item._key || '',
       type: item.Warna || '',
       num: item.No_Gelang ? item.No_Gelang.toString() : '',
       group: item.Grup_ID || '',
@@ -203,6 +204,7 @@ const DB = {
       heroKicker: "GENERUS KULON PROGO", heroTitle: "GenAwards", heroDesc: "Pengajian Akhir Tahun 2026",
       excludeBlue: "", excludePink: "", includeBlue: "", includePink: "",
       dataVersion: 0, showRundown: true, showOverthink: false, showKesan: true, showJuri: false, showGrup: true,
+      bukaGelang: false,
       shuffleMode: "BY_MEMBER_COUNT", targetGroupCount: 0
     };
 
@@ -229,6 +231,7 @@ const DB = {
         showKesan: c.Show_Kesan !== false && c.Show_Kesan !== "false",
         showJuri: c.Show_Juri === true || c.Show_Juri === "true",
         showGrup: c.Show_Grup !== false && c.Show_Grup !== "false",
+        bukaGelang: c.Buka_Gelang === true || c.Buka_Gelang === "true",
         judulAnon: c.Judul_Anon || "Anonymous For You",
         deskripsiAnon: c.Deskripsi_Anon || "Tulis pesan anonim buat siapapun, pastikan isi untuk siapa dan kelompok mana",
         judulKesan: c.Judul_Kesan || "Kesan Pesan Anonim",
@@ -1050,7 +1053,8 @@ const DB = {
           Show_Overthink: config.showOverthink,
           Show_Kesan: config.showKesan,
           Show_Juri: config.showJuri,
-          Show_Grup: config.showGrup
+          Show_Grup: config.showGrup,
+          Buka_Gelang: config.bukaGelang === true
         };
         await database.ref(`Config/${configKey}`).update(updates);
       }
@@ -1521,32 +1525,36 @@ const DB = {
         groups[0].members.push(person);
       }
 
-      // Build final Hasil_Acak array
-      const finalRows = [];
-      panitiaList.forEach(row => finalRows.push(row));
+      // Build final Hasil_Acak sebagai objek ber-key gelang (B-05, P-13).
+      // Dengan key tetap ini, peserta cukup membaca satu baris (Hasil_Acak/B-05)
+      // untuk tahu grupnya, tanpa mengunduh seluruh daftar dan tanpa node salinan.
+      const finalRows = {};
+      panitiaList.forEach(row => {
+        finalRows[this._bandKey(row.Warna, row.No_Gelang)] = row;
+      });
       groups.forEach(g => {
-        g.members.forEach(p => finalRows.push({
-          No_Gelang: parseInt(p.num, 10),
-          Warna: p.type,
-          Gender: p.gender,
-          Grup_ID: g.name,
-          Status: "Peserta"
-        }));
+        g.members.forEach(p => {
+          finalRows[this._bandKey(p.type, p.num)] = {
+            No_Gelang: parseInt(p.num, 10),
+            Warna: p.type,
+            Gender: p.gender,
+            Grup_ID: g.name,
+            Status: "Peserta"
+          };
+        });
       });
 
-      // Save to Firebase
-      await database.ref('Hasil_Acak').remove();
-      const pushPromises = finalRows.map(row => this._push('Hasil_Acak', row));
-      await Promise.all(pushPromises);
-
-      // Update config
+      // Baca key Config dulu supaya Hasil_Acak dan versi tersimpan dalam satu
+      // tulisan atomik. Tidak ada jeda "Hasil_Acak kosong" dan peserta tidak
+      // sempat melihat data setengah jadi.
       const snapshot = await database.ref('Config').once('value');
       const configData = snapshot.val() || {};
       let configKey = Object.keys(configData)[0];
 
       const newVer = Date.now();
+      const updates = { Hasil_Acak: finalRows };
       if (configKey) {
-        await database.ref(`Config/${configKey}`).update({
+        updates[`Config/${configKey}`] = {
           Total_Biru: totalBlue,
           Total_Pink: totalPink,
           Rule_Grup: targetPerGroup,
@@ -1562,9 +1570,11 @@ const DB = {
           Target_Group_Count: targetGroupCount,
           Show_Kesan: config.showKesan !== false,
           Show_Juri: config.showJuri === true,
-          Show_Grup: config.showGrup !== false
-        });
+          Show_Grup: config.showGrup !== false,
+          Buka_Gelang: config.bukaGelang === true
+        };
       }
+      await database.ref().update(updates);
 
       return { status: "success", message: "Berhasil mengacak kelompok!", dataVersion: newVer };
     } catch (error) {
@@ -1594,11 +1604,132 @@ const DB = {
       const p1Group = data[p1Key].Grup_ID;
       const p2Group = data[p2Key].Grup_ID;
       
-      await database.ref(`Hasil_Acak/${p1Key}/Grup_ID`).set(p2Group);
-      await database.ref(`Hasil_Acak/${p2Key}/Grup_ID`).set(p1Group);
+      // Satu tulisan atomik: dua baris peserta + versi data. Listener peserta
+      // (Hasil_Acak/<key>) langsung menerima grup barunya tanpa data perantara.
+      const newVer = Date.now();
+      const updates = {};
+      updates[`Hasil_Acak/${p1Key}/Grup_ID`] = p2Group;
+      updates[`Hasil_Acak/${p2Key}/Grup_ID`] = p1Group;
+      const csnap = await database.ref('Config').once('value');
+      const ckey = Object.keys(csnap.val() || {})[0];
+      if (ckey) updates[`Config/${ckey}/Data_Version`] = newVer;
+      await database.ref().update(updates);
 
-      const newVer = await this._updateDataVersionAndReturn();
       return { status: "success", message: "Swap berhasil!", dataVersion: newVer };
+    } catch (error) {
+      return { status: "error", message: error.toString() };
+    }
+  },
+
+  // -------- GELANG (IDENTITAS PESERTA) --------
+  // Key tetap per gelang: "B-05" / "P-13". Dipakai sebagai key di Hasil_Acak
+  // supaya satu peserta cukup membaca satu baris, dan grupnya tetap segar
+  // walau pembagian diubah berkali-kali (tidak ada salinan yang bisa basi).
+  _bandKey(warna, num) {
+    const n = parseInt(num, 10);
+    const nomor = isNaN(n) ? String(num || '').trim() : (n < 100 ? String(n).padStart(2, '0') : String(n));
+    const w = String(warna || '').trim().toLowerCase();
+    if (w === 'pink') return 'P-' + nomor;
+    if (w === 'biru' || w === 'blue') return 'B-' + nomor;
+    return '';
+  },
+
+  // Cari grup dari warna + nomor gelang. Jalur cepat: baca satu baris saja.
+  // Data lama (key push) masih didukung lewat satu kali pindai penuh.
+  async getBand(warna, num) {
+    try {
+      const n = parseInt(String(num === undefined || num === null ? '' : num).replace(/\D/g, ''), 10);
+      if (!n || n < 1) return { status: "error", message: "Nomor gelang belum diisi dengan benar." };
+      const w = String(warna || '').trim();
+      if (!/^(biru|pink|blue)$/i.test(w)) return { status: "error", message: "Pilih warna gelang Biru atau Pink." };
+      const color = w.toLowerCase() === 'pink' ? 'Pink' : 'Biru';
+      const label = this._bandKey(color, n);
+
+      let key = label;
+      let row = await this._once('Hasil_Acak/' + key);
+      if (!row) {
+        const all = await this._once('Hasil_Acak');
+        const found = Object.keys(all || {}).find(k => {
+          const it = all[k] || {};
+          return String(it.Warna || '').toLowerCase() === color.toLowerCase() &&
+            parseInt(it.No_Gelang, 10) === n;
+        });
+        if (!found) {
+          return { status: "error", message: `Gelang ${color} ${label.slice(2)} tidak ditemukan. Periksa warna dan nomornya.` };
+        }
+        key = found;
+        row = all[found];
+      }
+
+      if (!row || !row.Grup_ID) {
+        return { status: "error", message: "Gelang ini belum punya grup. Coba lagi setelah pengundian." };
+      }
+
+      return {
+        status: "success",
+        data: {
+          color: color,
+          num: String(n),
+          key: key,
+          group: row.Grup_ID,
+          panitia: String(row.Status || '').toLowerCase() === 'panitia'
+        }
+      };
+    } catch (error) {
+      return { status: "error", message: error.toString() };
+    }
+  },
+
+  // Ikuti satu baris peserta saja. Dipakai agar peserta langsung tahu bila
+  // grupnya ditukar, tanpa mengunduh ulang seluruh daftar.
+  watchBand(key, onChange) {
+    if (!key) return () => {};
+    const ref = database.ref('Hasil_Acak/' + key);
+    const handler = (snapshot) => { try { onChange(snapshot.val()); } catch (e) { console.error(e); } };
+    ref.on('value', handler);
+    return () => { try { ref.off('value', handler); } catch (e) { /* diabaikan */ } };
+  },
+
+  // Rapikan key Hasil_Acak menjadi key gelang (B-05 / P-13) tanpa mengubah
+  // pembagian grup. Cukup sekali; setelah itu lookup gelang hanya membaca
+  // satu baris (±100 byte), bukan seluruh daftar peserta.
+  async migrateBandKeys(email, password) {
+    try {
+      const user = await this._verifyCredentials(email, password);
+      if (!user || user.Role !== "admin") {
+        return { status: "error", message: "Unauthorized" };
+      }
+
+      const rows = this._entries(await this._once('Hasil_Acak'));
+      if (!rows.length) return { status: "error", message: "Data peserta masih kosong." };
+
+      const keyed = {};
+      const duplicates = [];
+      rows.forEach(row => {
+        const key = this._bandKey(row.Warna, row.No_Gelang);
+        if (!key) return;
+        if (keyed[key]) { duplicates.push(key); return; }
+        const copy = Object.assign({}, row);
+        delete copy._key;
+        keyed[key] = copy;
+      });
+
+      const total = Object.keys(keyed).length;
+      if (!total) return { status: "error", message: "Warna/nomor gelang tidak lengkap." };
+
+      const newVer = Date.now();
+      const updates = { Hasil_Acak: keyed };
+      const csnap = await database.ref('Config').once('value');
+      const ckey = Object.keys(csnap.val() || {})[0];
+      if (ckey) updates[`Config/${ckey}/Data_Version`] = newVer;
+      await database.ref().update(updates);
+
+      return {
+        status: "success",
+        message: "Kunci gelang dirapikan (" + total + " baris). Pembagian grup tidak berubah.",
+        duplicates: duplicates,
+        dataVersion: newVer
+      };
     } catch (error) {
       return { status: "error", message: error.toString() };
     }

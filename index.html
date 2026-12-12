@@ -13,8 +13,9 @@
         <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
         <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
         <!-- Firebase Config & DB Service -->
-        <script src="firebase-config.js?v=20261212b"></script>
-        <script src="firebase-db.js?v=20261212b"></script>
+        <script src="firebase-config.js?v=20261212c"></script>
+        <script src="firebase-db.js?v=20261212c"></script>
+        <script src="instant-config.js?v=20261212c"></script>
         <script
             defer
             src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"
@@ -385,13 +386,6 @@
                 color: rgba(255, 255, 255, 0.55) !important;
             }
 
-            /* search bar */
-            .group-search {
-                background-color: var(--surface) !important;
-                border-color: var(--border) !important;
-                color: var(--text) !important;
-            }
-
             /* badge pastel lebih gelap */
             .mobile-container .bg-blue-100 { background-color: rgba(37, 99, 235, 0.18) !important; }
             .mobile-container .bg-pink-100 { background-color: rgba(219, 39, 119, 0.18) !important; }
@@ -656,6 +650,60 @@
                     padding: 22px 28px;
                 }
             }
+
+            /* ---------- Tombol & overlay app Instan ---------- */
+            .instant-fab {
+                display: inline-flex;
+                align-items: center;
+                gap: 8px;
+                padding: 10px 16px 10px 13px;
+                border-radius: 999px;
+                font-size: 12px;
+                font-weight: 800;
+                letter-spacing: 0.02em;
+                color: #fff;
+                background: linear-gradient(135deg, #2f6bff, #a14bff 55%, #d6337a);
+                border: 1px solid rgba(255, 255, 255, 0.18);
+                box-shadow: 0 10px 30px rgba(47, 107, 255, 0.38);
+                transition: transform 0.15s ease, box-shadow 0.2s ease;
+            }
+            .instant-fab:active {
+                transform: scale(0.95);
+                box-shadow: 0 6px 18px rgba(47, 107, 255, 0.32);
+            }
+            .instant-fab svg {
+                width: 18px;
+                height: 18px;
+                fill: none;
+                stroke: currentColor;
+                stroke-width: 1.9;
+                stroke-linecap: round;
+                stroke-linejoin: round;
+            }
+            .instant-overlay {
+                position: fixed;
+                inset: 0;
+                z-index: 60;
+                background: #000;
+            }
+            .instant-shell {
+                position: relative;
+                width: 100%;
+                max-width: 430px;
+                height: 100%;
+                margin: 0 auto;
+                background: #000;
+            }
+            .instant-frame {
+                width: 100%;
+                height: 100%;
+                border: 0;
+                display: block;
+                background: #000;
+            }
+            body.instant-lock .mobile-container {
+                overflow: hidden;
+            }
         </style>
     </head>
     <body class="bg-gray-100 antialiased">
@@ -818,10 +866,25 @@
                     <div class="hero-card p-4 relative overflow-hidden">
                         <template x-if="!editingHero">
                             <div class="flex items-start justify-between gap-2">
-                                <div class="min-w-0">
+                                <div class="min-w-0 flex-1">
                                     <p class="text-[9px] uppercase tracking-[0.18em] text-[#9a9a9a] font-semibold" x-text="config.heroKicker || 'GENERUS KULON PROGO'"></p>
-                                    <h2 class="hero-title text-white text-[28px] leading-[1.05] mt-1" x-text="config.heroTitle || 'GenAwards'"></h2>
+                                    <h2 class="hero-title text-white text-[22px] min-[360px]:text-[28px] leading-[1.05] mt-1" x-text="config.heroTitle || 'GenAwards'"></h2>
                                     <p class="text-[11px] text-[#9a9a9a] mt-1.5" x-text="config.heroDesc || 'Pengajian Akhir Tahun 2026'"></p>
+                                </div>
+                                <!-- Ringkasan peserta di sisi kanan hero -->
+                                <div class="shrink-0 min-w-[96px] pl-3 border-l border-white/10 text-[10px] space-y-1 self-center">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <span class="text-[8px] uppercase tracking-wider text-white/50 font-bold">Biru</span>
+                                        <span class="text-base font-black text-[#8fb0ff] leading-none tabular-nums" x-text="stats.blueCount"></span>
+                                    </div>
+                                    <div class="flex items-center justify-between gap-2">
+                                        <span class="text-[8px] uppercase tracking-wider text-white/50 font-bold">Pink</span>
+                                        <span class="text-base font-black text-[#ff8cb9] leading-none tabular-nums" x-text="stats.pinkCount"></span>
+                                    </div>
+                                    <div class="flex items-center justify-between gap-2">
+                                        <span class="text-[8px] uppercase tracking-wider text-white/50 font-bold">Total Kelompok</span>
+                                        <span class="text-base font-black text-white leading-none tabular-nums" x-text="stats.groupCount"></span>
+                                    </div>
                                 </div>
                                 <template x-if="isAdmin">
                                     <button @click="startEditHero()" class="text-[#5f5f5f] hover:text-white transition-colors shrink-0 p-1" title="Edit kartu">
@@ -854,6 +917,8 @@
                         </template>
                     </div>
 
+                    <!-- Identitas gelang menyatu dengan kartu grup peserta -->
+
                     <!-- Pencil toggle + Acak + X (simpan & tutup) -->
                     <div x-show="isAdmin" class="flex items-center justify-end gap-2">
                         <button @click="generateGroups()" :disabled="isLoading" class="px-3 py-1.5 bg-blue-600 text-white rounded-lg font-bold text-[10px] shadow-sm hover:bg-blue-700 transition-colors disabled:opacity-50">Acak & Simpan Baru</button>
@@ -873,7 +938,9 @@
                         </template>
                     </div>
 
-                    <div class="grid grid-cols-3 gap-2.5">
+                    <!-- Kartu angka: hanya muncul saat admin mengedit pengaturan,
+                         karena input Kecuali/Tambah/Metode Acak ada di dalamnya. -->
+                    <div x-show="editingConfig" class="grid grid-cols-3 gap-2.5">
                         <div class="stat-card-blue border border-white/10 rounded-xl text-center relative p-3">
                             <p class="text-[9px] uppercase font-bold text-white/70 tracking-wider">Putra / Biru</p>
                             <template x-if="!editingConfig">
@@ -937,49 +1004,6 @@
                         </div>
                     </div>
 
-                    <div class="relative">
-                        <input
-                            type="text"
-                            x-model="searchQuery"
-                            placeholder="Cari nomor gelang (contoh: 6 atau B5 atau P21)..."
-                            class="group-search w-full pl-9 pr-8 py-2.5 border text-sm rounded-xl focus:border-[#3a3a3a] focus:outline-none transition-all"
-                        />
-                        <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            class="h-4 w-4 absolute left-3 top-3.5 text-[#6b6b6b]"
-                            fill="none"
-                            viewBox="0 0 24 24"
-                            stroke="currentColor"
-                        >
-                            <path
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                                stroke-width="2"
-                                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
-                            />
-                        </svg>
-                        <button
-                            x-show="searchQuery.length > 0"
-                            @click="searchQuery = ''"
-                            class="absolute right-3 top-3 text-[#6b6b6b] hover:text-white"
-                        >
-                            <svg
-                                xmlns="http://www.w3.org/2000/svg"
-                                class="h-5 w-5"
-                                fill="none"
-                                viewBox="0 0 24 24"
-                                stroke="currentColor"
-                            >
-                                <path
-                                    stroke-linecap="round"
-                                    stroke-linejoin="round"
-                                    stroke-width="2"
-                                    d="M6 18L18 6M6 6l12 12"
-                                />
-                            </svg>
-                        </button>
-                    </div>
-
                     <!-- Juri: menu yang dinilai & progres -->
                     <template x-if="isJuri && (masak.juri || []).length">
                         <div class="rounded-xl border border-indigo-500/30 bg-indigo-500/10 px-3 py-2.5 space-y-1">
@@ -1006,6 +1030,17 @@
                                 :class="{
                                     'border-amber-500/40': group.groupName === 'PANITIA'
                                 }">
+                                <!-- Identitas gelang peserta di bagian atas kartu grupnya -->
+                                <div x-show="myBand && config.bukaGelang && !isAdmin && !isJuri && group.groupName === myBand.group" class="space-y-1 border-b border-white/10 pb-2">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <div class="flex items-baseline gap-1.5 min-w-0">
+                                            <span class="text-[8px] uppercase tracking-wider text-white/45 font-bold shrink-0">Gelang kamu</span>
+                                            <span class="text-[11px] font-black text-white truncate" x-text="myBandLabel"></span>
+                                        </div>
+                                        <button @click.stop="changeBand()" class="shrink-0 px-2 py-1 rounded-lg bg-white/10 text-[#cfcfcf] text-[9px] font-bold">Ganti gelang</button>
+                                    </div>
+                                    <p x-show="bandNotice" x-text="bandNotice" class="text-[9px] text-amber-300 font-semibold"></p>
+                                </div>
                                 <!-- Lencana Juara (Top 3) - di tepi kiri atas kotak -->
                                 <template x-if="groupRank(group.groupName) > 0">
                                     <div class="absolute -top-2.5 -left-1 z-10 pointer-events-none select-none">
@@ -1733,8 +1768,8 @@
                         <!-- Toggle Daftar Grup -->
                         <div class="flex items-center justify-between">
                             <div>
-                                <h4 class="text-xs font-bold text-gray-700 uppercase tracking-wide">Tab Daftar Grup</h4>
-                                <p class="text-[11px] text-gray-400">Tampilkan daftar grup ke peserta</p>
+                                <h4 class="text-xs font-bold text-gray-700 uppercase tracking-wide">Tab Info</h4>
+                                <p class="text-[11px] text-gray-400">Tampilkan info &amp; daftar grup ke peserta</p>
                             </div>
                             <button @click="config.showGrup = !config.showGrup; saveVisibilitySettings()" :class="config.showGrup ? 'bg-emerald-500' : 'bg-gray-300'" class="w-12 h-6 flex items-center rounded-full p-1 duration-300 cursor-pointer">
                                 <div :class="config.showGrup ? 'translate-x-6' : 'translate-x-0'" class="bg-white w-4 h-4 rounded-full shadow-md transform duration-300"></div>
@@ -1815,6 +1850,36 @@
                                     class="bg-white w-4 h-4 rounded-full shadow-md transform duration-300"
                                 ></div>
                             </button>
+                        </div>
+
+                        <!-- Toggle Gelang -->
+                        <div
+                            class="flex items-center justify-between border-t pt-4"
+                        >
+                            <div>
+                                <h4
+                                    class="text-xs font-bold text-gray-700 uppercase tracking-wide"
+                                >
+                                    Wajib Isi Gelang
+                                </h4>
+                                <p class="text-[11px] text-gray-400">
+                                    Peserta memasukkan warna &amp; nomor gelang dulu, lalu hanya melihat grupnya sendiri
+                                </p>
+                            </div>
+                            <button
+                                @click="config.bukaGelang = !config.bukaGelang; saveVisibilitySettings()"
+                                :class="config.bukaGelang ? 'bg-emerald-500' : 'bg-gray-300'"
+                                class="w-12 h-6 flex items-center rounded-full p-1 duration-300 cursor-pointer"
+                            >
+                                <div
+                                    :class="config.bukaGelang ? 'translate-x-6' : 'translate-x-0'"
+                                    class="bg-white w-4 h-4 rounded-full shadow-md transform duration-300"
+                                ></div>
+                            </button>
+                        </div>
+                        <div x-show="config.bukaGelang" class="border-t pt-3">
+                            <button @click="migrateBandKeys()" :disabled="isLoading" class="text-[10px] font-bold text-indigo-600 underline disabled:opacity-50">Rapikan kunci gelang (sekali saja)</button>
+                            <p class="text-[10px] text-gray-400 mt-0.5">Tidak mengubah pembagian grup. Membuat pencarian gelang jauh lebih ringan.</p>
                         </div>
 
                         <!-- Toggle Juri -->
@@ -1937,7 +2002,7 @@
                         <div class="flex items-start justify-between gap-3">
                             <div>
                                 <h2 class="text-base font-bold text-gray-800">Pembagian Menu Masak</h2>
-                                <p class="text-[11px] text-gray-500">Atur menu, kuota, dan nomor grup pemenang. Pemenang memilih menu lewat popup grup di tab Daftar Grup.</p>
+                                <p class="text-[11px] text-gray-500">Atur menu, kuota, dan nomor grup pemenang. Pemenang memilih menu lewat popup grup di tab Info.</p>
                             </div>
                             <button @click="openMasakPage()" class="masak-btn masak-btn-ghost shrink-0 !px-3 !py-2">Buka Papan</button>
                         </div>
@@ -2004,7 +2069,7 @@
                             <div class="space-y-1.5 border-t border-gray-200 pt-3">
                                 <label class="masak-label">Nomor Grup Pemenang</label>
                                 <input type="text" x-model="masakEdit.pemenangText" class="masak-input" placeholder="Contoh: 1, 4, 10, 12" />
-                                <p class="text-[10px] text-gray-400">Pisahkan dengan koma. Grup pemenang tidak ikut spinner; pilih menunya lewat popup grup pada tab Daftar Grup.</p>
+                                <p class="text-[10px] text-gray-400">Pisahkan dengan koma. Grup pemenang tidak ikut spinner; pilih menunya lewat popup grup pada tab Info.</p>
                                 <p class="text-[10px] font-bold" :class="masakEditCapacityGap > 0 ? 'text-red-500' : 'text-gray-500'" x-text="'Total grup: ' + masakTotalGroups + ' • Kapasitas menu: ' + masakEditCapacity + (masakEditCapacityGap > 0 ? ' — kurang ' + masakEditCapacityGap + ' slot, fitur belum bisa diaktifkan' : '')"></p>
                             </div>
 
@@ -2071,10 +2136,10 @@
                             stroke-linecap="round"
                             stroke-linejoin="round"
                             stroke-width="2"
-                            d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"
+                            d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
                         />
                     </svg>
-                    <span class="text-[10px]">Daftar Grup</span>
+                    <span class="text-[10px]">Info</span>
                 </button>
 
                 <button
@@ -2175,6 +2240,92 @@
                     <span class="text-[10px]">Settings</span>
                 </button>
             </nav>
+
+            <!-- Tombol app Instan (overlay iframe, tanpa reload saat ditutup) -->
+            <div
+                x-show="instantUrl"
+                x-cloak
+                class="fixed bottom-[88px] left-1/2 -translate-x-1/2 w-full max-w-[430px] px-4 flex justify-end z-30 pointer-events-none"
+            >
+                <button
+                    @click="openInstant()"
+                    class="instant-fab pointer-events-auto"
+                    aria-label="Buka Instan PAT 2026"
+                >
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M4 7h3l2-3h6l2 3h3a1 1 0 011 1v11a1 1 0 01-1 1H4a1 1 0 01-1-1V8a1 1 0 011-1z" />
+                        <circle cx="12" cy="13" r="4" />
+                    </svg>
+                    <span>Instan</span>
+                </button>
+            </div>
+
+            <template x-if="instantOpen">
+                <div class="instant-overlay" role="dialog" aria-modal="true" aria-label="Instan PAT 2026">
+                    <div class="instant-shell">
+                        <iframe
+                            x-ref="instantFrame"
+                            :src="instantUrl"
+                            class="instant-frame"
+                            title="Instan PAT 2026"
+                            allow="camera; microphone; fullscreen; clipboard-write"
+                            referrerpolicy="origin"
+                            allowfullscreen
+                        ></iframe>
+                    </div>
+                </div>
+            </template>
+
+            <!-- Gerbang gelang: peserta memasukkan warna + nomor sekali saja -->
+            <template x-if="bandGateActive">
+            <div
+                class="fixed inset-0 z-40 bg-[#0b0b0b]/95 backdrop-blur-sm flex items-center justify-center p-5"
+            >
+                <div class="w-full max-w-xs space-y-4">
+                    <div class="text-center space-y-1">
+                        <p class="text-[9px] uppercase tracking-[0.18em] text-[#9a9a9a] font-semibold" x-text="config.heroKicker || 'GENERUS KULON PROGO'"></p>
+                        <h2 class="text-2xl font-black text-white leading-tight">Masukkan Gelang</h2>
+                        <p class="text-[11px] text-[#9a9a9a]">Pilih warna dan nomor gelang yang kamu pakai. Cukup sekali.</p>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2">
+                        <button @click="bandForm.color = 'Biru'; bandError = ''" :class="bandForm.color === 'Biru' ? 'ring-2 ring-white' : 'opacity-70'" class="rounded-xl py-3 bg-[#214fb5] text-white font-black text-sm transition">Biru</button>
+                        <button @click="bandForm.color = 'Pink'; bandError = ''" :class="bandForm.color === 'Pink' ? 'ring-2 ring-white' : 'opacity-70'" class="rounded-xl py-3 bg-[#a9225e] text-white font-black text-sm transition">Pink</button>
+                    </div>
+
+                    <div class="space-y-1">
+                        <label class="text-[9px] font-bold uppercase tracking-wider text-[#9a9a9a]">Nomor Gelang</label>
+                        <input
+                            type="tel"
+                            inputmode="numeric"
+                            maxlength="3"
+                            x-model="bandForm.num"
+                            @keydown.enter.prevent="submitBand()"
+                            placeholder="nomor gelang"
+                            class="w-full text-center text-3xl font-black tracking-[0.2em] p-3 rounded-xl bg-[#141313] border border-[#2a2a2a] text-white focus:outline-none focus:border-white/40 placeholder:text-[15px] placeholder:font-bold placeholder:tracking-[0.06em] placeholder:text-[#6b6b6b]"
+                        />
+                    </div>
+
+                    <p x-show="bandError" x-text="bandError" class="text-[11px] font-semibold text-red-400 text-center"></p>
+
+                    <button
+                        @click="submitBand()"
+                        :disabled="!bandSubmitReady"
+                        :class="bandSubmitReady
+                            ? (bandForm.color === 'Pink'
+                                ? 'bg-[#d6337a] text-white shadow-[0_0_26px_rgba(214,51,122,0.45)]'
+                                : 'bg-[#2f6bff] text-white shadow-[0_0_26px_rgba(47,107,255,0.45)]')
+                            : 'bg-[#1b1b1b] text-[#6b6b6b]'"
+                        class="w-full py-3 rounded-xl font-black text-sm transition-all duration-300 disabled:cursor-not-allowed"
+                    >
+                        <span x-show="!bandLoading">Lihat Grup Saya</span>
+                        <span x-show="bandLoading">Memeriksa…</span>
+                    </button>
+
+                    <button @click="showLogin = true" class="w-full text-center text-[10px] text-[#6b6b6b] underline">Masuk sebagai panitia / juri</button>
+                </div>
+            </div>
+            </template>
 
             <div
                 x-show="showLogin"
@@ -2663,7 +2814,7 @@
                                 <h2 class="text-base sm:text-lg font-black text-white truncate" x-text="masak.config.judul || 'Pembagian Menu Masak'"></h2>
                             </div>
                         </div>
-                        <span class="text-[9px] font-black text-gray-600 shrink-0 select-none" title="Versi tampilan">v7</span>
+                        <span class="text-[9px] font-black text-gray-600 shrink-0 select-none" title="Versi tampilan">v8</span>
                     </div>
 
                     <!-- Belum ada menu -->
@@ -2829,8 +2980,25 @@
                     rundownEditBackup: null,
                     isLoading: false,
                     currentTab: "grup",
+                    // App Instan: Worker Cloudflare terpisah, dimuat lewat iframe.
+                    // URL dev lokal bisa dipaksa dengan ?instan=http://127.0.0.1:8787
+                    instantUrl: (() => {
+                        try {
+                            const override = new URLSearchParams(location.search).get("instan");
+                            if (override && /^http:\/\/(127\.0\.0\.1|localhost):\d+$/.test(override)) return override;
+                        } catch (e) { /* abaikan */ }
+                        return (window.PAT_INSTANT_URL || "").trim();
+                    })(),
+                    instantOpen: false,
+                    _instantMsgHandler: null,
+                    // Identitas gelang peserta (fitur opsional, diatur admin).
+                    myBand: null,
+                    bandForm: { color: "Biru", num: "" },
+                    bandError: "",
+                    bandLoading: false,
+                    bandNotice: "",
+                    _bandUnwatch: null,
                     passwordInput: "",
-                    searchQuery: "",
                     selectedPeople: [],
                     kriteriaJuri: [],
                     skorGrup: {},
@@ -2931,6 +3099,7 @@
                         showOverthink: false,
                         showKesan: true,
                         showGrup: true,
+                        bukaGelang: false,
                         shuffleMode: "BY_MEMBER_COUNT",
                         targetGroupCount: 0,
                         judulAnon: "Anonymous For You",
@@ -2984,6 +3153,7 @@
                                     this.userRole = result.role;
                                     this.isAdmin = result.role === 'admin';
                                     this.isJuri = result.role === 'juri';
+                                    if (this.isAdmin || this.isJuri) this._clearMyBand();
                                     if (this.isAdmin) this.showPanelConfig = true;
                                 } else {
                                     this.userEmail = ""; this.userPassword = "";
@@ -3007,10 +3177,24 @@
                         this.loadAnonCieCooldown();
                         this.loadAnonDraft();
                         this.loadKesanDraft();
+                        // Gelang yang pernah dimasukkan langsung dipakai lagi
+                        // supaya peserta tidak melihat layar masuk setiap membuka app.
+                        try {
+                            const savedBand = JSON.parse(localStorage.getItem("pat_band_v1") || "null");
+                            if (!this.isAdmin && !this.isJuri && savedBand && savedBand.color && savedBand.num) {
+                                this.myBand = { color: savedBand.color, num: String(savedBand.num), key: "", group: "" };
+                            }
+                        } catch (e) { /* data lama rusak: abaikan */ }
                         this.fetchData();
                         this.startVersionPolling();
                         this.startMasakListener();
                         this.loadDaftarAkun();
+
+                        // App Instan: dengarkan pesan "tutup" dari iframe.
+                        if (this.instantUrl) {
+                            this._instantMsgHandler = (event) => this._handleInstantMessage(event);
+                            window.addEventListener("message", this._instantMsgHandler);
+                        }
                     },
 
                     // Header fixed: ukur tingginya lalu isi padding atas container
@@ -3106,6 +3290,18 @@
                             this._syncMasakEditFromServer(true);
                         }
 
+                        // Segarkan grup peserta dari data terbaru. Bila gelang yang
+                        // tersimpan sudah tidak ada (mis. nomor dihapus), minta ulang.
+                        if (this.myBand && !this.isAdmin && !this.isJuri && this.config.bukaGelang) {
+                            this._syncMyBandFromParticipants();
+                            if (!this.myBand.group && this.participants.length) {
+                                this.bandError = "Gelang " + this.myBandLabel + " tidak ditemukan lagi. Silakan masukkan ulang.";
+                                this._unwatchBand();
+                                this.myBand = null;
+                                try { localStorage.removeItem("pat_band_v1"); } catch (e) { /* diabaikan */ }
+                            }
+                        }
+
                         this.localVersion = parseInt(this.config.dataVersion || 0);
 
                         if (!this.tabInitialized) {
@@ -3140,6 +3336,8 @@
                                 this.userRole = result.role;
                                 this.isAdmin = result.role === 'admin';
                                 this.isJuri = result.role === 'juri';
+                                // Panitia tidak memakai gelang peserta.
+                                if (this.isAdmin || this.isJuri) this._clearMyBand();
                                 this.showLogin = false;
                                 if (this.isAdmin) this.showPanelConfig = true;
                                 localStorage.setItem("app_session_email", this.userEmail);
@@ -3569,6 +3767,20 @@
                         return true;
                     },
 
+                    async migrateBandKeys() {
+                        if (!confirm("Rapikan kunci data gelang? Pembagian grup tidak berubah.")) return;
+                        this.isLoading = true;
+                        try {
+                            const res = await DB.migrateBandKeys(this.userEmail, this.userPassword);
+                            alert(res.message);
+                            if (res.status === "success") await this.fetchData();
+                        } catch (e) {
+                            alert("Gagal merapikan kunci gelang.");
+                        } finally {
+                            this.isLoading = false;
+                        }
+                    },
+
                     // ========== GENERATE ==========
                     async generateGroups() {
                         // Simpan dulu isian jumlah peserta yang sedang diedit,
@@ -3812,17 +4024,143 @@
 
                     get totalOvtPages() { return Math.ceil(this.ovtSoalList.length / 10) || 1; },
 
+                    // ========== GELANG PESERTA ==========
+                    // Gerbang hanya untuk peserta (bukan admin/juri) dan hanya
+                    // bila admin menyalakan "Wajib Isi Gelang" di Settings.
+                    get bandGateActive() {
+                        return !!(this.tabInitialized && this.config && this.config.bukaGelang === true &&
+                            !this.isAdmin && !this.isJuri && !this.myBand);
+                    },
+
+                    // Tombol baru "menyala" setelah nomor gelang diisi angka.
+                    get bandSubmitReady() {
+                        if (this.bandLoading) return false;
+                        return /^\d{1,3}$/.test(String(this.bandForm.num || "").trim());
+                    },
+
+                    get myBandLabel() {
+                        if (!this.myBand) return "";
+                        const n = parseInt(this.myBand.num, 10);
+                        return this.myBand.color + " " + (isNaN(n) ? this.myBand.num : String(n).padStart(2, "0"));
+                    },
+
+                    _findMyParticipant() {
+                        if (!this.myBand) return null;
+                        const num = String(this.myBand.num);
+                        const color = String(this.myBand.color || "").toLowerCase();
+                        return this.participants.find(p =>
+                            String(p.type || "").toLowerCase() === color && String(p.num) === num
+                        ) || null;
+                    },
+
+                    _syncMyBandFromParticipants() {
+                        const p = this._findMyParticipant();
+                        if (!p) return;
+                        if (p.group && p.group !== this.myBand.group) {
+                            this.myBand = { ...this.myBand, group: p.group };
+                        }
+                        if (p.key && p.key !== this.myBand.key) {
+                            this.myBand = { ...this.myBand, key: p.key };
+                            this._watchMyBand();
+                        }
+                    },
+
+                    _unwatchBand() {
+                        if (typeof this._bandUnwatch === "function") {
+                            try { this._bandUnwatch(); } catch (e) { /* diabaikan */ }
+                        }
+                        this._bandUnwatch = null;
+                    },
+
+                    // Pantau satu baris peserta. Grup yang ditukar langsung terlihat
+                    // tanpa mengunduh ulang seluruh daftar peserta.
+                    _watchMyBand() {
+                        this._unwatchBand();
+                        if (!this.myBand || !this.myBand.key) return;
+                        const color = this.myBand.color;
+                        const num = this.myBand.num;
+                        this._bandUnwatch = DB.watchBand(this.myBand.key, (row) => {
+                            if (row && row.Grup_ID) {
+                                if (row.Grup_ID !== this.myBand.group) {
+                                    this.myBand = { ...this.myBand, group: row.Grup_ID };
+                                    this.bandNotice = "Grup kamu diperbarui ke " + row.Grup_ID + ".";
+                                    const me = this._findMyParticipant();
+                                    if (me) me.group = row.Grup_ID;
+                                }
+                                return;
+                            }
+                            // Baris hilang (mis. kelompok diacak ulang dengan key baru).
+                            DB.getBand(color, num).then((res) => {
+                                if (res.status === "success") {
+                                    this.myBand = { color: res.data.color, num: res.data.num, key: res.data.key, group: res.data.group };
+                                    this._watchMyBand();
+                                    this.fetchData();
+                                }
+                            }).catch(() => {});
+                        });
+                    },
+
+                    async submitBand() {
+                        this.bandError = "";
+                        const num = String(this.bandForm.num || "").trim();
+                        if (!/^\d{1,3}$/.test(num)) {
+                            this.bandError = "Isi nomor gelang dengan angka (contoh: 13).";
+                            return;
+                        }
+                        this.bandLoading = true;
+                        try {
+                            const res = await DB.getBand(this.bandForm.color, num);
+                            if (res.status !== "success") {
+                                this.bandError = res.message || "Gelang tidak ditemukan.";
+                                return;
+                            }
+                            if (res.data.panitia) {
+                                this.bandError = "Gelang ini terdaftar sebagai panitia. Masuk lewat tombol di bawah.";
+                                return;
+                            }
+                            this.myBand = {
+                                color: res.data.color,
+                                num: res.data.num,
+                                key: res.data.key,
+                                group: res.data.group
+                            };
+                            this.bandNotice = "";
+                            try {
+                                localStorage.setItem("pat_band_v1", JSON.stringify({ color: res.data.color, num: res.data.num }));
+                            } catch (e) { /* diabaikan */ }
+                            this._watchMyBand();
+                            this.currentTab = "grup";
+                        } catch (e) {
+                            this.bandError = "Gagal memeriksa gelang. Coba lagi.";
+                        } finally {
+                            this.bandLoading = false;
+                        }
+                    },
+
+                    changeBand() {
+                        this.bandForm = { color: this.myBand ? this.myBand.color : "Biru", num: "" };
+                        this._clearMyBand();
+                    },
+
+                    // Lepas identitas gelang dari perangkat ini. Dipakai saat ganti
+                    // gelang dan saat login sebagai admin/juri (panitia tidak
+                    // memiliki gelang peserta).
+                    _clearMyBand() {
+                        this._unwatchBand();
+                        this.myBand = null;
+                        this.bandNotice = "";
+                        this.bandError = "";
+                        try { localStorage.removeItem("pat_band_v1"); } catch (e) { /* diabaikan */ }
+                    },
+
                     get filteredGroups() {
                         let filtered = this.participants;
                         if (!this.isAdmin) filtered = filtered.filter(p => p.group !== "PANITIA");
-                        if (this.searchQuery) {
-                            const query = this.searchQuery.toLowerCase();
-                            const matched = new Set();
-                            filtered.forEach(p => {
-                                const code = (p.type === "Biru" ? "B" : "P") + p.num;
-                                if (code.toLowerCase().includes(query) || p.num.toString().includes(query) || p.group.toLowerCase().includes(query)) matched.add(p.group);
-                            });
-                            filtered = filtered.filter(p => matched.has(p.group));
+                        // Peserta yang sudah memasukkan gelang hanya melihat grupnya.
+                        if (this.myBand && !this.isAdmin && !this.isJuri && this.config.bukaGelang) {
+                            filtered = filtered.filter(p => p.group === this.myBand.group);
+                        } else if (this.bandGateActive) {
+                            return [];
                         }
                         const groupObj = filtered.reduce((groups, person) => {
                             if (!groups[person.group]) groups[person.group] = [];
@@ -5324,6 +5662,34 @@
                     },
 
                     isSelected(person) { return this.selectedPeople.some(p => p.id === person.id); },
+
+                    // ---------- App Instan (iframe terpisah) ----------
+                    openInstant() {
+                        if (!this.instantUrl) return;
+                        this.instantOpen = true;
+                        document.body.classList.add("instant-lock");
+                    },
+
+                    closeInstant() {
+                        this.instantOpen = false;
+                        document.body.classList.remove("instant-lock");
+                    },
+
+                    _handleInstantMessage(event) {
+                        if (!this.instantOpen || !this.instantUrl) return;
+                        let origin = "";
+                        try { origin = new URL(this.instantUrl).origin; } catch (e) { return; }
+                        if (event.origin !== origin) return;
+                        const frame = this.$refs.instantFrame;
+                        if (frame && event.source && event.source !== frame.contentWindow) return;
+                        const data = event.data;
+                        if (!data || typeof data !== "object") return;
+                        if (data.type === "pat-instant:close") {
+                            this.closeInstant();
+                        } else if (data.type === "pat-instant:camera-error") {
+                            console.warn("Instan: kamera gagal dibuka -", data.message || data.name);
+                        }
+                    },
 
                     toggleAccordion(groupName) { this.accordionState[groupName] = !this.accordionState[groupName]; },
                 };
