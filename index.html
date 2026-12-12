@@ -28,6 +28,7 @@
         <script src="firebase-db.js?v=20261212c"></script>
         <script src="instant-config.js?v=20261212e"></script>
         <script src="denah-peta.js?v=20261212m"></script>
+        <script src="dialog.js?v=20261212a"></script>
         <script
             defer
             src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"
@@ -3015,7 +3016,7 @@
                                 <h2 class="text-base sm:text-lg font-black text-white truncate" x-text="masak.config.judul || 'Pembagian Menu Masak'"></h2>
                             </div>
                         </div>
-                        <span class="text-[9px] font-black text-gray-600 shrink-0 select-none" title="Versi tampilan">v10</span>
+                        <span class="text-[9px] font-black text-gray-600 shrink-0 select-none" title="Versi tampilan">v11</span>
                     </div>
 
                     <!-- Belum ada menu -->
@@ -3460,11 +3461,11 @@
                                 this.lastSyncAt = Date.now();
                                 this.pendingRefresh = false;
                             } else if (isManualClick) {
-                                alert("Gagal sinkronisasi: " + (result.message || "Unknown error"));
+                                appDialog.alert("Gagal sinkronisasi: " + (result.message || "Unknown error"));
                             }
                         } catch (error) {
                             console.error(error);
-                            if (isManualClick) alert("Gagal sinkronisasi data dari Firebase.");
+                            if (isManualClick) appDialog.alert("Gagal sinkronisasi data dari Firebase.");
                         } finally {
                             this.isLoading = false;
                         }
@@ -3541,7 +3542,7 @@
                     // ========== LOGIN ==========
                     async login() {
                         if (!this.emailInput.trim() || !this.passwordInput.trim()) {
-                            alert("Username dan Password tidak boleh kosong!");
+                            appDialog.alert("Username dan Password tidak boleh kosong!");
                             return;
                         }
                         this.isLoading = true;
@@ -3564,10 +3565,10 @@
                                 this.fetchData();
                                 this.loadDaftarAkun();
                             } else {
-                                alert("Email atau Password salah!");
+                                appDialog.alert("Email atau Password salah!");
                             }
                         } catch (error) {
-                            alert("Gagal menghubungi Firebase.");
+                            appDialog.alert("Gagal menghubungi Firebase.");
                         } finally {
                             this.isLoading = false;
                         }
@@ -3591,8 +3592,8 @@
                         } catch (e) { console.error(e); }
                     },
                     async saveAkun(idx) {
-                        if (!this.editAkunEmail.trim()) { alert("Username tidak boleh kosong."); return; }
-                        if (!this.editAkunPassword.trim()) { alert("Password tidak boleh kosong."); return; }
+                        if (!this.editAkunEmail.trim()) { appDialog.alert("Username tidak boleh kosong."); return; }
+                        if (!this.editAkunPassword.trim()) { appDialog.alert("Password tidak boleh kosong."); return; }
                         this.isLoading = true;
                         try {
                             const users = await DB._once('Akun_Pengguna');
@@ -3600,22 +3601,22 @@
                             await DB.updateAkun(key, { Email: this.editAkunEmail.trim(), Password: this.editAkunPassword.trim(), Role: users[key].Role, Nama: this.editAkunNama.trim() });
                             this.editAkunIdx = -1;
                             await this.loadDaftarAkun();
-                        } catch (e) { alert("Gagal menyimpan: " + e.message); }
+                        } catch (e) { appDialog.alert("Gagal menyimpan: " + e.message); }
                         finally { this.isLoading = false; }
                     },
                     async updateMyNama() {
-                        if (!this.editMyNama.trim()) { alert("Nama tidak boleh kosong."); return; }
+                        if (!this.editMyNama.trim()) { appDialog.alert("Nama tidak boleh kosong."); return; }
                         this.isLoading = true;
                         try {
                             await DB.updateAkunNama(this.userEmail, this.editMyNama.trim());
                             this.userNama = this.editMyNama.trim();
                             this.editingMyNama = false;
                             await this.loadDaftarAkun();
-                        } catch (e) { alert("Gagal menyimpan: " + e.message); }
+                        } catch (e) { appDialog.alert("Gagal menyimpan: " + e.message); }
                         finally { this.isLoading = false; }
                     },
-                    logout() {
-                        if (confirm("Apakah Anda ingin logout?")) {
+                    async logout() {
+                        if (await appDialog.confirm("Apakah Anda ingin logout?")) {
                             this.isAdmin = false; this.isJuri = false; this.userRole = "";
                             this.editingRundownIndex = -1; this.isEditOvtMode = false;
                             this.userEmail = ""; this.userPassword = "";
@@ -3632,9 +3633,9 @@
                     async submitAnonMessage() {
                         const target = this.anonForm.target.trim();
                         const message = this.anonForm.message.trim();
-                        if (this.isAnonSubmitLocked()) { alert("Tunggu " + this.anonSubmitCooldownRemaining() + " sebelum mengirim pesan anonim lagi."); return; }
-                        if (!target) { alert("Tujuan wajib diisi (nama dia dan asal kelompok)."); return; }
-                        if (message.length < 50) { alert("Pesan wajib minimal 50 karakter. Sekarang baru " + message.length + " karakter, kurang " + (50 - message.length) + " lagi."); return; }
+                        if (this.isAnonSubmitLocked()) { appDialog.alert("Tunggu " + this.anonSubmitCooldownRemaining() + " sebelum mengirim pesan anonim lagi."); return; }
+                        if (!target) { appDialog.alert("Tujuan wajib diisi (nama dia dan asal kelompok)."); return; }
+                        if (message.length < 50) { appDialog.alert("Pesan wajib minimal 50 karakter. Sekarang baru " + message.length + " karakter, kurang " + (50 - message.length) + " lagi."); return; }
                         this.isLoading = true;
                         try {
                             const result = await DB.submitAnonMessage({ target, message, clientId: this.clientId });
@@ -3647,15 +3648,15 @@
                                 await this.fetchData();
                             } else {
                                 if (result.cooldownUntil) this.setSubmitCooldown("anon", "anon_submit_cooldown_until", result.cooldownUntil);
-                                alert(result.message);
+                                appDialog.alert(result.message);
                             }
-                        } catch (e) { alert("Gagal mengirim pesan anonim."); }
+                        } catch (e) { appDialog.alert("Gagal mengirim pesan anonim."); }
                         finally { this.isLoading = false; }
                     },
 
                     async incrementAnonCie(messageId, messageKey) {
                         if (!messageId || this.anonCieBusy[messageId]) return;
-                        if (this.isAnonCieLocked(messageId)) { alert("Tunggu " + this.anonCieCooldownRemaining(messageId) + " sebelum upvote auw lagi."); return; }
+                        if (this.isAnonCieLocked(messageId)) { appDialog.alert("Tunggu " + this.anonCieCooldownRemaining(messageId) + " sebelum upvote auw lagi."); return; }
                         this.anonCieBusy[messageId] = true;
                         const item = this.anonMessages.find(msg => msg.id === messageId);
                         if (item) item.cieCount = (parseInt(item.cieCount || 0, 10) || 0) + 1;
@@ -3667,11 +3668,11 @@
                             } else {
                                 if (result.cooldownUntil) this.setAnonCieCooldown(messageId, result.cooldownUntil);
                                 if (item) item.cieCount = Math.max(0, (parseInt(item.cieCount || 0, 10) || 1) - 1);
-                                alert(result.message);
+                                appDialog.alert(result.message);
                             }
                         } catch (e) {
                             if (item) item.cieCount = Math.max(0, (parseInt(item.cieCount || 0, 10) || 1) - 1);
-                            alert("Gagal menambahkan auw.");
+                            appDialog.alert("Gagal menambahkan auw.");
                         } finally { this.anonCieBusy[messageId] = false; }
                     },
 
@@ -3682,8 +3683,8 @@
                         item.hidden = true;
                         try {
                             const result = await DB.hideAnonMessage(messageId, this.userEmail, this.userPassword);
-                            if (result.status !== "success") { item.hidden = false; alert(result.message); }
-                        } catch (e) { item.hidden = false; alert("Gagal menyembunyikan pesan."); }
+                            if (result.status !== "success") { item.hidden = false; appDialog.alert(result.message); }
+                        } catch (e) { item.hidden = false; appDialog.alert("Gagal menyembunyikan pesan."); }
                     },
 
                     async unhideAnonMessage(messageId) {
@@ -3693,39 +3694,39 @@
                         item.hidden = false;
                         try {
                             const result = await DB.unhideAnonMessage(messageId, this.userEmail, this.userPassword);
-                            if (result.status !== "success") { item.hidden = true; alert(result.message); }
-                        } catch (e) { item.hidden = true; alert("Gagal menampilkan pesan."); }
+                            if (result.status !== "success") { item.hidden = true; appDialog.alert(result.message); }
+                        } catch (e) { item.hidden = true; appDialog.alert("Gagal menampilkan pesan."); }
                     },
 
                     async deleteAnonMessage(messageId) {
                         if (!this.isAdmin || !messageId) return;
-                        if (!confirm("Hapus pesan anonim ini?")) return;
+                        if (!await appDialog.confirm("Hapus pesan anonim ini?")) return;
                         this.isLoading = true;
                         try {
                             const result = await DB.deleteAnonMessage(messageId, this.userEmail, this.userPassword);
-                            alert(result.message);
+                            appDialog.alert(result.message);
                             if (result.status === "success") this.fetchData();
-                        } catch (e) { alert("Gagal menghapus."); }
+                        } catch (e) { appDialog.alert("Gagal menghapus."); }
                         finally { this.isLoading = false; }
                     },
 
                     async deleteKesanMessage(messageId) {
                         if (!this.isAdmin || !messageId) return;
-                        if (!confirm("Hapus kesan ini?")) return;
+                        if (!await appDialog.confirm("Hapus kesan ini?")) return;
                         this.isLoading = true;
                         try {
                             const result = await DB.deleteKesanMessage(messageId, this.userEmail, this.userPassword);
-                            alert(result.message);
+                            appDialog.alert(result.message);
                             if (result.status === "success") this.fetchData();
-                        } catch (e) { alert("Gagal menghapus."); }
+                        } catch (e) { appDialog.alert("Gagal menghapus."); }
                         finally { this.isLoading = false; }
                     },
 
                     // ========== KESAN MESSAGES ==========
                     async submitKesanMessage() {
                         const message = this.kesanForm.message.trim();
-                        if (this.isKesanSubmitLocked()) { alert("Tunggu " + this.kesanSubmitCooldownRemaining() + " sebelum mengirim kesan lagi."); return; }
-                        if (message.length < 50) { alert("Pesan wajib minimal 50 karakter. Sekarang baru " + message.length + " karakter, kurang " + (50 - message.length) + " lagi."); return; }
+                        if (this.isKesanSubmitLocked()) { appDialog.alert("Tunggu " + this.kesanSubmitCooldownRemaining() + " sebelum mengirim kesan lagi."); return; }
+                        if (message.length < 50) { appDialog.alert("Pesan wajib minimal 50 karakter. Sekarang baru " + message.length + " karakter, kurang " + (50 - message.length) + " lagi."); return; }
                         this.isLoading = true;
                         try {
                             const result = await DB.submitKesanMessage({ message, clientId: this.clientId });
@@ -3738,9 +3739,9 @@
                                 await this.fetchData();
                             } else {
                                 if (result.cooldownUntil) this.setSubmitCooldown("kesan", "kesan_submit_cooldown_until", result.cooldownUntil);
-                                alert(result.message);
+                                appDialog.alert(result.message);
                             }
-                        } catch (e) { alert("Gagal mengirim kesan pesan."); }
+                        } catch (e) { appDialog.alert("Gagal mengirim kesan pesan."); }
                         finally { this.isLoading = false; }
                     },
 
@@ -3752,13 +3753,13 @@
                         item.favorite = !oldValue;
                         try {
                             const result = await DB.favoriteKesanMessage(messageId, item.favorite, this.userEmail, this.userPassword);
-                            if (result.status !== "success") { item.favorite = oldValue; alert(result.message); }
-                        } catch (e) { item.favorite = oldValue; alert("Gagal memperbarui favorite."); }
+                            if (result.status !== "success") { item.favorite = oldValue; appDialog.alert(result.message); }
+                        } catch (e) { item.favorite = oldValue; appDialog.alert("Gagal memperbarui favorite."); }
                     },
 
                     // ========== MANTEP ==========
                     async incrementMantep(groupName) {
-                        if (this.isVoteLocked()) { alert("Tunggu " + this.voteCooldownRemaining() + " sebelum MANTEP lagi."); return; }
+                        if (this.isVoteLocked()) { appDialog.alert("Tunggu " + this.voteCooldownRemaining() + " sebelum MANTEP lagi."); return; }
                         this.isLoading = true;
                         if (!this.ovtReviewMap[groupName]) this.ovtReviewMap[groupName] = 0;
                         this.ovtReviewMap[groupName]++;
@@ -3768,87 +3769,87 @@
                                 this.setVoteCooldown(result.cooldownUntil || Date.now() + 300000);
                             } else {
                                 if (result.cooldownUntil) this.setVoteCooldown(result.cooldownUntil);
-                                alert(result.message);
+                                appDialog.alert(result.message);
                                 this.ovtReviewMap[groupName]--;
                             }
-                        } catch (e) { alert("Gagal menambahkan apresiasi."); this.ovtReviewMap[groupName]--; }
+                        } catch (e) { appDialog.alert("Gagal menambahkan apresiasi."); this.ovtReviewMap[groupName]--; }
                         finally { this.isLoading = false; }
                     },
 
                     // ========== OVT JAWABAN ==========
                     async submitOvtJawabanKelompok() {
-                        if (this.ovtSubmitForm.members.length > 0 && !this.ovtSubmitForm.members[0].name.trim()) { alert("Harap masukkan minimal nama perwakilan kelompok di baris nomor 1!"); return; }
+                        if (this.ovtSubmitForm.members.length > 0 && !this.ovtSubmitForm.members[0].name.trim()) { appDialog.alert("Harap masukkan minimal nama perwakilan kelompok di baris nomor 1!"); return; }
                         const memberWithoutKelompok = this.ovtSubmitForm.members.find(m => m.name.trim() && !m.kelompok);
-                        if (memberWithoutKelompok) { alert("Pilih kelompok untuk setiap nama yang diisi."); return; }
+                        if (memberWithoutKelompok) { appDialog.alert("Pilih kelompok untuk setiap nama yang diisi."); return; }
                         const shortAnswer = this.ovtSubmitForm.answers.find(ans => [ans.a1, ans.a2, ans.a3].some(v => (v || "").toString().trim().length < 150));
-                        if (shortAnswer) { alert("Semua jawaban wajib diisi minimal 150 karakter."); return; }
+                        if (shortAnswer) { appDialog.alert("Semua jawaban wajib diisi minimal 150 karakter."); return; }
                         this.isLoading = true;
                         try {
                             const result = await DB.submitOvtJawaban(this.ovtSubmitForm);
-                            alert(result.message);
+                            appDialog.alert(result.message);
                             if (result.status === "success") {
                                 this.ovtSubmitForm.groupName = "";
                                 this.syncOvtSubmitForm();
                                 this.fetchData();
                                 this.currentTab = "grup";
                             }
-                        } catch (e) { alert("Koneksi gagal."); }
+                        } catch (e) { appDialog.alert("Koneksi gagal."); }
                         finally { this.isLoading = false; }
                     },
 
                     // ========== KRITERIA JURI ==========
                     async saveKriteria() {
-                        if (!this.kriteriaForm.name || !this.kriteriaForm.weight) { alert("Nama dan bobot harus diisi!"); return; }
+                        if (!this.kriteriaForm.name || !this.kriteriaForm.weight) { appDialog.alert("Nama dan bobot harus diisi!"); return; }
                         this.isLoading = true;
                         try {
                             const result = await DB.crudKriteriaJuri("SAVE", this.kriteriaForm, this.userEmail, this.userPassword);
                             if (result.status === "success") { this.kriteriaForm = { id: "", name: "", weight: "" }; this.editingKritId = ""; this.addingKrit = false; this.fetchData(); }
-                            else { alert(result.message); }
-                        } catch (e) { alert("Error"); }
+                            else { appDialog.alert(result.message); }
+                        } catch (e) { appDialog.alert("Error"); }
                         finally { this.isLoading = false; }
                     },
                     async deleteKriteria(id) {
-                        if (!confirm("Hapus kriteria ini?")) return;
+                        if (!await appDialog.confirm("Hapus kriteria ini?")) return;
                         this.isLoading = true;
                         try {
                             const result = await DB.crudKriteriaJuri("DELETE", { id }, this.userEmail, this.userPassword);
                             if (result.status === "success") this.fetchData();
-                            else alert(result.message);
-                        } catch (e) { alert("Error"); }
+                            else appDialog.alert(result.message);
+                        } catch (e) { appDialog.alert("Error"); }
                         finally { this.isLoading = false; }
                     },
 
                     // ========== SKOR JURI ==========
                     async submitSkorJuri(groupName) {
                         if (!this.juriCanScore(groupName)) {
-                            alert("Anda hanya bisa menilai grup yang ada di menu Anda.");
+                            appDialog.alert("Anda hanya bisa menilai grup yang ada di menu Anda.");
                             return;
                         }
                         const scores = {};
                         for (let krit of this.kriteriaJuri) {
                             let key = groupName + '_' + krit.id;
                             let val = this.inputSkor[key];
-                            if (val === undefined || val === "") { alert("Harap isi semua nilai kriteria."); return; }
+                            if (val === undefined || val === "") { appDialog.alert("Harap isi semua nilai kriteria."); return; }
                             scores[krit.id] = val;
                         }
                         this.isLoading = true;
                         try {
                             const result = await DB.submitSkorJuri({ groupName, email: this.userEmail, scores }, this.userEmail, this.userPassword);
-                            if (result.status === "success") { alert("Skor berhasil dikirim!"); for (let krit of this.kriteriaJuri) { delete this.inputSkor[groupName + '_' + krit.id]; } this.fetchData(); }
-                            else { alert("Gagal: " + result.message); }
-                        } catch (e) { alert("Koneksi gagal."); }
+                            if (result.status === "success") { appDialog.alert("Skor berhasil dikirim!"); for (let krit of this.kriteriaJuri) { delete this.inputSkor[groupName + '_' + krit.id]; } this.fetchData(); }
+                            else { appDialog.alert("Gagal: " + result.message); }
+                        } catch (e) { appDialog.alert("Koneksi gagal."); }
                         finally { this.isLoading = false; }
                     },
 
                     async deleteGroupScores(groupName) {
-                        if (!this.isAdmin || !confirm("Hapus semua skor untuk " + groupName + "?")) return;
-                        if (!confirm("KONFIRMASI! Tindakan ini tidak bisa dibatalkan.")) return;
+                        if (!this.isAdmin || !await appDialog.confirm("Hapus semua skor untuk " + groupName + "?")) return;
+                        if (!await appDialog.confirm("KONFIRMASI! Tindakan ini tidak bisa dibatalkan.")) return;
                         this.isLoading = true;
                         try {
                             const result = await DB.deleteGroupScores(groupName, this.userEmail, this.userPassword);
                             if (result.status === "success") { this.fetchData(); }
-                            else { alert(result.message); }
-                        } catch (e) { alert("Gagal menghapus skor."); }
+                            else { appDialog.alert(result.message); }
+                        } catch (e) { appDialog.alert("Gagal menghapus skor."); }
                         finally { this.isLoading = false; }
                     },
 
@@ -3861,14 +3862,14 @@
                         this.editingTitle = false;
                     },
                     async saveTitle() {
-                        if (!this.editTitleValue.trim()) { alert("Judul tidak boleh kosong!"); return; }
+                        if (!this.editTitleValue.trim()) { appDialog.alert("Judul tidak boleh kosong!"); return; }
                         this.config.title = this.editTitleValue;
                         this.isLoading = true;
                         try {
                             const result = await DB.saveTitleOnly(this.config.title, this.userEmail, this.userPassword);
                             if (result.status === "success") { this.editingTitle = false; this.fetchData(); }
-                            else { alert(result.message); }
-                        } catch (error) { alert("Gagal menyimpan judul event."); }
+                            else { appDialog.alert(result.message); }
+                        } catch (error) { appDialog.alert("Gagal menyimpan judul event."); }
                         finally { this.isLoading = false; }
                     },
 
@@ -3885,8 +3886,8 @@
                         try {
                             const result = await DB.saveSubtitleOnly(this.config.subtitle, this.userEmail, this.userPassword);
                             if (result.status === "success") { this.editingSubtitle = false; this.fetchData(); }
-                            else { alert(result.message); }
-                        } catch (error) { alert("Gagal menyimpan subjudul."); }
+                            else { appDialog.alert(result.message); }
+                        } catch (error) { appDialog.alert("Gagal menyimpan subjudul."); }
                         finally { this.isLoading = false; }
                     },
 
@@ -3913,9 +3914,9 @@
                                 this.editingHero = false;
                                 this.fetchData();
                             } else {
-                                alert(result.message);
+                                appDialog.alert(result.message);
                             }
-                        } catch (error) { alert("Gagal menyimpan kartu utama."); }
+                        } catch (error) { appDialog.alert("Gagal menyimpan kartu utama."); }
                         finally { this.isLoading = false; }
                     },
 
@@ -3923,9 +3924,9 @@
                         this.isLoading = true;
                         try {
                             const result = await DB.saveVisibility(this.config, this.userEmail, this.userPassword);
-                            if (result.status === "success") { /* alert("Pengaturan visibilitas berhasil disimpan!"); */ this.fetchData(); }
-                            else { alert(result.message); }
-                        } catch (error) { alert("Gagal menyimpan pengaturan visibilitas."); }
+                            if (result.status === "success") { /* appDialog.alert("Pengaturan visibilitas berhasil disimpan!"); */ this.fetchData(); }
+                            else { appDialog.alert(result.message); }
+                        } catch (error) { appDialog.alert("Gagal menyimpan pengaturan visibilitas."); }
                         finally { this.isLoading = false; }
                     },
 
@@ -3939,13 +3940,13 @@
                         this.editAnonBanner = false;
                     },
                     async saveAnonBanner() {
-                        if (!this.editAnonJudul.trim() || !this.editAnonDeskripsi.trim()) { alert("Judul dan deskripsi harus diisi!"); return; }
+                        if (!this.editAnonJudul.trim() || !this.editAnonDeskripsi.trim()) { appDialog.alert("Judul dan deskripsi harus diisi!"); return; }
                         this.isLoading = true;
                         try {
                             const result = await DB.saveAnonBanner({ judulAnon: this.editAnonJudul, deskripsiAnon: this.editAnonDeskripsi }, this.userEmail, this.userPassword);
                             if (result.status === "success") { this.editAnonBanner = false; this.fetchData(); }
-                            else { alert(result.message); }
-                        } catch (e) { alert("Gagal menyimpan."); }
+                            else { appDialog.alert(result.message); }
+                        } catch (e) { appDialog.alert("Gagal menyimpan."); }
                         finally { this.isLoading = false; }
                     },
                     startEditKesanBanner() {
@@ -3957,13 +3958,13 @@
                         this.editKesanBanner = false;
                     },
                     async saveKesanBanner() {
-                        if (!this.editKesanJudul.trim() || !this.editKesanDeskripsi.trim()) { alert("Judul dan deskripsi harus diisi!"); return; }
+                        if (!this.editKesanJudul.trim() || !this.editKesanDeskripsi.trim()) { appDialog.alert("Judul dan deskripsi harus diisi!"); return; }
                         this.isLoading = true;
                         try {
                             const result = await DB.saveKesanBanner({ judulKesan: this.editKesanJudul, deskripsiKesan: this.editKesanDeskripsi }, this.userEmail, this.userPassword);
                             if (result.status === "success") { this.editKesanBanner = false; this.fetchData(); }
-                            else { alert(result.message); }
-                        } catch (e) { alert("Gagal menyimpan."); }
+                            else { appDialog.alert(result.message); }
+                        } catch (e) { appDialog.alert("Gagal menyimpan."); }
                         finally { this.isLoading = false; }
                     },
 
@@ -3978,8 +3979,8 @@
                     saveConfig() {
                         const blueVal = parseInt(this.editBlueValue, 10);
                         const pinkVal = parseInt(this.editPinkValue, 10);
-                        if (isNaN(blueVal) || blueVal < 1) { alert("Jumlah Biru tidak valid!"); return false; }
-                        if (isNaN(pinkVal) || pinkVal < 1) { alert("Jumlah Pink tidak valid!"); return false; }
+                        if (isNaN(blueVal) || blueVal < 1) { appDialog.alert("Jumlah Biru tidak valid!"); return false; }
+                        if (isNaN(pinkVal) || pinkVal < 1) { appDialog.alert("Jumlah Pink tidak valid!"); return false; }
                         this.config.totalBlue = blueVal;
                         this.config.totalPink = pinkVal;
                         this.editingConfig = false;
@@ -3987,14 +3988,14 @@
                     },
 
                     async migrateBandKeys() {
-                        if (!confirm("Rapikan kunci data gelang? Pembagian grup tidak berubah.")) return;
+                        if (!await appDialog.confirm("Rapikan kunci data gelang? Pembagian grup tidak berubah.")) return;
                         this.isLoading = true;
                         try {
                             const res = await DB.migrateBandKeys(this.userEmail, this.userPassword);
-                            alert(res.message);
+                            appDialog.alert(res.message);
                             if (res.status === "success") await this.fetchData();
                         } catch (e) {
-                            alert("Gagal merapikan kunci gelang.");
+                            appDialog.alert("Gagal merapikan kunci gelang.");
                         } finally {
                             this.isLoading = false;
                         }
@@ -4005,13 +4006,13 @@
                         // Simpan dulu isian jumlah peserta yang sedang diedit,
                         // supaya tombol Acak tidak memakai angka lama.
                         if (this.editingConfig && !this.saveConfig()) return;
-                        if (!confirm("Acak ulang kelompok?")) return;
+                        if (!await appDialog.confirm("Acak ulang kelompok?")) return;
                         this.isLoading = true;
                         try {
                             const result = await DB.generateGroups(this.config, this.userEmail, this.userPassword);
-                            if (result.status === "success") { alert(result.message); this.fetchData(); }
-                            else { alert(result.message); }
-                        } catch (error) { alert("Gagal memproses pengacakan."); }
+                            if (result.status === "success") { appDialog.alert(result.message); this.fetchData(); }
+                            else { appDialog.alert(result.message); }
+                        } catch (error) { appDialog.alert("Gagal memproses pengacakan."); }
                         finally { this.isLoading = false; }
                     },
 
@@ -4029,9 +4030,9 @@
                         this.selectedPeople = [];
                         try {
                             const result = await DB.swap({ p1_type: p1.type, p1_num: p1.num, p2_type: p2.type, p2_num: p2.num }, this.userEmail, this.userPassword);
-                            if (result.status !== "success") { alert("Gagal sinkron server: " + result.message); this.participants = originalParticipants; }
+                            if (result.status !== "success") { appDialog.alert("Gagal sinkron server: " + result.message); this.participants = originalParticipants; }
                             else { if (result.dataVersion) this.localVersion = parseInt(result.dataVersion); }
-                        } catch (error) { alert("Koneksi gagal, membatalkan aksi swap."); this.participants = originalParticipants; }
+                        } catch (error) { appDialog.alert("Koneksi gagal, membatalkan aksi swap."); this.participants = originalParticipants; }
                     },
 
                     // ========== RUNDOWN ==========
@@ -4042,8 +4043,8 @@
                         this.rundownBusyIndex = index;
                         try {
                             const result = await DB.saveRundown(this.rundown, this.userEmail, this.userPassword);
-                            if (result.status !== "success") { this.rundown[index].done = oldValue; alert(result.message); }
-                        } catch (error) { this.rundown[index].done = oldValue; alert("Gagal menyimpan status agenda."); }
+                            if (result.status !== "success") { this.rundown[index].done = oldValue; appDialog.alert(result.message); }
+                        } catch (error) { this.rundown[index].done = oldValue; appDialog.alert("Gagal menyimpan status agenda."); }
                         finally { this.rundownBusyIndex = -1; }
                     },
 
@@ -4084,8 +4085,8 @@
                         try {
                             const result = await DB.saveRundown(this.rundown, this.userEmail, this.userPassword);
                             if (result.status === "success") { this.editingRundownIndex = -1; this.rundownEditBackup = null; }
-                            else { alert(result.message); }
-                        } catch (error) { alert("Gagal menyimpan Rundown ke server."); }
+                            else { appDialog.alert(result.message); }
+                        } catch (error) { appDialog.alert("Gagal menyimpan Rundown ke server."); }
                         finally { this.isLoading = false; }
                     },
 
@@ -4098,82 +4099,82 @@
                                 await this.fetchData();
                                 this.editingRundownIndex = this.rundown.length - 1;
                             } else {
-                                alert(result.message);
+                                appDialog.alert(result.message);
                             }
-                        } catch (error) { alert("Gagal menambahkan utas rundown."); }
+                        } catch (error) { appDialog.alert("Gagal menambahkan utas rundown."); }
                         finally { this.isLoading = false; }
                     },
 
                     async deleteRundownThread(index, silent) {
                         if (!this.isAdmin) return;
-                        if (!silent && !confirm("Hapus utas rundown ini?")) return;
+                        if (!silent && !await appDialog.confirm("Hapus utas rundown ini?")) return;
                         this.isLoading = true;
                         try {
                             const result = await DB.deleteRundownThread(index, this.userEmail, this.userPassword);
                             if (result.status === "success") { this.editingRundownIndex = -1; this.fetchData(); }
-                            else alert(result.message);
-                        } catch (error) { alert("Gagal menghapus utas rundown."); }
+                            else appDialog.alert(result.message);
+                        } catch (error) { appDialog.alert("Gagal menghapus utas rundown."); }
                         finally { this.isLoading = false; }
                     },
 
                     // ========== CLEAR ALL ==========
                     async clearAllRundown() {
                         if (!this.isAdmin) return;
-                        if (!confirm("Hapus semua utas rundown?")) return;
-                        if (!confirm("KONFIRMASI! Tindakan ini tidak bisa dibatalkan. Hapus semua utas rundown?")) return;
+                        if (!await appDialog.confirm("Hapus semua utas rundown?")) return;
+                        if (!await appDialog.confirm("KONFIRMASI! Tindakan ini tidak bisa dibatalkan. Hapus semua utas rundown?")) return;
                         this.isLoading = true;
                         try {
                             const result = await DB.clearAllRundown(this.userEmail, this.userPassword);
                             if (result.status === "success") { this.editingRundownIndex = -1; this.fetchData(); }
-                            else { alert(result.message); }
-                        } catch (error) { alert("Gagal menghapus semua rundown."); }
+                            else { appDialog.alert(result.message); }
+                        } catch (error) { appDialog.alert("Gagal menghapus semua rundown."); }
                         finally { this.isLoading = false; }
                     },
                     async clearAllAnon() {
                         if (!this.isAdmin) return;
-                        if (!confirm("Hapus semua pesan anonim?")) return;
-                        if (!confirm("KONFIRMASI! Tindakan ini tidak bisa dibatalkan. Hapus semua pesan anonim?")) return;
+                        if (!await appDialog.confirm("Hapus semua pesan anonim?")) return;
+                        if (!await appDialog.confirm("KONFIRMASI! Tindakan ini tidak bisa dibatalkan. Hapus semua pesan anonim?")) return;
                         this.isLoading = true;
                         try {
                             const result = await DB.clearAllAnonMessages(this.userEmail, this.userPassword);
                             if (result.status === "success") this.fetchData();
-                            else { alert(result.message); }
-                        } catch (error) { alert("Gagal menghapus semua pesan anon."); }
+                            else { appDialog.alert(result.message); }
+                        } catch (error) { appDialog.alert("Gagal menghapus semua pesan anon."); }
                         finally { this.isLoading = false; }
                     },
                     async clearAllKesan() {
                         if (!this.isAdmin) return;
-                        if (!confirm("Hapus semua pesan kesan?")) return;
-                        if (!confirm("KONFIRMASI! Tindakan ini tidak bisa dibatalkan. Hapus semua pesan kesan?")) return;
+                        if (!await appDialog.confirm("Hapus semua pesan kesan?")) return;
+                        if (!await appDialog.confirm("KONFIRMASI! Tindakan ini tidak bisa dibatalkan. Hapus semua pesan kesan?")) return;
                         this.isLoading = true;
                         try {
                             const result = await DB.clearAllKesanMessages(this.userEmail, this.userPassword);
                             if (result.status === "success") this.fetchData();
-                            else { alert(result.message); }
-                        } catch (error) { alert("Gagal menghapus semua pesan kesan."); }
+                            else { appDialog.alert(result.message); }
+                        } catch (error) { appDialog.alert("Gagal menghapus semua pesan kesan."); }
                         finally { this.isLoading = false; }
                     },
 
                     // ========== OVT SOAL ==========
                     async saveOvtSoal() {
-                        if (!this.ovtForm.story.trim()) { alert("Isi cerita wajib diisi!"); return; }
+                        if (!this.ovtForm.story.trim()) { appDialog.alert("Isi cerita wajib diisi!"); return; }
                         this.isLoading = true;
                         try {
                             const result = await DB.crudOvtSoal("SAVE", this.ovtForm, this.userEmail, this.userPassword);
                             if (result.status === "success") { this.isEditOvtMode = false; this.fetchData(); }
-                            else { alert(result.message); }
-                        } catch (e) { alert("Gagal memproses simpan soal cerita."); }
+                            else { appDialog.alert(result.message); }
+                        } catch (e) { appDialog.alert("Gagal memproses simpan soal cerita."); }
                         finally { this.isLoading = false; }
                     },
 
                     async deleteOvtSoal(id) {
-                        if (!confirm("Apakah Anda yakin ingin menghapus cerita ini?")) return;
+                        if (!await appDialog.confirm("Apakah Anda yakin ingin menghapus cerita ini?")) return;
                         this.isLoading = true;
                         try {
                             const result = await DB.crudOvtSoal("DELETE", { id }, this.userEmail, this.userPassword);
                             if (result.status === "success") this.fetchData();
-                            else alert(result.message);
-                        } catch (e) { alert("Gagal menghapus soal cerita."); }
+                            else appDialog.alert(result.message);
+                        } catch (e) { appDialog.alert("Gagal menghapus soal cerita."); }
                         finally { this.isLoading = false; }
                     },
 
@@ -4673,7 +4674,7 @@
 
                     shareKesanA4() {
                         const items = this.filteredKesanMessages || [];
-                        if (!items.length) { alert("Belum ada kesan pesan."); return; }
+                        if (!items.length) { appDialog.alert("Belum ada kesan pesan."); return; }
                         // A4 @150dpi: 1240x1754
                         const PW = 1240, PH = 1754, M = 80;
                         const contentW = PW - M * 2;
@@ -5131,9 +5132,9 @@
                         const active = !!(this.masak && this.masak.config && this.masak.config.aktif);
                         if (this.isAdmin && name !== 'PANITIA' && configured && !this.masakIsPemenang(name)) {
                             if (!active) {
-                                alert('Fitur Pembagian Menu masih nonaktif. Buka tab Settings, nyalakan "Aktifkan Fitur", lalu simpan.');
+                                appDialog.alert('Fitur Pembagian Menu masih nonaktif. Buka tab Settings, nyalakan "Aktifkan Fitur", lalu simpan.');
                             } else if (this.masakPhase !== 'undian') {
-                                alert('Spinner belum bisa dibuka. Masih ada pemenang yang belum memilih menu (' + this.masakPemenangDone + '/' + (this.masak.pemenang || []).length + ').');
+                                appDialog.alert('Spinner belum bisa dibuka. Masih ada pemenang yang belum memilih menu (' + this.masakPemenangDone + '/' + (this.masak.pemenang || []).length + ').');
                             } else {
                                 this.openMasakGroup(name);
                                 return;
@@ -5440,7 +5441,7 @@
                         this.masakEdit.menus.splice(idx, 1);
                     },
                     async saveMasakSetupAction() {
-                        if (!this.masakEdit.menus.length) { alert('Minimal satu menu harus diisi.'); return; }
+                        if (!this.masakEdit.menus.length) { appDialog.alert('Minimal satu menu harus diisi.'); return; }
                         const payload = {
                             aktif: this.masakEdit.aktif,
                             judul: this.masakEdit.judul,
@@ -5457,12 +5458,12 @@
                             if (result.status === 'success') {
                                 if (result.data) this.masak = result.data;
                                 this._syncMasakEditFromServer(true);
-                                alert(result.message);
+                                appDialog.alert(result.message);
                             } else {
-                                alert(result.message);
+                                appDialog.alert(result.message);
                             }
                         } catch (e) {
-                            alert('Gagal menyimpan pengaturan menu.');
+                            appDialog.alert('Gagal menyimpan pengaturan menu.');
                         } finally {
                             this.masakLoading = false;
                         }
@@ -5481,12 +5482,12 @@
                                 const juriEdit = {};
                                 (this.masak.juri || []).forEach(j => { juriEdit[j.menuId] = j.email; });
                                 this.masakJuriEdit = juriEdit;
-                                alert(result.message);
+                                appDialog.alert(result.message);
                             } else {
-                                alert(result.message);
+                                appDialog.alert(result.message);
                             }
                         } catch (e) {
-                            alert('Gagal menyimpan juri per menu.');
+                            appDialog.alert('Gagal menyimpan juri per menu.');
                         } finally {
                             this.masakLoading = false;
                         }
@@ -5495,11 +5496,11 @@
                         const msg = mode === 'all'
                             ? 'Hapus daftar pemenang dan semua pembagian menu?'
                             : 'Kosongkan pilihan menu pemenang dan semua hasil undian?';
-                        if (!confirm(msg)) return;
+                        if (!await appDialog.confirm(msg)) return;
                         const hasScores = Object.keys(this.skorGrup || {}).length > 0;
                         let clearScores = false;
                         if (hasScores) {
-                            clearScores = confirm('Hapus juga nilai juri yang sudah masuk? Tekan OK untuk menghapus nilai, Batal untuk menyimpannya.');
+                            clearScores = await appDialog.confirm('Hapus juga nilai juri yang sudah masuk? Tekan OK untuk menghapus nilai, Batal untuk menyimpannya.');
                         }
                         this.masakLoading = true;
                         try {
@@ -5507,12 +5508,12 @@
                             if (result.status === 'success') {
                                 await this.fetchData();
                                 this._syncMasakEditFromServer(true);
-                                alert(result.message);
+                                appDialog.alert(result.message);
                             } else {
-                                alert(result.message);
+                                appDialog.alert(result.message);
                             }
                         } catch (e) {
-                            alert('Gagal mereset pembagian menu.');
+                            appDialog.alert('Gagal mereset pembagian menu.');
                         } finally {
                             this.masakLoading = false;
                         }
@@ -5520,7 +5521,7 @@
                     openMasakGroup(name) {
                         if (!this.isAdmin || name === 'PANITIA') return;
                         if (this.masakPhase !== 'undian') {
-                            alert(this.masakPhase === 'setup'
+                            appDialog.alert(this.masakPhase === 'setup'
                                 ? 'Menu belum diatur admin.'
                                 : 'Masih ada pemenang yang belum memilih menu (' + this.masakPemenangDone + '/' + this.masak.pemenang.length + ').');
                             return;
@@ -5555,20 +5556,20 @@
                     },
                     async chooseMasakMenu(groupName, menu) {
                         if (!groupName || !menu) return;
-                        if (!this.masakIsPemenang(groupName)) { alert('Grup ini bukan pemenang.'); return; }
-                        if (this.masakUsed(menu.id) >= menu.kuota) { alert('Menu ini sudah penuh.'); return; }
-                        if (this.masakGroupMenu(groupName)) { alert('Pemenang ini sudah memilih menu.'); return; }
-                        if (!confirm('Pilih "' + menu.nama + '" untuk ' + groupName + '?\nPilihan langsung final.')) return;
+                        if (!this.masakIsPemenang(groupName)) { appDialog.alert('Grup ini bukan pemenang.'); return; }
+                        if (this.masakUsed(menu.id) >= menu.kuota) { appDialog.alert('Menu ini sudah penuh.'); return; }
+                        if (this.masakGroupMenu(groupName)) { appDialog.alert('Pemenang ini sudah memilih menu.'); return; }
+                        if (!await appDialog.confirm('Pilih "' + menu.nama + '" untuk ' + groupName + '?\nPilihan langsung final.')) return;
                         this.masakLoading = true;
                         try {
                             const result = await DB.assignMasakPemenang(groupName, menu.id, this.userEmail, this.userPassword);
                             if (result.status === 'success') {
                                 await this.fetchData();
                             } else {
-                                alert(result.message);
+                                appDialog.alert(result.message);
                             }
                         } catch (e) {
-                            alert('Gagal menyimpan pilihan menu.');
+                            appDialog.alert('Gagal menyimpan pilihan menu.');
                         } finally {
                             this.masakLoading = false;
                         }
@@ -5690,7 +5691,7 @@
                         this._scheduleClearMasakLive(4500);
                     },
                     async undoMasakGroupAction(name) {
-                        if (!confirm('Batalkan hasil undian ' + name + '?')) return;
+                        if (!await appDialog.confirm('Batalkan hasil undian ' + name + '?')) return;
                         this.masakLoading = true;
                         try {
                             const result = await DB.undoMasakUndian(name, this.userEmail, this.userPassword);
@@ -5702,10 +5703,10 @@
                                     this.masakSpinResult = null;
                                 }
                             } else {
-                                alert(result.message);
+                                appDialog.alert(result.message);
                             }
                         } catch (e) {
-                            alert('Gagal membatalkan undian.');
+                            appDialog.alert('Gagal membatalkan undian.');
                         } finally {
                             this.masakLoading = false;
                         }
@@ -5871,7 +5872,7 @@
                             else { const ta = document.createElement("textarea"); ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.left = "-9999px"; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); document.body.removeChild(ta); }
                             this.copiedGroupName = groupName;
                             setTimeout(() => { if (this.copiedGroupName === groupName) this.copiedGroupName = ""; }, 1200);
-                        } catch (e) { alert("Gagal copy peserta grup."); }
+                        } catch (e) { appDialog.alert("Gagal copy peserta grup."); }
                     },
 
                     handlePersonClick(person) {
