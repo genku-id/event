@@ -2991,6 +2991,9 @@
                     })(),
                     instantOpen: false,
                     _instantMsgHandler: null,
+                    _instantTokenCache: null,
+                    _instantTokenPromise: null,
+                    _instantTokenKey: "",
                     // Identitas gelang peserta (fitur opsional, diatur admin).
                     myBand: null,
                     bandForm: { color: "Biru", num: "" },
@@ -3401,6 +3404,7 @@
                             this.isAdmin = false; this.isJuri = false; this.userRole = "";
                             this.editingRundownIndex = -1; this.isEditOvtMode = false;
                             this.userEmail = ""; this.userPassword = "";
+                            this._instantTokenCache = null; this._instantTokenPromise = null; this._instantTokenKey = "";
                             this.selectedPeople = []; this.currentTab = "grup";
                             this.ovtAdminSubTab = "bank"; this.showPanelConfig = false;
                             localStorage.removeItem("app_session_email");
@@ -5688,6 +5692,65 @@
                             this.closeInstant();
                         } else if (data.type === "pat-instant:camera-error") {
                             console.warn("Instan: kamera gagal dibuka -", data.message || data.name);
+                        } else if (data.type === "pat-instant:ready" || data.type === "pat-instant:need-token") {
+                            // Kirim sesi admin (kalau ada) supaya app bisa menampilkan tombol hapus.
+                            this._sendInstantAdminToken(origin);
+                        }
+                    },
+
+                    // Tukar email+password admin pat2026 dengan token sesi Worker Instan.
+                    // Token di-cache sebentar supaya tidak login berulang tiap buka detail.
+                    _instantAdminToken(origin) {
+                        const cacheKey = origin + "|" + this.userEmail;
+                        const cached = this._instantTokenCache;
+                        if (cached && cached.key === cacheKey && cached.expires > Date.now() + 60000) {
+                            return Promise.resolve(cached.token);
+                        }
+                        if (this._instantTokenPromise && this._instantTokenKey === cacheKey) {
+                            return this._instantTokenPromise;
+                        }
+                        const promise = fetch(origin + "/api/admin/login", {
+                            method: "POST",
+                            headers: { "content-type": "application/json" },
+                            body: JSON.stringify({ email: this.userEmail, password: this.userPassword }),
+                        }).then((response) => {
+                            if (!response.ok) throw new Error("login " + response.status);
+                            return response.json();
+                        }).then((data) => {
+                            if (!data || !data.token) throw new Error("token kosong");
+                            const ttl = Number(data.expires_in) > 0 ? Number(data.expires_in) * 1000 : 3600000;
+                            this._instantTokenCache = { key: cacheKey, token: data.token, expires: Date.now() + ttl };
+                            return data.token;
+                        }).finally(() => {
+                            if (this._instantTokenPromise === promise) {
+                                this._instantTokenPromise = null;
+                                this._instantTokenKey = "";
+                            }
+                        });
+                        this._instantTokenPromise = promise;
+                        this._instantTokenKey = cacheKey;
+                        return promise;
+                    },
+
+                    async _sendInstantAdminToken(origin) {
+                        const frame = this.$refs.instantFrame;
+                        if (!frame || !frame.contentWindow) return;
+                        const reply = (type, token) => {
+                            try {
+                                frame.contentWindow.postMessage(token ? { type, token } : { type }, origin);
+                            } catch (e) { /* iframe sudah tertutup */ }
+                        };
+                        if (!this.isAdmin || !this.userEmail || !this.userPassword) {
+                            reply("pat-instant:token-clear");
+                            return;
+                        }
+                        try {
+                            const token = await this._instantAdminToken(origin);
+                            reply("pat-instant:token", token);
+                        } catch (e) {
+                            console.warn("Instan: gagal menyiapkan sesi admin -", e && e.message);
+                            this._instantTokenCache = null;
+                            reply("pat-instant:token-clear");
                         }
                     },
 
