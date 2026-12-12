@@ -13,8 +13,8 @@
         <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
         <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
         <!-- Firebase Config & DB Service -->
-        <script src="firebase-config.js?v=20261211f"></script>
-        <script src="firebase-db.js?v=20261211f"></script>
+        <script src="firebase-config.js?v=20261212b"></script>
+        <script src="firebase-db.js?v=20261212b"></script>
         <script
             defer
             src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"
@@ -1426,7 +1426,7 @@
                                         </div>
                                         <div class="flex shrink-0 items-center">
                                             <button
-                                                @click="incrementAnonCie(item.id)"
+                                                @click="incrementAnonCie(item.id, item.key)"
                                                 :disabled="item.hidden || anonCieBusy[item.id] || isAnonCieLocked(item.id)"
                                                 class="inline-flex min-h-[28px] items-center rounded-lg border border-[#b9d7e8] bg-[#eef7fc] px-2.5 py-1 text-[11px] font-bold text-[#3f7fa8] transition-colors hover:bg-[#e1f0f8] disabled:border-gray-100 disabled:bg-gray-50 disabled:text-gray-400 disabled:opacity-70"
                                             >
@@ -2663,7 +2663,7 @@
                                 <h2 class="text-base sm:text-lg font-black text-white truncate" x-text="masak.config.judul || 'Pembagian Menu Masak'"></h2>
                             </div>
                         </div>
-                        <span class="text-[9px] font-black text-gray-600 shrink-0 select-none" title="Versi tampilan">v6</span>
+                        <span class="text-[9px] font-black text-gray-600 shrink-0 select-none" title="Versi tampilan">v7</span>
                     </div>
 
                     <!-- Belum ada menu -->
@@ -3236,14 +3236,14 @@
                         finally { this.isLoading = false; }
                     },
 
-                    async incrementAnonCie(messageId) {
+                    async incrementAnonCie(messageId, messageKey) {
                         if (!messageId || this.anonCieBusy[messageId]) return;
                         if (this.isAnonCieLocked(messageId)) { alert("Tunggu " + this.anonCieCooldownRemaining(messageId) + " sebelum upvote auw lagi."); return; }
                         this.anonCieBusy[messageId] = true;
                         const item = this.anonMessages.find(msg => msg.id === messageId);
                         if (item) item.cieCount = (parseInt(item.cieCount || 0, 10) || 0) + 1;
                         try {
-                            const result = await DB.anonCieIncrement(messageId, this.clientId);
+                            const result = await DB.anonCieIncrement(messageId, this.clientId, messageKey);
                             if (result.status === "success") {
                                 if (item && typeof result.currentCount === "number") item.cieCount = result.currentCount;
                                 this.setAnonCieCooldown(messageId, result.cooldownUntil || Date.now() + 300000);

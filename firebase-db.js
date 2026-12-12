@@ -11,6 +11,12 @@ const DB = {
   ANON_CIE_COOLDOWN_MS: 5 * 60 * 1000,
   SUBMIT_MESSAGE_COOLDOWN_MS: 60 * 1000,
 
+  // Node yang diunduh halaman publik. Sengaja tidak mengambil seluruh root:
+  // Anon_Cie_Log dan Anon_Cie_Cooldown hanyalah log internal yang terus
+  // tumbuh dan tidak pernah ditampilkan, jadi tidak perlu ikut ke tiap perangkat.
+  PUBLIC_NODES: ['Hasil_Acak', 'Config', 'Rundown', 'Ovt_Soal', 'Ovt_Submit', 'Anon_Message', 'Kriteria_Juri', 'Skor_Juri'],
+  ADMIN_EXTRA_NODES: ['Kesan_Message'],
+
   // Node penyimpanan pembagian menu. Saat dibuka lewat localhost / IP LAN,
   // memakai node DEV supaya uji coba tidak mengubah data produksi.
   get MASAK_NODE() {
@@ -57,6 +63,18 @@ const DB = {
     return [];
   },
 
+  // Sama seperti _toArray, tapi menyertakan key Firebase (._key) supaya
+  // UI bisa menulis balik ke node yang tepat tanpa mengunduh seluruh daftar.
+  _entries(data) {
+    if (!data) return [];
+    if (typeof data !== 'object') return [];
+    return Object.keys(data).map(k => {
+      const value = data[k];
+      if (!value || typeof value !== 'object') return { _key: k };
+      return Object.assign({ _key: k }, value);
+    });
+  },
+
   _generateId(prefix) {
     return prefix + '-' + Date.now() + '-' + Math.floor(Math.random() * 100000);
   },
@@ -72,8 +90,7 @@ const DB = {
   // -------- GET ALL APP DATA (PUBLIC) --------
   async getPublicData() {
     try {
-      const snapshot = await database.ref().once('value');
-      const all = snapshot.val() || {};
+      const all = await this._loadNodes(this.PUBLIC_NODES);
 
       return {
         status: "success",
@@ -93,8 +110,7 @@ const DB = {
         return { status: "error", message: "Unauthorized: Email atau Password Salah" };
       }
 
-      const snapshot = await database.ref().once('value');
-      const all = snapshot.val() || {};
+      const all = await this._loadNodes(this.PUBLIC_NODES.concat(this.ADMIN_EXTRA_NODES));
 
       return {
         status: "success",
@@ -105,16 +121,29 @@ const DB = {
     }
   },
 
+  // Unduh node yang memang dipakai saja, paralel. Menggantikan database.ref()
+  // yang selalu menarik SEMUA node (termasuk log klik yang terus membesar).
+  async _loadNodes(paths) {
+    const all = {};
+    const list = (paths || []).concat([this.MASAK_NODE]);
+    await Promise.all(list.map(async (path) => {
+      try {
+        all[path] = await this._once(path);
+      } catch (e) {
+        all[path] = null;
+      }
+    }));
+    return all;
+  },
+
   _buildAppData(all, includeHidden) {
     // Convert all Firebase data (object or array) to arrays
     const hasilAcak = this._toArray(all.Hasil_Acak);
     const configArr = this._toArray(all.Config);
     const rundownArr = this._toArray(all.Rundown);
     const ovtSoalArr = this._toArray(all.Ovt_Soal);
-    const ovtSubmitArr = this._toArray(all.Ovt_Submit);
-    const ovtReviewLogArr = this._toArray(all.Ovt_Review_Log);
-    const anonMsgArr = this._toArray(all.Anon_Message);
-    const anonCieLogArr = this._toArray(all.Anon_Cie_Log);
+    const ovtSubmitEntries = this._entries(all.Ovt_Submit);
+    const anonMsgEntries = this._entries(all.Anon_Message);
     const kesanMsgArr = this._toArray(all.Kesan_Message);
     const kriteriaArr = this._toArray(all.Kriteria_Juri);
     const skorArr = this._toArray(all.Skor_Juri);
@@ -132,13 +161,14 @@ const DB = {
     const ovtSoalList = this._parseOvtSoal(ovtSoalArr);
 
     // 5. Ovt Submit (jawaban kelompok)
-    const ovtSubmitList = this._parseOvtSubmit(ovtSubmitArr);
+    const ovtSubmitList = this._parseOvtSubmit(ovtSubmitEntries);
 
-    // 6. Ovt Review Map (MANTEP count)
-    const ovtReviewMap = this._getOvtReviewMap(ovtReviewLogArr);
+    // 6. Ovt Review Map (MANTEP count) — dibaca dari counter di tiap jawaban,
+    //    bukan dihitung ulang dari log klik yang terus membesar.
+    const ovtReviewMap = this._getOvtReviewMap(ovtSubmitEntries);
 
     // 7. Anon Messages
-    const anonMessages = this._parseAnonMessages(anonMsgArr, anonCieLogArr, includeHidden);
+    const anonMessages = this._parseAnonMessages(anonMsgEntries, includeHidden);
 
     // 8. Kesan Messages (hanya untuk admin, pake includeHidden sebagai flag)
     const kesanMessages = includeHidden ? this._parseKesanMessages(kesanMsgArr) : [];
@@ -232,6 +262,7 @@ const DB = {
   _parseOvtSubmit(data) {
     if (!Array.isArray(data)) return [];
     return data.map(item => ({
+      key: item._key || "",
       timestamp: item.Timestamp || "",
       groupName: item.Grup_ID || "",
       membersString: item.Daftar_Anggota || "",
@@ -239,26 +270,25 @@ const DB = {
       story: item.Isi_Cerita || "",
       a1: item.Tanggapan_Q1 || "",
       a2: item.Tanggapan_Q2 || "",
-      a3: item.Tanggapan_Q3 || ""
+      a3: item.Tanggapan_Q3 || "",
+      mantepCount: parseInt(item.Mantep_Count || 0, 10) || 0
     }));
   },
 
-  _getOvtReviewMap(logData) {
+  _getOvtReviewMap(entries) {
     const map = {};
-    if (logData && logData.length > 0) {
-      logData.forEach(item => {
-        const groupName = item.Group_Name || "";
-        if (groupName) {
-          map[groupName] = (map[groupName] || 0) + 1;
-        }
+    if (Array.isArray(entries)) {
+      entries.forEach(item => {
+        const groupName = item.Grup_ID || "";
+        if (!groupName) return;
+        map[groupName] = (map[groupName] || 0) + (parseInt(item.Mantep_Count || 0, 10) || 0);
       });
     }
     return map;
   },
 
-  _parseAnonMessages(data, cieLogData, includeHidden) {
+  _parseAnonMessages(data, includeHidden) {
     if (!Array.isArray(data)) return [];
-    const cieMap = this._getAnonCieMap(cieLogData);
     const messages = [];
 
     data.forEach(item => {
@@ -266,37 +296,27 @@ const DB = {
       const target = item.Target || "";
       const message = item.Message || "";
       const hidden = item.Hidden === true || item.Hidden === "true" || item.Hidden === true;
-      
+
       if (!id || !target || !message) return;
       if (hidden && !includeHidden) return;
 
       const rawTs = item.Timestamp;
       const timestamp = rawTs ? new Date(rawTs).getTime() : 0;
 
+      // Cie_Count disimpan langsung di pesan (angka hasil hitung),
+      // bukan dihitung ulang dari log klik yang terus membesar.
       messages.push({
         id: id,
+        key: item._key || "",
         timestamp: isNaN(timestamp) ? 0 : timestamp,
         target: target,
         message: message,
-        cieCount: cieMap[id] || 0,
+        cieCount: parseInt(item.Cie_Count || 0, 10) || 0,
         hidden: hidden
       });
     });
 
     return messages;
-  },
-
-  _getAnonCieMap(cieLogData) {
-    const map = {};
-    if (cieLogData && cieLogData.length > 0) {
-      cieLogData.forEach(item => {
-        const messageId = item.Message_Id ? item.Message_Id.toString() : "";
-        if (messageId) {
-          map[messageId] = (map[messageId] || 0) + 1;
-        }
-      });
-    }
-    return map;
   },
 
   _parseKesanMessages(data) {
@@ -539,34 +559,31 @@ const DB = {
       if (!groupName) return { status: "error", message: "Nama grup kosong" };
       if (!clientId) return { status: "error", message: "Client ID kosong. Muat ulang halaman." };
 
-      // Check if group has submission
+      // Cari jawaban kelompok yang dituju (hanya node Ovt_Submit, ±2 KB).
       const ovtSubmit = await this._once('Ovt_Submit');
-      const hasSubmission = this._ovtSubmissionGroupExists(ovtSubmit, groupName);
-      if (!hasSubmission) {
+      const submitKey = this._findOvtSubmitKey(ovtSubmit, groupName);
+      if (!submitKey) {
         return { status: "error", message: "Grup belum punya jawaban untuk diberi MANTEP." };
       }
 
-      // Check cooldown
-      const logData = await this._once('Ovt_Review_Log') || {};
       const now = Date.now();
-      const cooldownUntil = this._getRecentCooldown(logData, 'Client_Id', null, clientId, this.MANTEP_COOLDOWN_MS, now);
+      const cooldownPath = 'Ovt_Mantep_Cooldown/' + this._safeKey(clientId);
+      const cooldownUntil = parseInt(await this._once(cooldownPath), 10) || 0;
       if (cooldownUntil > now) {
         return { status: "error", message: "Perangkat ini sudah memberi MANTEP. Tunggu 5 menit.", cooldownUntil: cooldownUntil };
       }
 
-      const entry = {
-        Timestamp: this._timestamp(),
-        Group_Name: groupName,
-        Client_Id: clientId,
-        Action: "MANTEP"
-      };
+      const countRef = this._ref('Ovt_Submit/' + submitKey + '/Mantep_Count');
+      const tx = await countRef.transaction(cur => (parseInt(cur, 10) || 0) + 1);
+      const currentCount = (tx && tx.snapshot && (parseInt(tx.snapshot.val(), 10) || 0)) || 0;
 
-      await this._push('Ovt_Review_Log', entry);
+      await this._set(cooldownPath, now + this.MANTEP_COOLDOWN_MS);
       this._updateDataVersion();
 
       return {
         status: "success",
         message: "Apresiasi Mantep berhasil ditambahkan!",
+        currentCount: currentCount,
         cooldownUntil: now + this.MANTEP_COOLDOWN_MS
       };
     } catch (error) {
@@ -574,10 +591,9 @@ const DB = {
     }
   },
 
-  _ovtSubmissionGroupExists(ovtSubmit, groupName) {
-    if (!ovtSubmit) return false;
-    const arr = Object.keys(ovtSubmit).map(k => ovtSubmit[k]);
-    return arr.some(item => item.Grup_ID === groupName);
+  _findOvtSubmitKey(ovtSubmit, groupName) {
+    if (!ovtSubmit) return null;
+    return Object.keys(ovtSubmit).find(k => ovtSubmit[k] && ovtSubmit[k].Grup_ID === groupName) || null;
   },
 
   // -------- ANON MESSAGES --------
@@ -628,35 +644,29 @@ const DB = {
     }
   },
 
-  async anonCieIncrement(messageId, clientId) {
+  async anonCieIncrement(messageId, clientId, messageKey) {
     try {
       if (!messageId) return { status: "error", message: "ID pesan kosong." };
       if (!clientId) return { status: "error", message: "Client ID kosong. Muat ulang halaman." };
 
-      const anonMessages = await this._once('Anon_Message') || {};
-      const messageExists = this._anonMessageExists(anonMessages, messageId);
-      if (!messageExists) return { status: "error", message: "Pesan tidak ditemukan." };
+      // Cari node pesan. Kalau UI sudah mengirim key, cukup baca satu pesan
+      // (ratusan byte), bukan seluruh daftar + log klik.
+      const resolved = await this._resolveAnonMessage(messageId, messageKey);
+      if (!resolved) return { status: "error", message: "Pesan tidak ditemukan." };
 
       const now = Date.now();
-      const cieLog = await this._once('Anon_Cie_Log') || {};
-      
-      // Check recent cie from client for this message
-      const recentUntil = this._getRecentAnonCieCooldown(cieLog, messageId, clientId, now);
-      if (recentUntil > now) {
-        return { status: "error", message: "Perangkat ini sudah memberi AUW. Tunggu 5 menit.", cooldownUntil: recentUntil };
+      const cooldownPath = 'Anon_Cie_Cooldown/' + this._safeKey(messageId) + '/' + this._safeKey(clientId);
+      const cooldownUntil = parseInt(await this._once(cooldownPath), 10) || 0;
+      if (cooldownUntil > now) {
+        return { status: "error", message: "Perangkat ini sudah memberi AUW. Tunggu 5 menit.", cooldownUntil: cooldownUntil };
       }
 
-      const cieMap = this._getCieMapFromLog(cieLog);
-      const currentCount = (cieMap[messageId] || 0) + 1;
+      // Tambah counter langsung di pesan, atomik (aman saat banyak orang klik bersamaan).
+      const countRef = this._ref('Anon_Message/' + resolved.key + '/Cie_Count');
+      const tx = await countRef.transaction(cur => (parseInt(cur, 10) || 0) + 1);
+      const currentCount = (tx && tx.snapshot && (parseInt(tx.snapshot.val(), 10) || 0)) || 0;
 
-      const entry = {
-        Timestamp: this._timestamp(),
-        Message_Id: messageId,
-        Client_Id: clientId,
-        Action: "AUW"
-      };
-
-      await this._push('Anon_Cie_Log', entry);
+      await this._set(cooldownPath, now + this.ANON_CIE_COOLDOWN_MS);
       this._updateDataVersion();
 
       return {
@@ -668,6 +678,24 @@ const DB = {
     } catch (error) {
       return { status: "error", message: error.toString() };
     }
+  },
+
+  // Cari node pesan anonim berdasarkan Message_Id.
+  async _resolveAnonMessage(messageId, messageKey) {
+    if (messageKey) {
+      const node = await this._once('Anon_Message/' + messageKey);
+      if (node && String(node.Message_Id) === String(messageId) && !node.Hidden) {
+        return { key: messageKey, node: node };
+      }
+    }
+    const all = await this._once('Anon_Message') || {};
+    const key = Object.keys(all).find(k => all[k] && String(all[k].Message_Id) === String(messageId) && !all[k].Hidden);
+    return key ? { key: key, node: all[key] } : null;
+  },
+
+  // RTDB tidak mengizinkan karakter . # $ [ ] / di nama key.
+  _safeKey(value) {
+    return String(value || '').replace(/[.#$\[\]\/\u0000-\u001F\u007F]/g, '_');
   },
 
   async deleteAnonMessage(messageId, email, password) {
@@ -802,17 +830,6 @@ const DB = {
     const arr = Object.keys(anonMessages).map(k => anonMessages[k]);
     return arr.some(item => item.Message_Id === messageId && !item.Hidden);
   },
-
-  _getCieMapFromLog(cieLog) {
-    const map = {};
-    const arr = Object.keys(cieLog).map(k => cieLog[k]);
-    arr.forEach(item => {
-      const mid = item.Message_Id || "";
-      if (mid) map[mid] = (map[mid] || 0) + 1;
-    });
-    return map;
-  },
-
   // -------- KESAN MESSAGES --------
   async submitKesanMessage(kesanData) {
     try {
@@ -1602,26 +1619,6 @@ const DB = {
       
       if (now - rowTime < cooldownMs) {
         return rowTime + cooldownMs;
-      }
-    }
-    return 0;
-  },
-
-  _getRecentAnonCieCooldown(cieLog, messageId, clientId, now) {
-    if (!cieLog || !clientId) return 0;
-    const arr = Object.keys(cieLog).map(k => cieLog[k]);
-    
-    for (let i = arr.length - 1; i >= 0; i--) {
-      const item = arr[i];
-      const rowMessageId = item.Message_Id ? item.Message_Id.toString() : "";
-      const rowClientId = item.Client_Id ? item.Client_Id.toString() : "";
-      if (rowClientId !== clientId || rowMessageId !== messageId) continue;
-
-      const rowTime = item.Timestamp ? new Date(item.Timestamp).getTime() : 0;
-      if (!rowTime) continue;
-
-      if (now - rowTime < this.ANON_CIE_COOLDOWN_MS) {
-        return rowTime + this.ANON_CIE_COOLDOWN_MS;
       }
     }
     return 0;
