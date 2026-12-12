@@ -2265,10 +2265,10 @@
                     <div class="instant-shell">
                         <iframe
                             x-ref="instantFrame"
-                            :src="instantUrl"
+                            :src="instantFrameSrc()"
                             class="instant-frame"
                             title="Instan PAT 2026"
-                            allow="camera; microphone; fullscreen; clipboard-write"
+                            allow="camera; microphone; fullscreen; clipboard-write; web-share"
                             referrerpolicy="origin"
                             allowfullscreen
                         ></iframe>
@@ -2990,6 +2990,9 @@
                         return (window.PAT_INSTANT_URL || "").trim();
                     })(),
                     instantOpen: false,
+                    instantPhotoId: (() => {
+                        try { return new URLSearchParams(location.search).get("instan_foto") || ""; } catch (e) { return ""; }
+                    })(),
                     _instantMsgHandler: null,
                     _instantTokenCache: null,
                     _instantTokenPromise: null,
@@ -3158,6 +3161,7 @@
                                     this.isJuri = result.role === 'juri';
                                     if (this.isAdmin || this.isJuri) this._clearMyBand();
                                     if (this.isAdmin) this.showPanelConfig = true;
+                                    this._refreshInstantAdminToken();
                                 } else {
                                     this.userEmail = ""; this.userPassword = "";
                                     localStorage.removeItem("app_session_email");
@@ -3197,6 +3201,12 @@
                         if (this.instantUrl) {
                             this._instantMsgHandler = (event) => this._handleInstantMessage(event);
                             window.addEventListener("message", this._instantMsgHandler);
+                        }
+
+                        // Dibuka dari link share (?instan_foto=<id>): langsung
+                        // tampilkan app Instan pada foto tersebut.
+                        if (this.instantUrl && this.instantPhotoId) {
+                            this.openInstant();
                         }
                     },
 
@@ -3343,6 +3353,7 @@
                                 if (this.isAdmin || this.isJuri) this._clearMyBand();
                                 this.showLogin = false;
                                 if (this.isAdmin) this.showPanelConfig = true;
+                                this._refreshInstantAdminToken();
                                 localStorage.setItem("app_session_email", this.userEmail);
                                 localStorage.setItem("app_session_password", this.userPassword);
                                 this.passwordInput = "";
@@ -5677,6 +5688,32 @@
                     closeInstant() {
                         this.instantOpen = false;
                         document.body.classList.remove("instant-lock");
+                        this._clearInstantPhotoParam();
+                    },
+
+                    // URL iframe, plus ?photo=<id> kalau dibuka dari link share.
+                    instantFrameSrc() {
+                        if (!this.instantUrl) return "";
+                        if (!this.instantPhotoId) return this.instantUrl;
+                        const sep = this.instantUrl.includes("?") ? "&" : "?";
+                        return this.instantUrl + sep + "photo=" + encodeURIComponent(this.instantPhotoId);
+                    },
+
+                    _clearInstantPhotoParam() {
+                        if (!this.instantPhotoId) return;
+                        this.instantPhotoId = "";
+                        try {
+                            const url = new URL(location.href);
+                            if (url.searchParams.has("instan_foto")) {
+                                url.searchParams.delete("instan_foto");
+                                history.replaceState(null, "", url.toString());
+                            }
+                        } catch (e) { /* abaikan */ }
+                    },
+
+                    _refreshInstantAdminToken() {
+                        if (!this.instantOpen || !this.instantUrl) return;
+                        try { this._sendInstantAdminToken(new URL(this.instantUrl).origin); } catch (e) { /* abaikan */ }
                     },
 
                     _handleInstantMessage(event) {
