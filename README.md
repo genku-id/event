@@ -76,3 +76,19 @@ Tombol **Instan** di atas bottom nav membuka app terpisah lewat overlay iframe:
 - Untuk dev lokal: buka `http://localhost:8080/?instan=http://127.0.0.1:8787`
   setelah `npm run dev` di folder `instan-app`.
 
+## App Kuis (Quizzly)
+
+Item **Kuis** (item ke-7 di bottom nav) membuka app Quizzly lewat overlay iframe:
+
+- URL diatur di `quiz-config.js` (`window.PAT_QUIZ_URL`). Kosongkan (`""`) kalau
+  tombol Kuis mau disembunyikan.
+- Source app ada di folder `../Quizz` (React/Vite + server Socket.IO). Build
+  client dengan `npm run build` di `../Quizz/client`; server menyajikan
+  `client/dist` pada port 3001.
+- Tombol X di header Kuis mengirim `postMessage` `pat-quiz:close` sehingga
+  overlay tertutup tanpa reload.
+- Untuk dev lokal, jalankan server Quizz
+  (`$env:PORT=3001; node server/src/server.js` di folder `../Quizz`), lalu buka
+  `http://localhost:8080/?kuis=http://localhost:3001`. Alternatif: `npm run dev`
+  di `../Quizz/client` lalu buka `http://localhost:8080/?kuis=http://localhost:5173`.
+
