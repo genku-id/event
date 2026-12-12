@@ -86,6 +86,10 @@
                 margin: 0 auto;
                 height: 100dvh;
                 color: var(--text);
+                /* aksen mengikuti warna gelang: biru default, pink bila gelang pink */
+                --accent-rgb: var(--blue-rgb);
+                --accent: var(--blue);
+                --accent-soft: var(--blue-soft);
                 background-color: var(--app-bg);
                 border-left: 1px solid #191919;
                 border-right: 1px solid #191919;
@@ -96,6 +100,12 @@
                    konten tidak tertutup header yang fixed; +12px kelonggaran
                    karena Safari kadang mengukur header sedikit lebih pendek */
                 padding-top: calc(var(--header-h, 69px) + 12px);
+            }
+            /* Gelang pink: aksen kartu denah & tab Rundown/Anon/Kesan ikut pink */
+            .mobile-container.gelang-pink {
+                --accent-rgb: var(--pink-rgb);
+                --accent: var(--pink);
+                --accent-soft: var(--pink-soft);
             }
             /* Lapisan latar tetap: konten yang bergerak, ilustrasi diam */
             .app-bg {
@@ -341,7 +351,8 @@
                 background: rgba(14, 14, 14, 0.74);
                 border: 1px solid var(--border);
                 border-radius: 16px;
-                backdrop-filter: blur(2px);
+                backdrop-filter: blur(6px) saturate(120%);
+                -webkit-backdrop-filter: blur(6px) saturate(120%);
             }
             .hero-title {
                 font-family: "Raleway", ui-sans-serif, system-ui, sans-serif;
@@ -415,8 +426,10 @@
                 }
             }
             .group-card {
-                background: rgba(26, 25, 25, 0.75) !important;
+                background: rgba(14, 14, 14, 0.68) !important;
                 border: 1px solid var(--border) !important;
+                backdrop-filter: blur(6px) saturate(120%);
+                -webkit-backdrop-filter: blur(6px) saturate(120%);
             }
             .group-card:hover {
                 border-color: #3a3a3a !important;
@@ -430,13 +443,15 @@
                 padding: 11px 12px;
                 border-radius: 12px;
                 border: 1px solid var(--border);
-                background: linear-gradient(135deg, rgba(var(--blue-rgb), 0.16), rgba(26, 25, 25, 0.92) 62%);
+                background: linear-gradient(135deg, rgba(var(--accent-rgb), 0.2), rgba(18, 17, 17, 0.7) 62%);
+                backdrop-filter: blur(6px) saturate(120%);
+                -webkit-backdrop-filter: blur(6px) saturate(120%);
                 color: var(--text);
                 text-align: left;
                 transition: border-color 0.15s ease, transform 0.15s ease;
             }
             .denah-entry:hover {
-                border-color: rgba(var(--blue-rgb), 0.5);
+                border-color: rgba(var(--accent-rgb), 0.5);
             }
             .denah-entry:active {
                 transform: scale(0.99);
@@ -448,8 +463,8 @@
                 display: grid;
                 place-items: center;
                 border-radius: 10px;
-                background: rgba(var(--blue-rgb), 0.2);
-                color: var(--blue-soft);
+                background: rgba(var(--accent-rgb), 0.2);
+                color: var(--accent-soft);
             }
             .denah-entry-icon svg {
                 width: 18px;
@@ -988,6 +1003,53 @@
                 color: #9a9a9a;
             }
 
+            /* Tab Rundown/Anon/Kesan: aksen biru ikut warna gelang (pink) */
+            .mobile-container.gelang-pink .accent-follow .bg-blue-50,
+            .mobile-container.gelang-pink .accent-follow .bg-blue-50\/55,
+            .mobile-container.gelang-pink .accent-follow .bg-blue-50\/70,
+            .mobile-container.gelang-pink .accent-follow .bg-blue-50\/75,
+            .mobile-container.gelang-pink .accent-follow .bg-blue-100 {
+                background-color: rgba(var(--pink-rgb), 0.16) !important;
+            }
+            .mobile-container.gelang-pink .accent-follow .bg-blue-300,
+            .mobile-container.gelang-pink .accent-follow .bg-blue-400 {
+                background-color: rgba(var(--pink-rgb), 0.55) !important;
+            }
+            .mobile-container.gelang-pink .accent-follow .bg-blue-600 {
+                background-color: var(--pink) !important;
+            }
+            .mobile-container.gelang-pink .accent-follow .hover\:bg-blue-700:hover {
+                background-color: #be185d !important;
+            }
+            .mobile-container.gelang-pink .accent-follow .text-blue-700,
+            .mobile-container.gelang-pink .accent-follow .text-blue-600,
+            .mobile-container.gelang-pink .accent-follow .text-blue-500,
+            .mobile-container.gelang-pink .accent-follow .text-blue-400,
+            .mobile-container.gelang-pink .accent-follow .text-blue-800 {
+                color: var(--pink-soft) !important;
+            }
+            .mobile-container.gelang-pink .accent-follow .text-blue-800\/70 {
+                color: rgba(255, 122, 184, 0.8) !important;
+            }
+            .mobile-container.gelang-pink .accent-follow .hover\:text-blue-600:hover,
+            .mobile-container.gelang-pink .accent-follow .hover\:text-blue-700:hover {
+                color: var(--pink-soft) !important;
+            }
+            .mobile-container.gelang-pink .accent-follow .border-blue-100,
+            .mobile-container.gelang-pink .accent-follow .border-blue-200 {
+                border-color: rgba(var(--pink-rgb), 0.35) !important;
+            }
+            .mobile-container.gelang-pink .accent-follow .border-blue-300 {
+                border-color: rgba(var(--pink-rgb), 0.55) !important;
+            }
+            .mobile-container.gelang-pink .accent-follow .hover\:border-blue-500:hover {
+                border-color: rgba(var(--pink-rgb), 0.75) !important;
+            }
+            .mobile-container.gelang-pink .accent-follow .focus\:border-blue-400:focus,
+            .mobile-container.gelang-pink .accent-follow .focus\:border-blue-500:focus {
+                border-color: var(--pink-soft) !important;
+            }
+
             /* Skala font: naik 2px agar lebih nyaman dibaca */
             .mobile-container .text-\[8px\] { font-size: 10px !important; }
             .mobile-container .text-\[9px\] { font-size: 11px !important; }
@@ -1010,6 +1072,7 @@
             class="mobile-container shadow-xl flex flex-col min-h-screen relative"
             x-data="app()"
             x-init="init()"
+            :class="{ 'gelang-pink': bandIsPink }"
         >
             <div class="app-bg" aria-hidden="true"></div>
             <header class="app-header px-4 py-3 flex justify-between items-center gap-3">
@@ -1491,7 +1554,7 @@
                     </template>
                 </div>
 
-                <div x-show="currentTab === 'rundown'" class="space-y-4">
+                <div x-show="currentTab === 'rundown'" class="accent-follow space-y-4">
                     <div class="flex items-center gap-2">
                         <h2 class="text-base font-bold text-gray-800">
                             Agenda Acara
@@ -1608,7 +1671,7 @@
                     </div>
                 </div>
 
-                <div x-show="currentTab === 'anon'" class="space-y-4">
+                <div x-show="currentTab === 'anon'" class="accent-follow space-y-4">
                     <section class="rounded-2xl border border-blue-100 bg-blue-50/70 p-4 relative">
                         <p class="text-[10px] font-bold uppercase tracking-wide text-blue-500">Tab Anon</p>
                         <template x-if="!editAnonBanner">
@@ -1857,7 +1920,7 @@
                     </section>
                 </div>
 
-                <div x-show="currentTab === 'kesan'" class="space-y-4">
+                <div x-show="currentTab === 'kesan'" class="accent-follow space-y-4">
                     <section class="rounded-2xl border border-blue-100 bg-blue-50/70 p-4 relative">
                         <p class="text-[10px] font-bold uppercase tracking-wide text-blue-500">Tab Kesan</p>
                         <template x-if="!editKesanBanner">
@@ -3248,7 +3311,7 @@
                                 <h2 class="text-base sm:text-lg font-black text-white truncate" x-text="masak.config.judul || 'Pembagian Menu Masak'"></h2>
                             </div>
                         </div>
-                        <span class="text-[9px] font-black text-gray-600 shrink-0 select-none" title="Versi tampilan">v17</span>
+                        <span class="text-[9px] font-black text-gray-600 shrink-0 select-none" title="Versi tampilan">v18</span>
                     </div>
 
                     <!-- Belum ada menu -->
@@ -4529,6 +4592,10 @@
                         if (!this.myBand) return "";
                         const n = parseInt(this.myBand.num, 10);
                         return this.myBand.color + " " + (isNaN(n) ? this.myBand.num : String(n).padStart(2, "0"));
+                    },
+
+                    get bandIsPink() {
+                        return !!this.myBand && String(this.myBand.color || "").toLowerCase() === "pink";
                     },
 
                     _findMyParticipant() {
