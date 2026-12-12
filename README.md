@@ -87,6 +87,8 @@ Item **Kuis** (item ke-7 di bottom nav) membuka app Quizzly lewat overlay iframe
   `client/dist` pada port 3001.
 - Tombol X di header Kuis mengirim `postMessage` `pat-quiz:close` sehingga
   overlay tertutup tanpa reload.
+- Saat iframe belum selesai dimuat (Render free tier bisa cold start), overlay
+  menampilkan layar tunggu “Menyiapkan Kuis…” sampai event `load` iframe.
 - Untuk dev lokal, jalankan server Quizz
   (`$env:PORT=3001; node server/src/server.js` di folder `../Quizz`), lalu buka
   `http://localhost:8080/?kuis=http://localhost:3001`. Alternatif: `npm run dev`
