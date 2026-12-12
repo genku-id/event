@@ -305,6 +305,7 @@ const DB = {
 
       const rawTs = item.Timestamp;
       const timestamp = rawTs ? new Date(rawTs).getTime() : 0;
+      const bandColor = item.Band_Color ? item.Band_Color.toString() : "";
 
       // Cie_Count disimpan langsung di pesan (angka hasil hitung),
       // bukan dihitung ulang dari log klik yang terus membesar.
@@ -314,6 +315,7 @@ const DB = {
         timestamp: isNaN(timestamp) ? 0 : timestamp,
         target: target,
         message: message,
+        bandColor: bandColor,
         cieCount: parseInt(item.Cie_Count || 0, 10) || 0,
         hidden: hidden
       });
@@ -605,6 +607,8 @@ const DB = {
       const target = anonData && anonData.target ? anonData.target.toString().trim() : "";
       const message = anonData && anonData.message ? anonData.message.toString().trim() : "";
       const clientId = anonData && anonData.clientId ? anonData.clientId.toString() : "";
+      const rawBandColor = anonData && anonData.bandColor ? anonData.bandColor.toString().trim() : "";
+      const bandColor = /^pink$/i.test(rawBandColor) ? "Pink" : (/^biru$/i.test(rawBandColor) ? "Biru" : "");
 
       if (!target) return { status: "error", message: "Tujuan wajib diisi." };
       if (!clientId) return { status: "error", message: "Client ID kosong. Muat ulang halaman." };
@@ -626,6 +630,7 @@ const DB = {
         Client_Id: clientId,
         Hidden: false
       };
+      if (bandColor) entry.Band_Color = bandColor;
 
       await this._push('Anon_Message', entry);
       this._updateDataVersion();
@@ -638,6 +643,7 @@ const DB = {
           timestamp: now,
           target: target,
           message: message,
+          bandColor: bandColor,
           cieCount: 0
         },
         cooldownUntil: now + this.SUBMIT_MESSAGE_COOLDOWN_MS
