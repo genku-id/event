@@ -22,7 +22,7 @@ Tidak ada dependency lokal. Library dimuat dari CDN:
 - Tailwind CSS (Play CDN)
 - Alpine.js 3.x
 - Firebase JS SDK 8.10.1 (app, database, auth)
-- Google Fonts (Inter)
+- Google Fonts (Raleway)
 
 ## Menjalankan lokal
 

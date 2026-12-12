@@ -8,6 +8,17 @@
         />
         <title>Event Dashboard - Mobile</title>
         <script src="https://cdn.tailwindcss.com"></script>
+        <script>
+            tailwind.config = {
+                theme: {
+                    extend: {
+                        fontFamily: {
+                            sans: ["Raleway", "ui-sans-serif", "system-ui", "sans-serif"],
+                        },
+                    },
+                },
+            };
+        </script>
         <!-- Firebase SDK -->
         <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
         <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
@@ -16,16 +27,15 @@
         <script src="firebase-config.js?v=20261212c"></script>
         <script src="firebase-db.js?v=20261212c"></script>
         <script src="instant-config.js?v=20261212e"></script>
+        <script src="denah-peta.js?v=20261212m"></script>
         <script
             defer
             src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"
         ></script>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
         <link
-            href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap"
-            rel="stylesheet"
-        />
-        <link
-            href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&display=swap"
+            href="https://fonts.googleapis.com/css2?family=Raleway:wght@400;500;600;700;800;900&display=swap"
             rel="stylesheet"
         />
         <style>
@@ -47,7 +57,7 @@
                 background: #000 !important;
             }
             body {
-                font-family: "Inter", sans-serif;
+                font-family: "Raleway", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
                 color: var(--text);
                 overflow: hidden;
                 scrollbar-width: none;
@@ -318,7 +328,7 @@
                 backdrop-filter: blur(2px);
             }
             .hero-title {
-                font-family: "Playfair Display", Georgia, serif;
+                font-family: "Raleway", ui-sans-serif, system-ui, sans-serif;
                 font-weight: 700;
                 letter-spacing: -0.015em;
             }
@@ -353,6 +363,65 @@
             }
             .group-card:hover {
                 border-color: #3a3a3a !important;
+            }
+            /* Kartu pintu masuk denah (peserta) */
+            .denah-entry {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                width: 100%;
+                padding: 11px 12px;
+                border-radius: 12px;
+                border: 1px solid var(--border);
+                background: linear-gradient(135deg, rgba(47, 107, 255, 0.16), rgba(26, 25, 25, 0.92) 62%);
+                color: var(--text);
+                text-align: left;
+                transition: border-color 0.15s ease, transform 0.15s ease;
+            }
+            .denah-entry:hover {
+                border-color: #3f4a63;
+            }
+            .denah-entry:active {
+                transform: scale(0.99);
+            }
+            .denah-entry-icon {
+                width: 34px;
+                height: 34px;
+                flex-shrink: 0;
+                display: grid;
+                place-items: center;
+                border-radius: 10px;
+                background: rgba(47, 107, 255, 0.2);
+                color: #8ab0ff;
+            }
+            .denah-entry-icon svg {
+                width: 18px;
+                height: 18px;
+            }
+            .denah-entry-copy {
+                min-width: 0;
+                flex: 1;
+            }
+            .denah-entry-title {
+                display: block;
+                font-size: 12px;
+                font-weight: 800;
+                color: #fff;
+                line-height: 1.2;
+            }
+            .denah-entry-sub {
+                display: block;
+                margin-top: 1px;
+                font-size: 10px;
+                font-weight: 500;
+                color: var(--muted);
+                line-height: 1.3;
+            }
+            .denah-entry-arrow {
+                flex-shrink: 0;
+                width: 16px;
+                height: 16px;
+                color: #6f6f6f;
             }
             .chip-blue { background: var(--chip-blue) !important; color: #fff !important; }
             .chip-pink { background: var(--chip-pink) !important; color: #fff !important; }
@@ -704,6 +773,40 @@
             body.instant-lock .mobile-container {
                 overflow: hidden;
             }
+            body.denah-lock {
+                overflow: hidden;
+            }
+            /* Dropdown menu titik 3 di baris admin */
+            .admin-menu {
+                min-width: 168px;
+                padding: 4px;
+                border-radius: 12px;
+                border: 1px solid #2a2a2a;
+                background: #1a1919;
+                box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+            }
+            .admin-menu-item {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                width: 100%;
+                padding: 8px 9px;
+                border-radius: 8px;
+                font-size: 11px;
+                font-weight: 700;
+                color: #e8e6e1;
+                text-align: left;
+                transition: background 0.15s ease;
+            }
+            .admin-menu-item:hover {
+                background: rgba(255, 255, 255, 0.06);
+            }
+            .admin-menu-item svg {
+                width: 14px;
+                height: 14px;
+                flex-shrink: 0;
+                color: #9a9a9a;
+            }
         </style>
     </head>
     <body class="bg-gray-100 antialiased">
@@ -921,6 +1024,32 @@
 
                     <!-- Pencil toggle + Acak + X (simpan & tutup) -->
                     <div x-show="isAdmin" class="flex items-center justify-end gap-2">
+                        <!-- Menu titik 3 (kiri tombol Acak): Denah Lokasi, dst. -->
+                        <div class="relative" @click.outside="adminMenuOpen = false">
+                            <button
+                                @click="adminMenuOpen = !adminMenuOpen"
+                                class="p-1.5 rounded-lg text-gray-500 hover:text-gray-200 hover:bg-white/10 transition-colors"
+                                title="Menu lainnya"
+                                aria-haspopup="true"
+                                :aria-expanded="adminMenuOpen ? 'true' : 'false'"
+                            >
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                    <circle cx="12" cy="5" r="1.8" />
+                                    <circle cx="12" cy="12" r="1.8" />
+                                    <circle cx="12" cy="19" r="1.8" />
+                                </svg>
+                            </button>
+                            <template x-if="adminMenuOpen">
+                                <div class="admin-menu absolute right-0 top-full mt-1 z-50">
+                                    <button type="button" @click="openDenah()" class="admin-menu-item">
+                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />
+                                        </svg>
+                                        Denah Lokasi
+                                    </button>
+                                </div>
+                            </template>
+                        </div>
                         <button @click="generateGroups()" :disabled="isLoading" class="px-3 py-1.5 bg-blue-600 text-white rounded-lg font-bold text-[10px] shadow-sm hover:bg-blue-700 transition-colors disabled:opacity-50">Acak & Simpan Baru</button>
                         <template x-if="!editingConfig">
                             <button @click="startEditConfig()" class="p-1 text-gray-400 hover:text-blue-600 transition-colors" title="Edit konfigurasi">
@@ -1141,6 +1270,29 @@
                             </div>
                         </template>
                     </div>
+
+                    <!-- Kartu pintu masuk denah: denah baru terbuka setelah diketuk -->
+                    <template x-if="!isAdmin">
+                        <button
+                            type="button"
+                            @click="openDenah()"
+                            class="denah-entry"
+                            aria-label="Buka denah lokasi"
+                        >
+                            <span class="denah-entry-icon" aria-hidden="true">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />
+                                </svg>
+                            </span>
+                            <span class="denah-entry-copy">
+                                <span class="denah-entry-title">Denah Lokasi</span>
+                                <span class="denah-entry-sub">Tata ruang &amp; zonasi · ketuk untuk membuka</span>
+                            </span>
+                            <svg class="denah-entry-arrow" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                            </svg>
+                        </button>
+                    </template>
                 </div>
 
                 <div x-show="currentTab === 'rundown'" class="space-y-4">
@@ -1729,7 +1881,7 @@
                             <div class="flex items-center justify-between text-xs text-gray-700 py-1.5 border-b border-gray-100 last:border-0">
                                 <div x-show="editAkunIdx !== idx" class="contents">
                                     <span class="font-bold truncate max-w-[28vw]" x-text="akun.nama || akun.email"></span>
-                                    <span class="font-mono text-[10px] text-gray-500 text-right"><span x-text="akun.email"></span> / <span x-text="akun.password"></span></span>
+                                    <span class="text-[10px] text-gray-500 text-right"><span x-text="akun.email"></span> / <span x-text="akun.password"></span></span>
                                     <div class="flex items-center justify-end gap-2">
                                         <span class="font-bold text-[9px]" :class="akun.role === 'admin' ? 'text-red-500' : 'text-indigo-500'" x-text="akun.role.toUpperCase()"></span>
                                         <button @click="editAkunIdx=idx; editAkunEmail=akun.email; editAkunPassword=akun.password; editAkunNama=akun.nama" class="text-gray-400 hover:text-gray-700">
@@ -2276,6 +2428,39 @@
                 </div>
             </template>
 
+            <!-- Overlay Denah Lokasi (dibuka dari kartu peserta / menu titik 3 admin) -->
+            <template x-if="denahOpen">
+                <div
+                    class="fixed inset-0 z-[65] bg-black/90 overflow-y-auto p-0 sm:p-4"
+                    role="dialog"
+                    aria-modal="true"
+                    aria-label="Denah Lokasi"
+                    @keydown.escape.window="closeDenah()"
+                >
+                    <div class="w-full max-w-5xl mx-auto bg-[#0b0b0b] border border-[#2a2a2a] sm:rounded-2xl min-h-full sm:min-h-0">
+                        <div class="flex items-center justify-between gap-3 px-4 py-3 border-b border-[#2a2a2a] sticky top-0 bg-[#0b0b0b] sm:rounded-t-2xl z-10">
+                            <div class="min-w-0">
+                                <p class="text-[8px] uppercase tracking-[0.18em] text-[#9a9a9a] font-bold">Denah Lokasi</p>
+                                <p class="text-sm font-black text-white">Tata Ruang &amp; Zonasi</p>
+                            </div>
+                            <button
+                                @click="closeDenah()"
+                                class="p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-white/10 transition-colors"
+                                title="Tutup denah"
+                                aria-label="Tutup denah"
+                            >
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                                </svg>
+                            </button>
+                        </div>
+                        <div class="p-3 sm:p-4">
+                            <denah-peta></denah-peta>
+                        </div>
+                    </div>
+                </div>
+            </template>
+
             <!-- Gerbang gelang: peserta memasukkan warna + nomor sekali saja -->
             <template x-if="bandGateActive">
             <div
@@ -2780,7 +2965,7 @@
                                         <template x-for="krit in kriteriaJuri" :key="krit.id">
                                             <div class="flex items-center justify-between text-[11px] py-0.5">
                                                 <span class="text-gray-500" x-text="krit.name"></span>
-                                                <span class="font-mono text-gray-700" x-text="jd.krit[krit.id] !== undefined ? jd.krit[krit.id] : '-'"></span>
+                                                <span class="text-gray-700" x-text="jd.krit[krit.id] !== undefined ? jd.krit[krit.id] : '-'"></span>
                                             </div>
                                         </template>
                                     </div>
@@ -2814,7 +2999,7 @@
                                 <h2 class="text-base sm:text-lg font-black text-white truncate" x-text="masak.config.judul || 'Pembagian Menu Masak'"></h2>
                             </div>
                         </div>
-                        <span class="text-[9px] font-black text-gray-600 shrink-0 select-none" title="Versi tampilan">v8</span>
+                        <span class="text-[9px] font-black text-gray-600 shrink-0 select-none" title="Versi tampilan">v9</span>
                     </div>
 
                     <!-- Belum ada menu -->
@@ -2990,6 +3175,9 @@
                         return (window.PAT_INSTANT_URL || "").trim();
                     })(),
                     instantOpen: false,
+                    // Menu titik 3 + overlay denah (admin & peserta).
+                    adminMenuOpen: false,
+                    denahOpen: false,
                     instantPhotoId: (() => {
                         try { return new URLSearchParams(location.search).get("instan_foto") || ""; } catch (e) { return ""; }
                     })(),
@@ -5677,6 +5865,18 @@
                     },
 
                     isSelected(person) { return this.selectedPeople.some(p => p.id === person.id); },
+
+                    // ---------- Denah lokasi (peserta & admin) ----------
+                    openDenah() {
+                        this.adminMenuOpen = false;
+                        this.denahOpen = true;
+                        document.body.classList.add("denah-lock");
+                    },
+
+                    closeDenah() {
+                        this.denahOpen = false;
+                        document.body.classList.remove("denah-lock");
+                    },
 
                     // ---------- App Instan (iframe terpisah) ----------
                     openInstant() {
