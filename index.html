@@ -28,7 +28,7 @@
         <script src="firebase-db.js?v=20261212c"></script>
         <script src="instant-config.js?v=20261212e"></script>
 <script src="quiz-config.js?v=20261213a"></script>
-        <script src="denah-peta.js?v=20261212n"></script>
+        <script src="denah-peta.js?v=20261213b"></script>
         <script src="dialog.js?v=20261212a"></script>
         <script
             defer
@@ -244,7 +244,7 @@
                 border-radius: 14px !important;
                 background-color: #201f1f !important;
                 color: #ffffff !important;
-                font-size: 26px !important;
+                font-size: 28px !important;
                 font-weight: 800 !important;
                 text-align: center;
                 -moz-appearance: textfield;
@@ -262,7 +262,7 @@
             .juri-score-btn {
                 min-height: 56px;
                 border-radius: 16px !important;
-                font-size: 16px !important;
+                font-size: 18px !important;
                 letter-spacing: 0.01em;
             }
 
@@ -297,7 +297,7 @@
                 background: #ffffff;
                 color: #0b0b0b;
                 font-weight: 800;
-                font-size: 11px;
+                font-size: 13px;
                 line-height: 1;
                 letter-spacing: 0.02em;
                 padding: 6px 9px;
@@ -312,7 +312,7 @@
                 border-radius: 7px;
                 padding: 5px 8px;
                 font-weight: 800;
-                font-size: 11px;
+                font-size: 13px;
             }
             .subtitle-dot {
                 width: 5px;
@@ -399,6 +399,21 @@
             .app-nav .nav-group > button:active {
                 background: rgba(255, 255, 255, 0.06);
             }
+            /* Layar sangat sempit: rapatkan tanpa mengecilkan font nav */
+            @media (max-width: 340px) {
+                .app-nav {
+                    width: calc(100% - 16px) !important;
+                    padding-left: 4px !important;
+                    padding-right: 4px !important;
+                }
+                .app-nav .nav-group > button {
+                    padding: 2px 0;
+                }
+                .nav-gap {
+                    flex-basis: 64px;
+                    width: 64px;
+                }
+            }
             .group-card {
                 background: rgba(26, 25, 25, 0.75) !important;
                 border: 1px solid var(--border) !important;
@@ -446,7 +461,7 @@
             }
             .denah-entry-title {
                 display: block;
-                font-size: 12px;
+                font-size: 14px;
                 font-weight: 800;
                 color: #fff;
                 line-height: 1.2;
@@ -454,7 +469,7 @@
             .denah-entry-sub {
                 display: block;
                 margin-top: 1px;
-                font-size: 10px;
+                font-size: 12px;
                 font-weight: 500;
                 color: var(--muted);
                 line-height: 1.3;
@@ -566,7 +581,7 @@
                 border-radius: 18px;
             }
             .masak-label {
-                font-size: 10px;
+                font-size: 12px;
                 letter-spacing: 0.14em;
                 text-transform: uppercase;
                 color: #9a9a9a;
@@ -580,7 +595,7 @@
                 color: #f5f5f5 !important;
                 border-radius: 10px;
                 padding: 8px 10px;
-                font-size: 13px;
+                font-size: 15px;
             }
             .masak-btn {
                 display: inline-flex;
@@ -589,7 +604,7 @@
                 gap: 6px;
                 border-radius: 12px;
                 padding: 10px 14px;
-                font-size: 12px;
+                font-size: 14px;
                 font-weight: 800;
                 transition: background-color 0.15s ease, border-color 0.15s ease;
                 cursor: pointer;
@@ -614,7 +629,7 @@
                 gap: 5px;
                 border-radius: 999px;
                 padding: 3px 9px;
-                font-size: 10px;
+                font-size: 12px;
                 font-weight: 800;
                 white-space: nowrap;
             }
@@ -686,7 +701,7 @@
                 border-radius: 999px;
                 background: rgba(0, 0, 0, 0.72);
                 border: 1px solid rgba(255, 255, 255, 0.3);
-                font-size: 10px;
+                font-size: 12px;
                 line-height: 1.25;
                 font-weight: 800;
                 color: #fff;
@@ -729,7 +744,7 @@
                 .masak-spin-layout .masak-wheel-wrap { width: min(32vw, 380px); }
                 .masak-spin-side { width: 100%; max-width: none; }
                 .masak-spin-side .masak-result { padding: 34px 26px; border-radius: 22px; }
-                .masak-spin-side .masak-result-name { font-size: 44px; line-height: 1.05; }
+                .masak-spin-side .masak-result-name { font-size: 46px; line-height: 1.05; }
                 .masak-spin-placeholder { display: block; text-align: center; }
             }
             .masak-papan-grid {
@@ -743,7 +758,7 @@
                 gap: 8px;
                 border-radius: 10px;
                 padding: 8px 10px;
-                font-size: 12px;
+                font-size: 14px;
                 font-weight: 700;
                 background: rgba(255, 255, 255, 0.04);
                 border: 1px dashed #333;
@@ -768,7 +783,7 @@
                 display: flex;
                 align-items: center;
                 justify-content: center;
-                font-size: 10px;
+                font-size: 12px;
                 flex: 0 0 auto;
             }
             @media (min-width: 900px) {
@@ -842,7 +857,7 @@
                 stroke-linejoin: round;
             }
             .nav-instan-label {
-                font-size: 9.5px;
+                font-size: 11.5px;
                 font-weight: 800;
                 letter-spacing: 0.09em;
                 text-transform: uppercase;
@@ -917,13 +932,13 @@
                 animation: quizPulse 1.4s ease-in-out infinite;
             }
             .quiz-loading-title {
-                font-size: 13px;
+                font-size: 15px;
                 font-weight: 800;
                 color: #f4f4f5;
             }
             .quiz-loading-sub {
                 max-width: 240px;
-                font-size: 11px;
+                font-size: 13px;
                 line-height: 1.5;
                 color: #9a9aa2;
             }
@@ -957,7 +972,7 @@
                 width: 100%;
                 padding: 8px 9px;
                 border-radius: 8px;
-                font-size: 11px;
+                font-size: 13px;
                 font-weight: 700;
                 color: #e8e6e1;
                 text-align: left;
@@ -972,6 +987,22 @@
                 flex-shrink: 0;
                 color: #9a9a9a;
             }
+
+            /* Skala font: naik 2px agar lebih nyaman dibaca */
+            .mobile-container .text-\[8px\] { font-size: 10px !important; }
+            .mobile-container .text-\[9px\] { font-size: 11px !important; }
+            .mobile-container .text-\[10px\] { font-size: 12px !important; }
+            .mobile-container .text-\[11px\] { font-size: 13px !important; }
+            .mobile-container .text-\[15px\] { font-size: 17px !important; }
+            .mobile-container .text-\[22px\] { font-size: 24px !important; }
+            .mobile-container .text-\[28px\] { font-size: 30px !important; }
+            .mobile-container .text-xs { font-size: 14px !important; }
+            .mobile-container .text-sm { font-size: 16px !important; }
+            .mobile-container .text-base { font-size: 18px !important; }
+            .mobile-container .text-lg { font-size: 20px !important; }
+            .mobile-container .text-xl { font-size: 22px !important; }
+            .mobile-container .text-2xl { font-size: 26px !important; }
+            .mobile-container .text-3xl { font-size: 32px !important; }
         </style>
     </head>
     <body class="bg-gray-100 antialiased">
@@ -3217,7 +3248,7 @@
                                 <h2 class="text-base sm:text-lg font-black text-white truncate" x-text="masak.config.judul || 'Pembagian Menu Masak'"></h2>
                             </div>
                         </div>
-                        <span class="text-[9px] font-black text-gray-600 shrink-0 select-none" title="Versi tampilan">v16</span>
+                        <span class="text-[9px] font-black text-gray-600 shrink-0 select-none" title="Versi tampilan">v17</span>
                     </div>
 
                     <!-- Belum ada menu -->
