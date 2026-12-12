@@ -1058,6 +1058,33 @@
                 border-color: var(--pink-soft) !important;
             }
 
+            /* Tanpa gelang (admin/juri): aksen netral abu, bukan biru/pink.
+               Data kelompok (kartu statistik Biru/Pink) tetap berwarna. */
+            .mobile-container.tanpa-gelang {
+                --accent-rgb: 148, 148, 148;
+                --accent: #6f6f6f;
+                --accent-soft: #d2d2d2;
+                --blue-rgb: 148, 148, 148;
+                --blue-soft: #d2d2d2;
+                --pink-rgb: 148, 148, 148;
+                --pink-soft: #d2d2d2;
+                --chip-blue: #5f5f5f;
+                --chip-pink: #5f5f5f;
+            }
+            .mobile-container.tanpa-gelang .bg-blue-300,
+            .mobile-container.tanpa-gelang .bg-blue-400 {
+                background-color: #8a8a8a !important;
+            }
+            .mobile-container.tanpa-gelang .bg-blue-600 {
+                background-color: var(--accent) !important;
+            }
+            .mobile-container.tanpa-gelang .hover\:bg-blue-700:hover {
+                background-color: #7c7c7c !important;
+            }
+            .mobile-container.tanpa-gelang .text-blue-800\/70 {
+                color: rgba(210, 210, 210, 0.8) !important;
+            }
+
             /* Skala font: naik 2px agar lebih nyaman dibaca */
             .mobile-container .text-\[8px\] { font-size: 10px !important; }
             .mobile-container .text-\[9px\] { font-size: 11px !important; }
@@ -1080,7 +1107,7 @@
             class="mobile-container shadow-xl flex flex-col min-h-screen relative"
             x-data="app()"
             x-init="init()"
-            :class="{ 'gelang-pink': bandIsPink }"
+            :class="{ 'gelang-pink': bandIsPink, 'tanpa-gelang': !myBand }"
         >
             <div class="app-bg" aria-hidden="true"></div>
             <header class="app-header px-4 py-3 flex justify-between items-center gap-3">
@@ -3343,7 +3370,7 @@
                                 <h2 class="text-base sm:text-lg font-black text-white truncate" x-text="masak.config.judul || 'Pembagian Menu Masak'"></h2>
                             </div>
                         </div>
-                        <span class="text-[9px] font-black text-gray-600 shrink-0 select-none" title="Versi tampilan">v25</span>
+                        <span class="text-[9px] font-black text-gray-600 shrink-0 select-none" title="Versi tampilan">v26</span>
                     </div>
 
                     <!-- Belum ada menu -->
