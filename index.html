@@ -107,6 +107,10 @@
                 --accent: var(--pink);
                 --accent-soft: var(--pink-soft);
             }
+            /* Label identitas gelang ikut warna gelang */
+            .gelang-label {
+                color: var(--accent-soft) !important;
+            }
             /* Lapisan latar tetap: konten yang bergerak, ilustrasi diam */
             .app-bg {
                 position: fixed;
@@ -1423,7 +1427,7 @@
                                     <div class="flex items-center justify-between gap-2">
                                         <div class="flex items-baseline gap-1.5 min-w-0">
                                             <span class="text-[8px] uppercase tracking-wider text-white/45 font-bold shrink-0">Gelang kamu</span>
-                                            <span class="text-[11px] font-black text-white truncate" x-text="myBandLabel"></span>
+                                            <span class="text-[11px] font-black gelang-label truncate" x-text="myBandLabel"></span>
                                         </div>
                                         <button @click.stop="changeBand()" class="shrink-0 px-2 py-1 rounded-lg bg-white/10 text-[#cfcfcf] text-[9px] font-bold">Ganti gelang</button>
                                     </div>
@@ -3311,7 +3315,7 @@
                                 <h2 class="text-base sm:text-lg font-black text-white truncate" x-text="masak.config.judul || 'Pembagian Menu Masak'"></h2>
                             </div>
                         </div>
-                        <span class="text-[9px] font-black text-gray-600 shrink-0 select-none" title="Versi tampilan">v18</span>
+                        <span class="text-[9px] font-black text-gray-600 shrink-0 select-none" title="Versi tampilan">v19</span>
                     </div>
 
                     <!-- Belum ada menu -->
