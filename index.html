@@ -2129,45 +2129,25 @@
                 </div>
 
                 <!-- ===== Tab Kuis: halaman pembuka sebelum masuk ke app Quizzly ===== -->
-                <div x-show="quizUrl && currentTab === 'kuis'" class="accent-follow space-y-4">
-                    <section
-                        class="hero-card relative overflow-hidden p-4"
-                        style="background: linear-gradient(135deg, rgba(var(--accent-rgb), 0.2), rgba(14, 14, 14, 0.62) 62%);"
-                    >
-                        <div
-                            class="pointer-events-none absolute -bottom-10 -right-8 h-32 w-32 rounded-full"
-                            style="background: radial-gradient(circle, rgba(var(--accent-rgb), 0.28), rgba(var(--accent-rgb), 0) 70%);"
-                            aria-hidden="true"
-                        ></div>
-                        <div class="relative">
-                            <p class="text-[10px] font-bold uppercase tracking-wide text-blue-500">Tab Kuis</p>
-                            <h2 class="mt-1 text-xl font-black tracking-tight text-gray-900">Kuis PAT 2026</h2>
-                            <p class="mt-1 text-xs font-medium leading-relaxed text-blue-800/70">
-                                Uji pemahamanmu soal materi Pengajian Akhir Tahun. Kuis terbuka layar penuh dan bisa ditutup kapan saja.
-                            </p>
-                        </div>
+                <div x-show="quizUrl && currentTab === 'kuis'" class="space-y-4">
+                    <section class="hero-card overflow-hidden p-4">
+                        <p class="text-[10px] font-bold uppercase tracking-wide text-white/60">Tab Kuis</p>
+                        <h2 class="mt-1 text-xl font-black tracking-tight text-white">Kuis PAT 2026</h2>
+                        <p class="mt-1 text-xs font-medium leading-relaxed text-white/70">
+                            Uji pemahamanmu soal materi Pengajian Akhir Tahun. Kuis terbuka layar penuh dan bisa ditutup kapan saja.
+                        </p>
                     </section>
 
-                    <div class="space-y-2">
-                        <button
-                            @click="openQuiz()"
-                            class="flex w-full items-center justify-center gap-2 rounded-2xl py-3.5 text-sm font-black uppercase tracking-wide text-white transition-transform active:scale-[0.99]"
-                            style="background: linear-gradient(135deg, rgba(var(--accent-rgb), 0.98), rgba(var(--accent-rgb), 0.74)); box-shadow: 0 12px 28px rgba(var(--accent-rgb), 0.28);"
-                        >
-                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                                <path d="M8 5.14v13.72a1 1 0 001.53.85l10.29-6.86a1 1 0 000-1.7L9.53 4.29A1 1 0 008 5.14z" />
-                            </svg>
-                            Mulai Kuis
-                        </button>
-                        <a
-                            :href="quizUrl"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            class="flex w-full items-center justify-center gap-1.5 rounded-xl border border-gray-200 bg-white py-2.5 text-[11px] font-bold text-gray-500 transition-colors hover:text-gray-800"
-                        >
-                            Buka di tab baru
-                        </a>
-                    </div>
+                    <button
+                        @click="openQuiz()"
+                        class="flex w-full items-center justify-center gap-2 rounded-2xl py-3 text-[13px] font-black uppercase tracking-wide text-white transition-transform active:scale-[0.99]"
+                        style="background: linear-gradient(135deg, rgba(var(--accent-rgb), 0.98), rgba(var(--accent-rgb), 0.74)); box-shadow: 0 10px 22px rgba(var(--accent-rgb), 0.24);"
+                    >
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                            <path d="M8 5.14v13.72a1 1 0 001.53.85l10.29-6.86a1 1 0 000-1.7L9.53 4.29A1 1 0 008 5.14z" />
+                        </svg>
+                        Mulai Kuis
+                    </button>
                 </div>
 
                 <div
@@ -3363,7 +3343,7 @@
                                 <h2 class="text-base sm:text-lg font-black text-white truncate" x-text="masak.config.judul || 'Pembagian Menu Masak'"></h2>
                             </div>
                         </div>
-                        <span class="text-[9px] font-black text-gray-600 shrink-0 select-none" title="Versi tampilan">v24</span>
+                        <span class="text-[9px] font-black text-gray-600 shrink-0 select-none" title="Versi tampilan">v25</span>
                     </div>
 
                     <!-- Belum ada menu -->
