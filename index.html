@@ -886,11 +886,53 @@
                 background: #000;
             }
             .quiz-frame {
+                position: relative;
+                z-index: 1;
                 width: 100%;
                 height: 100%;
                 border: 0;
                 display: block;
                 background: #000;
+            }
+            /* Layar tunggu saat iframe Kuis masih dimuat (Render free tier cold start). */
+            .quiz-loading {
+                position: absolute;
+                inset: 0;
+                z-index: 0;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                gap: 10px;
+                padding: 24px;
+                text-align: center;
+                background: #0b0b0b;
+            }
+            .quiz-loading-dot {
+                width: 10px;
+                height: 10px;
+                border-radius: 999px;
+                background: #f4f4f5;
+                box-shadow: 0 0 14px rgba(255, 255, 255, 0.35);
+                animation: quizPulse 1.4s ease-in-out infinite;
+            }
+            .quiz-loading-title {
+                font-size: 13px;
+                font-weight: 800;
+                color: #f4f4f5;
+            }
+            .quiz-loading-sub {
+                max-width: 240px;
+                font-size: 11px;
+                line-height: 1.5;
+                color: #9a9aa2;
+            }
+            .quiz-shell.quiz-ready .quiz-loading {
+                display: none;
+            }
+            @keyframes quizPulse {
+                0%, 100% { opacity: 1; transform: scale(1); }
+                50% { opacity: 0.35; transform: scale(0.75); }
             }
             body.instant-lock .mobile-container,
             body.quiz-lock .mobile-container {
@@ -2586,6 +2628,11 @@
             <template x-if="quizOpen">
                 <div class="quiz-overlay" role="dialog" aria-modal="true" aria-label="Kuis PAT 2026">
                     <div class="quiz-shell">
+                        <div class="quiz-loading" aria-hidden="true">
+                            <span class="quiz-loading-dot"></span>
+                            <p class="quiz-loading-title">Menyiapkan Kuis…</p>
+                            <p class="quiz-loading-sub">Pertama kali dibuka bisa butuh beberapa detik.</p>
+                        </div>
                         <iframe
                             x-ref="quizFrame"
                             :src="quizUrl"
@@ -2593,6 +2640,7 @@
                             title="Kuis PAT 2026"
                             allow="fullscreen; clipboard-write"
                             referrerpolicy="origin"
+                            @load="$el.closest('.quiz-shell').classList.add('quiz-ready')"
                         ></iframe>
                     </div>
                 </div>
