@@ -2130,10 +2130,13 @@
 
                 <!-- ===== Tab Kuis: halaman pembuka sebelum masuk ke app Quizzly ===== -->
                 <div x-show="quizUrl && currentTab === 'kuis'" class="accent-follow space-y-4">
-                    <section class="relative overflow-hidden rounded-2xl border border-blue-100 bg-blue-50/70 p-4">
+                    <section
+                        class="hero-card relative overflow-hidden p-4"
+                        style="background: linear-gradient(135deg, rgba(var(--accent-rgb), 0.2), rgba(14, 14, 14, 0.62) 62%);"
+                    >
                         <div
                             class="pointer-events-none absolute -bottom-10 -right-8 h-32 w-32 rounded-full"
-                            style="background: radial-gradient(circle, rgba(var(--accent-rgb), 0.22), rgba(var(--accent-rgb), 0) 70%);"
+                            style="background: radial-gradient(circle, rgba(var(--accent-rgb), 0.28), rgba(var(--accent-rgb), 0) 70%);"
                             aria-hidden="true"
                         ></div>
                         <div class="relative">
@@ -2142,57 +2145,6 @@
                             <p class="mt-1 text-xs font-medium leading-relaxed text-blue-800/70">
                                 Uji pemahamanmu soal materi Pengajian Akhir Tahun. Kuis terbuka layar penuh dan bisa ditutup kapan saja.
                             </p>
-                        </div>
-                    </section>
-
-                    <section class="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm">
-                        <p class="text-[11px] font-bold uppercase tracking-wide text-gray-500">Sebelum mulai</p>
-                        <div class="mt-3 space-y-3">
-                            <div class="flex items-start gap-3">
-                                <span
-                                    class="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-lg"
-                                    style="background: rgba(var(--accent-rgb), 0.16); color: var(--accent-soft);"
-                                    aria-hidden="true"
-                                >
-                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                    </svg>
-                                </span>
-                                <div class="min-w-0">
-                                    <p class="text-xs font-bold text-gray-800">Siapkan waktumu</p>
-                                    <p class="mt-0.5 text-[11px] font-medium leading-relaxed text-gray-500">Kerjakan sampai selesai supaya hasilnya maksimal.</p>
-                                </div>
-                            </div>
-                            <div class="flex items-start gap-3">
-                                <span
-                                    class="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-lg"
-                                    style="background: rgba(var(--accent-rgb), 0.16); color: var(--accent-soft);"
-                                    aria-hidden="true"
-                                >
-                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V5a1 1 0 011-1h3m8 0h3a1 1 0 011 1v3m0 8v3a1 1 0 01-1 1h-3m-8 0H5a1 1 0 01-1-1v-3" />
-                                    </svg>
-                                </span>
-                                <div class="min-w-0">
-                                    <p class="text-xs font-bold text-gray-800">Layar penuh</p>
-                                    <p class="mt-0.5 text-[11px] font-medium leading-relaxed text-gray-500">Kuis menutupi aplikasi. Tutup kuis untuk kembali ke halaman ini.</p>
-                                </div>
-                            </div>
-                            <div class="flex items-start gap-3">
-                                <span
-                                    class="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-lg"
-                                    style="background: rgba(var(--accent-rgb), 0.16); color: var(--accent-soft);"
-                                    aria-hidden="true"
-                                >
-                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M8.111 16.404a5.5 5.5 0 017.778 0M12 20h.01m-7.08-7.071a10 10 0 0114.142 0M1.394 9.393a15 15 0 0121.212 0" />
-                                    </svg>
-                                </span>
-                                <div class="min-w-0">
-                                    <p class="text-xs font-bold text-gray-800">Butuh koneksi</p>
-                                    <p class="mt-0.5 text-[11px] font-medium leading-relaxed text-gray-500">Pastikan internet stabil selama mengerjakan kuis.</p>
-                                </div>
-                            </div>
                         </div>
                     </section>
 
@@ -3411,7 +3363,7 @@
                                 <h2 class="text-base sm:text-lg font-black text-white truncate" x-text="masak.config.judul || 'Pembagian Menu Masak'"></h2>
                             </div>
                         </div>
-                        <span class="text-[9px] font-black text-gray-600 shrink-0 select-none" title="Versi tampilan">v23</span>
+                        <span class="text-[9px] font-black text-gray-600 shrink-0 select-none" title="Versi tampilan">v24</span>
                     </div>
 
                     <!-- Belum ada menu -->
