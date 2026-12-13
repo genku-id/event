@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="id" class="bg-gray-100">
     <head>
         <meta charset="UTF-8" />
@@ -2645,6 +2645,31 @@
                                 <button @click="saveMasakJuriAction()" :disabled="isLoading || masakLoading" class="masak-btn masak-btn-ghost w-full !py-2 !text-[11px]">Simpan Juri</button>
                             </div>
 
+                            <div class="space-y-2 border-t border-gray-200 pt-3">
+                                <div class="flex items-center justify-between gap-2">
+                                    <label class="masak-label">Pemenang dari Kuis</label>
+                                    <button @click="fetchQuizResult(true)" :disabled="quizResult.loading" class="masak-btn masak-btn-ghost !px-2.5 !py-1.5 !text-[10px]">
+                                        <span x-text="quizResult.loading ? 'Menghubungi kuis...' : 'Ambil hasil'"></span>
+                                    </button>
+                                </div>
+                                <template x-if="quizResult.item">
+                                    <div class="bg-white border border-gray-200 rounded-xl p-3 space-y-2">
+                                        <div class="flex items-start justify-between gap-2">
+                                            <div class="min-w-0">
+                                                <p class="text-[11px] font-bold text-gray-700 truncate" x-text="quizResult.item.quizTitle || 'Kuis'"></p>
+                                                <p class="text-[10px] text-gray-400" x-text="_quizTime(quizResult.item.playedAt) + ' • ' + (quizResult.item.totalPlayers || 0) + ' pemain'"></p>
+                                            </div>
+                                            <span class="text-[9px] font-black uppercase tracking-wide px-1.5 py-0.5 rounded bg-gray-100 text-gray-500 shrink-0">Quizzly</span>
+                                        </div>
+                                        <p class="text-[11px] text-gray-600" x-text="'Juara: ' + (quizResult.mapped.length ? quizResult.mapped.map(g => 'Grup ' + _numGroup(g)).join(', ') : '—')"></p>
+                                        <p x-show="quizResult.unmatched.length" class="text-[10px] font-bold text-amber-600" x-text="'Tidak dikenali: ' + quizResult.unmatched.join(', ')"></p>
+                                        <button @click="applyQuizResult()" :disabled="!quizResult.mapped.length || masakLoading || quizResult.applied === _quizResultKey()" class="masak-btn masak-btn-primary w-full !py-2 !text-[11px]" x-text="quizResult.applied === _quizResultKey() ? 'Pemenang sudah dipakai' : 'Konfirmasi jadi pemenang'"></button>
+                                    </div>
+                                </template>
+                                <p x-show="quizResult.error" class="text-[10px] font-bold text-amber-600" x-text="quizResult.error"></p>
+                                <p class="text-[10px] text-gray-400">Diambil dari aplikasi Kuis. Nama juara di kuis harus memuat nomor grup (mis. "Grup 5" atau "5").</p>
+                            </div>
+
                             <div class="space-y-1.5 border-t border-gray-200 pt-3">
                                 <label class="masak-label">Nomor Grup Pemenang</label>
                                 <input type="text" x-model="masakEdit.pemenangText" class="masak-input" placeholder="Contoh: 1, 4, 10, 12" />
@@ -3457,7 +3482,7 @@
                                 <h2 class="text-base sm:text-lg font-black text-white truncate" x-text="masak.config.judul || 'Pembagian Menu Masak'"></h2>
                             </div>
                         </div>
-                        <span class="text-[9px] font-black text-gray-600 shrink-0 select-none" title="Versi tampilan">v40</span>
+                        <span class="text-[9px] font-black text-gray-600 shrink-0 select-none" title="Versi tampilan">v41</span>
                     </div>
 
                     <!-- Belum ada menu -->
@@ -3728,6 +3753,8 @@
                     masakJuriEdit: {},
                     masakEditUid: 0,
                     masakLoading: false,
+                    // Hasil kuis (Quizzly) untuk mengisi pemenang otomatis.
+                    quizResult: { loading: false, error: "", item: null, mapped: [], unmatched: [], applied: "" },
                     masakSpinnerGroup: "",
                     masakSpinning: false,
                     masakSpinResult: null,
@@ -6227,6 +6254,8 @@
                     openSettingsTab() {
                         this.currentTab = 'setting';
                         this._syncMasakEditFromServer(true);
+                        // Hasil kuis terbaru dicek di latar belakang (tidak memblokir UI).
+                        this.fetchQuizResult();
                     },
                     closeMasakPage() {
                         if (this.masakSpinning) return;
@@ -6273,6 +6302,116 @@
                     removeMasakMenuRow(idx) {
                         this.masakEdit.menus.splice(idx, 1);
                     },
+                    // ===== Pemenang dari app Kuis (Quizzly) =====
+                    // Hasil dibaca dari API riwayat kuis; app Kuis tidak diubah.
+                    _quizApiBase() {
+                        if (!this.quizUrl) return "";
+                        try { return new URL(this.quizUrl).origin; } catch (e) { return ""; }
+                    },
+                    _quizResultKey() {
+                        const item = this.quizResult.item;
+                        return item ? item.id + "|" + (item.playedAt || "") : "";
+                    },
+                    _quizTime(iso) {
+                        const d = new Date(iso || 0);
+                        if (isNaN(d.getTime())) return "-";
+                        try {
+                            return d.toLocaleString("id-ID", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+                        } catch (e) { return d.toISOString(); }
+                    },
+                    // Ambil hasil kuis terakhir. Dipanggil saat admin membuka
+                    // Pengaturan atau menekan "Ambil hasil".
+                    async fetchQuizResult(manual = false) {
+                        if (!this.isAdmin) return;
+                        if (this.quizResult.loading) return;
+                        const base = this._quizApiBase();
+                        if (!base) { this.quizResult.error = "URL aplikasi Kuis belum diatur."; return; }
+                        this.quizResult.loading = true;
+                        this.quizResult.error = "";
+                        const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+                        const timer = setTimeout(() => { if (ctrl) ctrl.abort(); }, 45000);
+                        try {
+                            const res = await fetch(base + "/api/history", { cache: "no-store", signal: ctrl ? ctrl.signal : undefined });
+                            if (!res.ok) throw new Error("Kuis menjawab " + res.status);
+                            const list = await res.json();
+                            const items = (Array.isArray(list) ? list : [])
+                                .filter(x => x && Array.isArray(x.podium) && x.podium.length)
+                                .sort((a, b) => new Date(b.playedAt || 0) - new Date(a.playedAt || 0));
+                            const item = items[0] || null;
+                            if (!item) {
+                                this.quizResult.item = null;
+                                this.quizResult.mapped = [];
+                                this.quizResult.unmatched = [];
+                                this.quizResult.applied = "";
+                                if (manual) this.quizResult.error = "Belum ada hasil kuis yang tersimpan di aplikasi Kuis.";
+                                return;
+                            }
+                            // Nama juara di kuis berisi nomor grup (mis. "Grup 5" / "5").
+                            const groups = [...new Set(this.participants
+                                .filter(p => p.group && p.group !== "PANITIA")
+                                .map(p => p.group))];
+                            const byNum = new Map(groups.map(g => [this._numGroup(g), g]));
+                            const mapped = [];
+                            const unmatched = [];
+                            (item.podium || []).forEach(w => {
+                                const name = (w && w.name) || "";
+                                const g = byNum.get(this._numGroup(name));
+                                if (g) { if (!mapped.includes(g)) mapped.push(g); }
+                                else if (name) unmatched.push(name);
+                            });
+                            this.quizResult.item = item;
+                            this.quizResult.mapped = mapped.sort((a, b) => this._numGroup(a) - this._numGroup(b));
+                            this.quizResult.unmatched = unmatched;
+                            const key = item.id + "|" + (item.playedAt || "");
+                            let applied = "";
+                            try { applied = localStorage.getItem("masak_quiz_applied_v1") || ""; } catch (e) { applied = ""; }
+                            this.quizResult.applied = applied === key ? key : "";
+                        } catch (e) {
+                            const aborted = e && e.name === "AbortError";
+                            this.quizResult.error = aborted
+                                ? "Aplikasi Kuis lama menjawab (mungkin baru bangun). Coba lagi sebentar."
+                                : "Tidak bisa menghubungi aplikasi Kuis. Cek koneksi lalu coba lagi.";
+                        } finally {
+                            clearTimeout(timer);
+                            this.quizResult.loading = false;
+                        }
+                    },
+                    // Admin cukup klik konfirmasi: isi pemenang dari hasil kuis
+                    // lalu simpan pengaturan menu.
+                    async applyQuizResult() {
+                        if (!this.isAdmin) return;
+                        const mapped = this.quizResult.mapped || [];
+                        if (!mapped.length) {
+                            appDialog.alert("Nama juara di kuis tidak cocok dengan grup mana pun. Isi nomor grup secara manual.");
+                            return;
+                        }
+                        if (this.masakAssignedCount > 0) {
+                            appDialog.alert('Pembagian menu sudah berjalan. Klik "Reset Pembagian" dulu sebelum mengganti daftar pemenang.');
+                            return;
+                        }
+                        if (!this.masakEdit.menus.length) {
+                            appDialog.alert("Isi daftar menu dulu sebelum menetapkan pemenang.");
+                            return;
+                        }
+                        const currentNames = (this.masak.pemenang || []).map(p => p.grup).slice().sort().join(",");
+                        const nextNames = mapped.slice().sort().join(",");
+                        if (currentNames && currentNames !== nextNames) {
+                            const ok = await appDialog.confirm(
+                                "Daftar pemenang sekarang akan diganti dengan hasil kuis: " +
+                                mapped.map(g => "Grup " + this._numGroup(g)).join(", ") + ". Lanjutkan?",
+                                { okText: "Ya, ganti" }
+                            );
+                            if (!ok) return;
+                        }
+                        this.masakEdit.pemenangText = mapped.map(g => this._numGroup(g)).filter(n => n !== 999999).join(", ");
+                        const result = await this.saveMasakSetupAction();
+                        if (result && result.status === "success") {
+                            const key = this._quizResultKey();
+                            try { localStorage.setItem("masak_quiz_applied_v1", key); } catch (e) { /* abaikan */ }
+                            this.quizResult.applied = key;
+                            this._syncMasakEditFromServer(true);
+                        }
+                    },
                     async saveMasakSetupAction() {
                         if (!this.masakEdit.menus.length) { appDialog.alert('Minimal satu menu harus diisi.'); return; }
                         const payload = {
@@ -6295,8 +6434,10 @@
                             } else {
                                 appDialog.alert(result.message);
                             }
+                            return result;
                         } catch (e) {
                             appDialog.alert('Gagal menyimpan pengaturan menu.');
+                            return { status: 'error', message: 'Gagal menyimpan pengaturan menu.' };
                         } finally {
                             this.masakLoading = false;
                         }
