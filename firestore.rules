@@ -1,0 +1,72 @@
+rules_version = '2';
+
+// Rules Firestore untuk PAT 2026 (pesan anonim).
+//
+// Catatan: aplikasi ini memakai login lokal (cek Akun_Pengguna di RTDB),
+// bukan Firebase Auth. Karena itu rules tidak bisa membedakan admin dari
+// peserta. Yang bisa dijaga di sini: bentuk data dan batas ukuran pesan.
+// Moderasi (sembunyikan/edit/hapus) tetap dicek di sisi klien seperti
+// sebelumnya; sama seperti tingkat keamanan RTDB saat ini.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    match /anon_messages/{msgId} {
+      allow read: if true;
+
+      // Kirim pesan baru: field wajib lengkap, panjang pesan dibatasi,
+      // status awal harus bersih (tidak boleh langsung hidden/terhapus).
+      allow create: if
+        request.resource.data.keys().hasOnly([
+          'timestamp', 'target', 'message', 'clientId',
+          'bandColor', 'hidden', 'deleted', 'cieCount', 'editedAt'
+        ]) &&
+        request.resource.data.timestamp is number &&
+        request.resource.data.target is string &&
+        request.resource.data.target.size() >= 1 &&
+        request.resource.data.target.size() <= 80 &&
+        request.resource.data.message is string &&
+        request.resource.data.message.size() >= 50 &&
+        request.resource.data.message.size() <= 1000 &&
+        request.resource.data.hidden == false &&
+        request.resource.data.deleted == false &&
+        request.resource.data.cieCount == 0;
+
+      // Ubah pesan: hanya untuk menambah auw (cieCount +1) atau moderasi.
+      allow update: if
+        (
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['cieCount', 'editedAt']) &&
+          request.resource.data.cieCount is number &&
+          request.resource.data.cieCount == resource.data.cieCount + 1
+        ) ||
+        (
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['hidden', 'deleted', 'target', 'message', 'editedAt']) &&
+          request.resource.data.hidden is bool &&
+          request.resource.data.deleted is bool &&
+          request.resource.data.target is string &&
+          request.resource.data.target.size() >= 1 &&
+          request.resource.data.target.size() <= 80 &&
+          request.resource.data.message is string &&
+          request.resource.data.message.size() >= 50 &&
+          request.resource.data.message.size() <= 1000
+        );
+
+      allow delete: if true;
+
+      // Satu dokumen per perangkat per pesan: penanda cooldown auw.
+      match /reactions/{clientId} {
+        allow read, write: if true;
+      }
+    }
+
+    // Penanda cooldown kirim pesan per perangkat (1 dokumen).
+    match /anon_senders/{clientId} {
+      allow read, write: if true;
+    }
+
+    // Selain koleksi di atas: tolak semua.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

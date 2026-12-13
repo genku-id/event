@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="id" class="bg-gray-100">
     <head>
         <meta charset="UTF-8" />
@@ -26,6 +26,7 @@
         <!-- Firebase Config & DB Service -->
         <script src="firebase-config.js?v=20261212c"></script>
         <script src="firebase-db.js?v=20261214c"></script>
+        <script src="firestore-anon.js?v=20261213a"></script>
         <script src="instant-config.js?v=20261212e"></script>
 <script src="quiz-config.js?v=20261213a"></script>
         <script src="denah-peta.js?v=20261213b"></script>
@@ -301,7 +302,7 @@
                 /* klik/sentuh di luar pil diteruskan ke konten di bawahnya */
                 pointer-events: none;
             }
-            /* Pil logo gaya dynamic island — tanpa bingkai: hanya logo/teks */
+            /* Pil logo gaya dynamic island â€” tanpa bingkai: hanya logo/teks */
             .header-island {
                 pointer-events: auto;
                 display: inline-flex;
@@ -972,7 +973,7 @@
                 display: block;
                 background: #000;
             }
-            /* Overlay app Kuis (Quizzly) — pola sama dengan Instan */
+            /* Overlay app Kuis (Quizzly) â€” pola sama dengan Instan */
             .quiz-overlay {
                 position: fixed;
                 inset: 0;
@@ -1552,7 +1553,7 @@
                             </span>
                             <span class="denah-entry-copy">
                                 <span class="denah-entry-title">Denah Lokasi</span>
-                                <span class="denah-entry-sub">Tata ruang &amp; zonasi · ketuk untuk membuka</span>
+                                <span class="denah-entry-sub">Tata ruang &amp; zonasi Â· ketuk untuk membuka</span>
                             </span>
                             <svg class="denah-entry-arrow" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
@@ -1578,7 +1579,7 @@
                             <span class="denah-entry-title">Rundown Acara</span>
                             <span class="denah-entry-sub" x-show="activeRundown">
                                 <span class="font-bold" style="color: var(--accent-soft)">Sedang berlangsung</span>
-                                <span class="block" x-text="activeRundown ? ((activeRundown.time ? activeRundown.time + ' · ' : '') + (activeRundown.activity || activeRundown.day || '')) : ''"></span>
+                                <span class="block" x-text="activeRundown ? ((activeRundown.time ? activeRundown.time + ' Â· ' : '') + (activeRundown.activity || activeRundown.day || '')) : ''"></span>
                             </span>
                         </span>
                         <svg class="denah-entry-arrow" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
@@ -1909,9 +1910,9 @@
                                             class="flex min-w-0 flex-wrap items-center gap-1.5 text-[10px] font-semibold text-gray-400"
                                         >
                                             <span x-text="(item.cieCount || 0) + ' auw'"></span>
-                                            <span>•</span>
+                                            <span>â€¢</span>
                                             <span x-text="formatAnonClock(item.timestamp)"></span>
-                                            <span>•</span>
+                                            <span>â€¢</span>
                                             <span x-text="formatAnonDateShort(item.timestamp)"></span>
                                         </div>
                                         <div class="flex shrink-0 items-center">
@@ -2124,7 +2125,7 @@
                                         <p class="whitespace-pre-line text-sm font-medium leading-relaxed text-gray-800" x-text="item.message"></p>
                                         <span
                                             class="block text-[10px] font-semibold text-gray-400"
-                                            x-text="formatAnonClock(item.timestamp) + ' • ' + formatAnonDateShort(item.timestamp)"
+                                            x-text="formatAnonClock(item.timestamp) + ' â€¢ ' + formatAnonDateShort(item.timestamp)"
                                         ></span>
                                     </div>
                                 </article>
@@ -2539,7 +2540,7 @@
                                     <div :class="masakEdit.aktif ? 'translate-x-6' : 'translate-x-0'" class="bg-white w-4 h-4 rounded-full shadow-md transform duration-300"></div>
                                 </button>
                             </div>
-                            <p x-show="!masak.config.aktif" class="text-[10px] font-bold text-amber-600 -mt-1">Fitur sedang nonaktif — pilihan menu di popup dan spinner belum muncul. Nyalakan lalu simpan.</p>
+                            <p x-show="!masak.config.aktif" class="text-[10px] font-bold text-amber-600 -mt-1">Fitur sedang nonaktif â€” pilihan menu di popup dan spinner belum muncul. Nyalakan lalu simpan.</p>
 
                             <div>
                                 <label class="masak-label">Judul halaman</label>
@@ -2575,7 +2576,7 @@
                                     <div class="flex items-center gap-2">
                                         <span class="flex-1 min-w-0 truncate text-xs font-bold text-gray-700" x-text="menu.nama || '(tanpa nama)'"></span>
                                         <select class="masak-input !w-36" :disabled="!menu.id || masakLoading" x-model="masakJuriEdit[menu.id]">
-                                            <option value="">— Tanpa juri —</option>
+                                            <option value="">â€” Tanpa juri â€”</option>
                                             <template x-for="akun in daftarJuriAkun" :key="'juri-opt-' + menu.uid + '-' + akun.email">
                                                 <option :value="akun.email" :disabled="masakJuriTaken(akun.email, menu.id)" x-text="akun.nama || akun.email"></option>
                                             </template>
@@ -2592,7 +2593,7 @@
                                 <label class="masak-label">Nomor Grup Pemenang</label>
                                 <input type="text" x-model="masakEdit.pemenangText" class="masak-input" placeholder="Contoh: 1, 4, 10, 12" />
                                 <p class="text-[10px] text-gray-400">Pisahkan dengan koma. Grup pemenang tidak ikut spinner; pilih menunya lewat popup grup pada tab Info.</p>
-                                <p class="text-[10px] font-bold" :class="masakEditCapacityGap > 0 ? 'text-red-500' : 'text-gray-500'" x-text="'Total grup: ' + masakTotalGroups + ' • Kapasitas menu: ' + masakEditCapacity + (masakEditCapacityGap > 0 ? ' — kurang ' + masakEditCapacityGap + ' slot, fitur belum bisa diaktifkan' : '')"></p>
+                                <p class="text-[10px] font-bold" :class="masakEditCapacityGap > 0 ? 'text-red-500' : 'text-gray-500'" x-text="'Total grup: ' + masakTotalGroups + ' â€¢ Kapasitas menu: ' + masakEditCapacity + (masakEditCapacityGap > 0 ? ' â€” kurang ' + masakEditCapacityGap + ' slot, fitur belum bisa diaktifkan' : '')"></p>
                             </div>
 
                             <div class="flex flex-wrap gap-2 border-t border-gray-200 pt-3">
@@ -2813,7 +2814,7 @@
                     <div class="quiz-shell">
                         <div class="quiz-loading" aria-hidden="true">
                             <span class="quiz-loading-dot"></span>
-                            <p class="quiz-loading-title">Menyiapkan Kuis…</p>
+                            <p class="quiz-loading-title">Menyiapkan Kuisâ€¦</p>
                             <p class="quiz-loading-sub">Pertama kali dibuka bisa butuh beberapa detik.</p>
                         </div>
                         <iframe
@@ -2905,7 +2906,7 @@
                         class="w-full py-3 rounded-xl font-black text-sm transition-all duration-300 disabled:cursor-not-allowed"
                     >
                         <span x-show="!bandLoading">Lihat Grup Saya</span>
-                        <span x-show="bandLoading">Memeriksa…</span>
+                        <span x-show="bandLoading">Memeriksaâ€¦</span>
                     </button>
 
                     <button @click="showLogin = true" class="w-full text-center text-[10px] text-[#6b6b6b] underline">Masuk sebagai panitia / juri</button>
@@ -3093,7 +3094,7 @@
                                     </div>
                                     <p
                                         class="shrink-0 text-right text-[11px] font-bold text-[#7ea6ff]"
-                                        x-text="selectedAnonShare ? (selectedAnonShare.cieCount || 0) + ' auw • ' + formatAnonClock(selectedAnonShare.timestamp) + ' • ' + formatAnonDateShort(selectedAnonShare.timestamp) : ''"
+                                        x-text="selectedAnonShare ? (selectedAnonShare.cieCount || 0) + ' auw â€¢ ' + formatAnonClock(selectedAnonShare.timestamp) + ' â€¢ ' + formatAnonDateShort(selectedAnonShare.timestamp) : ''"
                                     ></p>
                                 </div>
                             </div>
@@ -3287,7 +3288,7 @@
                                 />
                             </div>
                         </template>
-                        <p class="text-[11px] text-gray-400 leading-snug">Isi angka 0–100 pada setiap kriteria, lalu tekan tombol di bawah.</p>
+                        <p class="text-[11px] text-gray-400 leading-snug">Isi angka 0â€“100 pada setiap kriteria, lalu tekan tombol di bawah.</p>
                         <button @click="submitSkorJuri(selectedGroupDialogName)" :disabled="isLoading" class="juri-score-btn w-full bg-indigo-600 text-white font-black hover:bg-indigo-700 transition-colors disabled:opacity-50" x-text="skorGrupJuriMap[selectedGroupDialogName]?.includes(userEmail) ? 'Perbarui Nilai' : 'Kirim Nilai'"></button>
                     </div>
 
@@ -3351,7 +3352,7 @@
                                     />
                                 </div>
                             </template>
-                            <p class="text-[11px] text-gray-400 leading-snug">Isi angka 0–100 pada setiap kriteria, lalu tekan tombol di bawah.</p>
+                            <p class="text-[11px] text-gray-400 leading-snug">Isi angka 0â€“100 pada setiap kriteria, lalu tekan tombol di bawah.</p>
                             <button @click="submitSkorJuri(selectedGroupDialogName)" :disabled="isLoading" class="juri-score-btn w-full bg-indigo-600 text-white font-black hover:bg-indigo-700 transition-colors disabled:opacity-50" x-text="skorGrupJuriMap[selectedGroupDialogName]?.includes(userEmail) ? 'Perbarui Nilai' : 'Kirim Nilai'"></button>
                         </div>
 
@@ -3400,7 +3401,7 @@
                                 <h2 class="text-base sm:text-lg font-black text-white truncate" x-text="masak.config.judul || 'Pembagian Menu Masak'"></h2>
                             </div>
                         </div>
-                        <span class="text-[9px] font-black text-gray-600 shrink-0 select-none" title="Versi tampilan">v37</span>
+                        <span class="text-[9px] font-black text-gray-600 shrink-0 select-none" title="Versi tampilan">v38</span>
                     </div>
 
                     <!-- Belum ada menu -->
@@ -3500,7 +3501,7 @@
                             <div class="masak-spin-side">
                                 <div x-show="!masakSpinResult" class="masak-spin-placeholder rounded-2xl border border-dashed border-white/15 px-6 py-10">
                                     <p class="masak-label">Hasil Undian</p>
-                                    <p class="text-sm font-bold text-gray-500">Menunggu hasil…</p>
+                                    <p class="text-sm font-bold text-gray-500">Menunggu hasilâ€¦</p>
                                 </div>
                                 <div x-show="masakSpinResult" class="masak-result px-4 py-4 text-center space-y-1">
                                     <p class="masak-label text-emerald-300">Hasil Undian</p>
@@ -3801,6 +3802,8 @@
                         this.startVersionPolling();
                         this.startMasakListener();
                         this._startRundownClock();
+                        // Pesan anonim memakai Firestore (bila aktif) hanya saat tabnya dibuka.
+                        try { this.$watch("currentTab", (tab) => this._onTabChange(tab)); } catch (e) { /* diabaikan */ }
                         this.loadDaftarAkun();
 
                         // App Instan: dengarkan pesan "tutup" dari iframe.
@@ -3921,7 +3924,8 @@
                         setIfChanged("ovtSoalList", data.ovtSoalList, []);
                         setIfChanged("ovtSubmitList", data.ovtSubmitList, []);
                         setIfChanged("ovtReviewMap", data.ovtReviewMap, {});
-                        setIfChanged("anonMessages", data.anonMessages, []);
+                        // Saat Firestore aktif, daftar anon dikelola FSAnon (bukan RTDB).
+                        if (!this._usingFirestoreAnon()) setIfChanged("anonMessages", data.anonMessages, []);
                         setIfChanged("kesanMessages", data.kesanMessages, []);
                         setIfChanged("kriteriaJuri", data.kriteriaJuri, []);
                         setIfChanged("skorGrup", data.skorGrup, {});
@@ -4054,6 +4058,51 @@
                         }
                     },
 
+                    // ========== FIRESTORE: PESAN ANON ==========
+                    // Pesan anonim disimpan di Firestore bila tersedia. Kalau
+                    // belum aktif, semua kembali memakai RTDB seperti biasa.
+                    _usingFirestoreAnon() {
+                        return typeof FSAnon !== "undefined" && FSAnon.active === true;
+                    },
+
+                    _anonBackend() {
+                        return this._usingFirestoreAnon() ? FSAnon : DB;
+                    },
+
+                    _onTabChange(tab) {
+                        if (tab === "anon") { this._startFirestoreAnon(); return; }
+                        if (typeof FSAnon !== "undefined" && FSAnon.stopSync) FSAnon.stopSync();
+                    },
+
+                    async _startFirestoreAnon() {
+                        if (typeof FSAnon === "undefined" || !FSAnon.startSync) return;
+                        if (this._fsAnonStarting) return;
+                        this._fsAnonStarting = true;
+                        try {
+                            const ok = await FSAnon.init();
+                            if (!ok) return;
+                            if (this.isAdmin) {
+                                const mig = await FSAnon.migrateFromRTDB(DB);
+                                if (mig && mig.migrated) console.info("[FSAnon] pesan lama dipindahkan:", mig.migrated);
+                            }
+                            await FSAnon.startSync((list) => this._applyFirestoreAnon(list));
+                        } catch (e) {
+                            console.warn("[FSAnon] gagal memulai:", e && e.message);
+                        } finally {
+                            this._fsAnonStarting = false;
+                        }
+                    },
+
+                    _applyFirestoreAnon(list) {
+                        const rows = this.isAdmin ? list : (list || []).filter(item => !item.hidden);
+                        this.anonMessages = rows;
+                    },
+
+                    async _refreshAnonList() {
+                        if (this._usingFirestoreAnon()) await FSAnon.refreshNow();
+                        else await this.fetchData();
+                    },
+
                     // ========== ANON MESSAGES ==========
                     async submitAnonMessage() {
                         const target = this.anonForm.target.trim();
@@ -4063,14 +4112,16 @@
                         if (message.length < 50) { appDialog.alert("Pesan wajib minimal 50 karakter. Sekarang baru " + message.length + " karakter, kurang " + (50 - message.length) + " lagi."); return; }
                         this.isLoading = true;
                         try {
-                            const result = await DB.submitAnonMessage({ target, message, clientId: this.clientId, bandColor: this.myBand ? this.myBand.color : "" });
+                            const backend = this._anonBackend();
+                            const result = await backend.submitAnonMessage({ target, message, clientId: this.clientId, bandColor: this.myBand ? this.myBand.color : "" });
                             if (result.status === "success") {
                                 this.setSubmitCooldown("anon", "anon_submit_cooldown_until", result.cooldownUntil || Date.now() + 60000);
                                 this.anonForm = { target: "", message: "" };
                                 localStorage.removeItem("anon_draft");
                                 this.showAnonSuccess = true;
                                 this.anonPage = 1;
-                                await this.fetchData();
+                                if (backend === FSAnon) { await FSAnon.refreshNow(); }
+                                else { await this.fetchData(); }
                             } else {
                                 if (result.cooldownUntil) this.setSubmitCooldown("anon", "anon_submit_cooldown_until", result.cooldownUntil);
                                 appDialog.alert(result.message);
@@ -4086,7 +4137,7 @@
                         const item = this.anonMessages.find(msg => msg.id === messageId);
                         if (item) item.cieCount = (parseInt(item.cieCount || 0, 10) || 0) + 1;
                         try {
-                            const result = await DB.anonCieIncrement(messageId, this.clientId, messageKey);
+                            const result = await this._anonBackend().anonCieIncrement(messageId, this.clientId, messageKey);
                             if (result.status === "success") {
                                 if (item && typeof result.currentCount === "number") item.cieCount = result.currentCount;
                                 this.setAnonCieCooldown(messageId, result.cooldownUntil || Date.now() + 300000);
@@ -4107,7 +4158,7 @@
                         if (!item || item.hidden) return;
                         item.hidden = true;
                         try {
-                            const result = await DB.hideAnonMessage(messageId, this.userEmail, this.userPassword);
+                            const result = await this._anonBackend().hideAnonMessage(messageId, this.userEmail, this.userPassword);
                             if (result.status !== "success") { item.hidden = false; appDialog.alert(result.message); }
                         } catch (e) { item.hidden = false; appDialog.alert("Gagal menyembunyikan pesan."); }
                     },
@@ -4118,7 +4169,7 @@
                         if (!item || !item.hidden) return;
                         item.hidden = false;
                         try {
-                            const result = await DB.unhideAnonMessage(messageId, this.userEmail, this.userPassword);
+                            const result = await this._anonBackend().unhideAnonMessage(messageId, this.userEmail, this.userPassword);
                             if (result.status !== "success") { item.hidden = true; appDialog.alert(result.message); }
                         } catch (e) { item.hidden = true; appDialog.alert("Gagal menampilkan pesan."); }
                     },
@@ -4128,9 +4179,9 @@
                         if (!await appDialog.confirm("Hapus pesan anonim ini?")) return;
                         this.isLoading = true;
                         try {
-                            const result = await DB.deleteAnonMessage(messageId, this.userEmail, this.userPassword);
+                            const result = await this._anonBackend().deleteAnonMessage(messageId, this.userEmail, this.userPassword);
                             appDialog.alert(result.message);
-                            if (result.status === "success") this.fetchData();
+                            if (result.status === "success") this._refreshAnonList();
                         } catch (e) { appDialog.alert("Gagal menghapus."); }
                         finally { this.isLoading = false; }
                     },
@@ -4649,8 +4700,8 @@
                         if (!await appDialog.confirm("KONFIRMASI! Tindakan ini tidak bisa dibatalkan. Hapus semua pesan anonim?")) return;
                         this.isLoading = true;
                         try {
-                            const result = await DB.clearAllAnonMessages(this.userEmail, this.userPassword);
-                            if (result.status === "success") this.fetchData();
+                            const result = await this._anonBackend().clearAllAnonMessages(this.userEmail, this.userPassword);
+                            if (result.status === "success") this._refreshAnonList();
                             else { appDialog.alert(result.message); }
                         } catch (error) { appDialog.alert("Gagal menghapus semua pesan anon."); }
                         finally { this.isLoading = false; }
@@ -5224,7 +5275,7 @@
 
                         const drawFooter = (g, idx) => {
                             g.fillStyle = "#aaa"; g.textAlign = "center"; g.font = "600 18px Arial, sans-serif";
-                            g.fillText("Halaman " + (idx + 1) + " dari " + pages.length + " • Skena Scramble • " + this.formatAnonPrintClock(Date.now()) + " " + this.formatAnonPrintDate(Date.now()), PW / 2, PH - 18);
+                            g.fillText("Halaman " + (idx + 1) + " dari " + pages.length + " â€¢ Skena Scramble â€¢ " + this.formatAnonPrintClock(Date.now()) + " " + this.formatAnonPrintDate(Date.now()), PW / 2, PH - 18);
                             g.textAlign = "left";
                         };
 
@@ -5258,7 +5309,7 @@
                             });
                             // tanggal + jam di batas bawah kotak (font lebih besar)
                             ctx.fillStyle = "#64748b"; ctx.font = "700 21px Arial, sans-serif"; ctx.textAlign = "center";
-                            ctx.fillText(this.formatAnonPrintDate(item.timestamp) + " • " + this.formatAnonPrintClock(item.timestamp), bx + bw / 2, y + meas.bubbleH - 10);
+                            ctx.fillText(this.formatAnonPrintDate(item.timestamp) + " â€¢ " + this.formatAnonPrintClock(item.timestamp), bx + bw / 2, y + meas.bubbleH - 10);
                             ctx.textAlign = "left";
                             y += meas.bubbleH + gap;
                         };
@@ -5359,8 +5410,8 @@
                         const s = String(text || "");
                         if (ctx.measureText(s).width <= maxWidth) return s;
                         let t = s;
-                        while (t.length > 1 && ctx.measureText(t + "…").width > maxWidth) t = t.slice(0, -1);
-                        return t + "…";
+                        while (t.length > 1 && ctx.measureText(t + "â€¦").width > maxWidth) t = t.slice(0, -1);
+                        return t + "â€¦";
                     },
 
                     openAnonShare(item) { this.selectedAnonShare = item; },
@@ -5381,7 +5432,7 @@
                         canvas.width = 1080; canvas.height = 1920;
                         const ctx = canvas.getContext("2d");
                         const margin = 82, right = canvas.width - margin;
-                        const meta = (item.cieCount || 0) + " auw • " + this.formatAnonClock(item.timestamp) + " • " + this.formatAnonDateShort(item.timestamp);
+                        const meta = (item.cieCount || 0) + " auw â€¢ " + this.formatAnonClock(item.timestamp) + " â€¢ " + this.formatAnonDateShort(item.timestamp);
                         ctx.fillStyle = "#141313"; ctx.fillRect(0, 0, canvas.width, canvas.height);
                         ctx.fillStyle = "#232222"; ctx.fillRect(0, 0, canvas.width, 28);
                         ctx.strokeStyle = "rgba(255,255,255,0.12)"; ctx.lineWidth = 2; ctx.beginPath();
@@ -5496,7 +5547,7 @@
                         // 1) Realtime listener: server yang memberi tahu saat ada perubahan
                         this.startVersionListener();
                         if (this.pollingInterval) clearInterval(this.pollingInterval);
-                        // 2) Jaring pengaman saja: cek versi (±600 byte) tiap 2 menit,
+                        // 2) Jaring pengaman saja: cek versi (Â±600 byte) tiap 2 menit,
                         //    untuk kasus data diubah langsung dari Firebase Console.
                         this.pollingInterval = setInterval(() => this.refreshFromServer(true), 120000);
                         if (!this.visibilityBound && typeof document !== "undefined") {
@@ -5625,7 +5676,7 @@
                             return;
                         }
                         if (isAuto && this._isUserBusy()) { this.pendingRefresh = true; this._scheduleRefreshRetry(); return; }
-                        // Cek versi dulu (hanya ±600 byte). Kalau sama, tidak perlu unduh apa pun.
+                        // Cek versi dulu (hanya Â±600 byte). Kalau sama, tidak perlu unduh apa pun.
                         if (isAuto && this.tabInitialized && this.localVersion) {
                             const remoteVersion = await DB.getDataVersion();
                             if (remoteVersion && remoteVersion === this.localVersion) {
@@ -5648,7 +5699,7 @@
                     // Agenda otomatis aktif mengikuti jam di rundown.
                     // "17:00" -> aktif 17:00-18:00; "17.00 - 18.00" -> aktif sesuai rentang.
                     _rundownTimeRange(item) {
-                        const raw = String((item && item.time) || "").replace(/[–—−~]/g, "-");
+                        const raw = String((item && item.time) || "").replace(/[â€“â€”âˆ’~]/g, "-");
                         const found = [...raw.matchAll(/(\d{1,2})\s*[:.]\s*(\d{2})/g)];
                         if (!found.length) return null;
                         const toMinutes = (m) => Math.min(parseInt(m[1], 10), 23) * 60 + Math.min(parseInt(m[2], 10), 59);
@@ -6275,7 +6326,7 @@
 
                         await spinPromise;
                         try { await this.fetchData(); } catch (e) { /* abaikan */ }
-                        // Biarkan papan menampilkan hasil ±2 detik sebelum dibersihkan.
+                        // Biarkan papan menampilkan hasil Â±2 detik sebelum dibersihkan.
                         this._scheduleClearMasakLive(4500);
                     },
                     async undoMasakGroupAction(name) {
@@ -6441,7 +6492,7 @@
                             if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
                                 await navigator.share({ files: [file], title: "Skena Scramble" }); return;
                             }
-                            if (navigator.share) { await navigator.share({ title: "Skena Scramble", text: "Grup " + groupName + " — Skor: " + skor }); return; }
+                            if (navigator.share) { await navigator.share({ title: "Skena Scramble", text: "Grup " + groupName + " â€” Skor: " + skor }); return; }
                         } catch (e) { return; }
                         const link = document.createElement("a");
                         link.download = "board-penilaian.png"; link.href = dataUrl; link.click();
