@@ -2901,7 +2901,7 @@
                         </div>
                         <iframe
                             x-ref="quizFrame"
-                            :src="quizUrl"
+                            :src="quizFrameSrc()"
                             class="quiz-frame"
                             title="Kuis PAT 2026"
                             allow="fullscreen; clipboard-write"
@@ -3483,7 +3483,7 @@
                                 <h2 class="text-base sm:text-lg font-black text-white truncate" x-text="masak.config.judul || 'Pembagian Menu Masak'"></h2>
                             </div>
                         </div>
-                        <span class="text-[9px] font-black text-gray-600 shrink-0 select-none" title="Versi tampilan">v43</span>
+                        <span class="text-[9px] font-black text-gray-600 shrink-0 select-none" title="Versi tampilan">v44</span>
                     </div>
 
                     <!-- Belum ada menu -->
@@ -3685,6 +3685,13 @@
                     })(),
                     quizOpen: false,
                     _quizMsgHandler: null,
+                    // Nama + PIN yang dibawa saat membuka app Kuis (untuk iframe).
+                    quizJoinName: "",
+                    quizJoinPin: "",
+                    quizPinFromUrl: (() => {
+                        try { return (new URLSearchParams(location.search).get("kuis_pin") || "").trim(); } catch (e) { return ""; }
+                    })(),
+                    _quizAutoOpened: false,
                     // Identitas gelang peserta (fitur opsional, diatur admin).
                     myBand: null,
                     bandForm: { color: "Biru", num: "" },
@@ -4091,6 +4098,9 @@
                         } else {
                             this._ensureValidTab();
                         }
+
+                        // QR Kuis (?kuis_pin=...): buka app Kuis begitu gelang siap.
+                        this._maybeAutoOpenQuiz();
 
                         // Nilai input pengaturan hanya disegarkan bila tidak sedang diedit admin.
                         if (!this.editingConfig) {
@@ -5144,6 +5154,7 @@
                             } catch (e) { /* diabaikan */ }
                             this._watchMyBand();
                             this.currentTab = "grup";
+                            this._maybeAutoOpenQuiz();
                         } catch (e) {
                             this.bandError = "Gagal memeriksa gelang. Coba lagi.";
                         } finally {
@@ -6993,12 +7004,16 @@
                         this._clearInstantPhotoParam();
                     },
 
-                    // URL iframe, plus ?photo=<id> kalau dibuka dari link share.
+                    // URL iframe: sertakan nama gelang (mis. "Biru 13") dan
+                    // ?photo=<id> kalau dibuka dari link share.
                     instantFrameSrc() {
                         if (!this.instantUrl) return "";
-                        if (!this.instantPhotoId) return this.instantUrl;
+                        const params = [];
+                        if (this.myBand && this.myBandLabel) params.push("name=" + encodeURIComponent(this.myBandLabel));
+                        if (this.instantPhotoId) params.push("photo=" + encodeURIComponent(this.instantPhotoId));
+                        if (!params.length) return this.instantUrl;
                         const sep = this.instantUrl.includes("?") ? "&" : "?";
-                        return this.instantUrl + sep + "photo=" + encodeURIComponent(this.instantPhotoId);
+                        return this.instantUrl + sep + params.join("&");
                     },
 
                     _clearInstantPhotoParam() {
@@ -7040,8 +7055,36 @@
                     // ---------- App Kuis (Quizzly, iframe terpisah) ----------
                     openQuiz() {
                         if (!this.quizUrl) return;
+                        // Nama peserta = nama grup dari gelang; PIN dibawa dari QR
+                        // (kalau ada). Dikunci saat dibuka supaya iframe tidak
+                        // dimuat ulang ketika data grup menyusul.
+                        this.quizJoinName = (this.myBand && this.myBand.group) ? this.myBand.group : "";
+                        this.quizJoinPin = this.quizPinFromUrl || "";
                         this.quizOpen = true;
                         document.body.classList.add("quiz-lock");
+                    },
+
+                    // URL iframe Kuis: bawa nama grup, PIN (dari QR), dan asal PAT
+                    // (dipakai app Kuis untuk membuat QR yang kembali ke PAT).
+                    quizFrameSrc() {
+                        if (!this.quizUrl) return "";
+                        let url;
+                        try { url = new URL(this.quizUrl); } catch (e) { return this.quizUrl; }
+                        if (this.quizJoinName && !url.searchParams.has("name")) url.searchParams.set("name", this.quizJoinName);
+                        if (this.quizJoinPin && !url.searchParams.has("pin")) url.searchParams.set("pin", this.quizJoinPin);
+                        try { url.searchParams.set("patOrigin", location.origin); } catch (e) { /* abaikan */ }
+                        return url.toString();
+                    },
+
+                    // Dibuka dari QR (?kuis_pin=...): buka Kuis otomatis setelah
+                    // data gelang siap, supaya nama grup langsung terpasang.
+                    _maybeAutoOpenQuiz() {
+                        if (this._quizAutoOpened) return;
+                        if (!this.quizUrl || !this.quizPinFromUrl) return;
+                        if (!this.tabInitialized) return;
+                        if (this.bandGateActive) return;
+                        this._quizAutoOpened = true;
+                        this.openQuiz();
                     },
 
                     closeQuiz() {
