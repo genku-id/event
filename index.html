@@ -3483,7 +3483,7 @@
                                 <h2 class="text-base sm:text-lg font-black text-white truncate" x-text="masak.config.judul || 'Pembagian Menu Masak'"></h2>
                             </div>
                         </div>
-                        <span class="text-[9px] font-black text-gray-600 shrink-0 select-none" title="Versi tampilan">v42</span>
+                        <span class="text-[9px] font-black text-gray-600 shrink-0 select-none" title="Versi tampilan">v43</span>
                     </div>
 
                     <!-- Belum ada menu -->
@@ -6310,6 +6310,44 @@
                     removeMasakMenuRow(idx) {
                         this.masakEdit.menus.splice(idx, 1);
                     },
+                    // Hasil podium yang dikirim app Kuis lewat postMessage.
+                    // Hanya admin yang menyimpan; peserta cukup mengabaikan.
+                    async _applyLiveQuizPodium(data) {
+                        if (!this.isAdmin) return;
+                        const winners = Array.isArray(data && data.winners) ? data.winners : [];
+                        if (!winners.length) return;
+                        // Pesan yang sama bisa datang dua kali (mis. host refresh di
+                        // podium). Jangan simpan ulang.
+                        const playedAtIn = (data && data.playedAt) || new Date().toISOString();
+                        const liveKey = "live-" + ((data && data.pin) || "") + "-" + playedAtIn + "|" + playedAtIn;
+                        if (this.quizResult.applied === liveKey) return;
+                        const groups = [...new Set(this.participants
+                            .filter(p => p.group && p.group !== "PANITIA")
+                            .map(p => p.group))];
+                        const byNum = new Map(groups.map(g => [this._numGroup(g), g]));
+                        const mapped = [];
+                        const unmatched = [];
+                        winners.forEach(w => {
+                            const name = (w && w.name) || "";
+                            const g = byNum.get(this._numGroup(name));
+                            if (g) { if (!mapped.includes(g)) mapped.push(g); }
+                            else if (name) unmatched.push(name);
+                        });
+                        const playedAt = playedAtIn;
+                        this.quizResult.item = {
+                            id: "live-" + ((data && data.pin) || "") + "-" + playedAt,
+                            quizTitle: (data && data.quizTitle) || "Kuis",
+                            playedAt,
+                            totalPlayers: 0,
+                            winnerCount: (data && data.winnerCount) || winners.length,
+                            podium: winners
+                        };
+                        this.quizResult.mapped = mapped.sort((a, b) => this._numGroup(a) - this._numGroup(b));
+                        this.quizResult.unmatched = unmatched;
+                        this.quizResult.error = "";
+                        this.quizResult.applied = "";
+                        await this._autoApplyQuizResult(true);
+                    },
                     // ===== Pemenang dari app Kuis (Quizzly) =====
                     // Hasil dibaca dari API riwayat kuis; app Kuis tidak diubah.
                     _quizApiBase() {
@@ -6398,7 +6436,7 @@
                             if (typeof document !== "undefined" && document.visibilityState === "hidden") return;
                             if (!this.isAdmin) return;
                             this.fetchQuizResult();
-                        }, 90000);
+                        }, 300000);
                         const wake = () => { if (this.isAdmin) this.fetchQuizResult(); };
                         if (typeof window !== "undefined") {
                             window.addEventListener("focus", wake);
@@ -6415,6 +6453,9 @@
                     // hasil kuis baru, grupnya dikenali, dan pembagian belum mulai.
                     async _autoApplyQuizResult(force = false) {
                         if (!this.isAdmin) return;
+                        // Satu penyimpanan dalam satu waktu; cegah dobel saat
+                        // pesan/polling datang bersamaan.
+                        if (this._quizApplyBusy) return;
                         // Jangan menimpa saat admin sedang mengetik di pengaturan.
                         const active = typeof document !== "undefined" ? document.activeElement : null;
                         if (active && active.closest && active.closest(".masak-settings-block")) return;
@@ -6454,11 +6495,17 @@
                             return;
                         }
                         const numbers = mapped.map(g => this._numGroup(g)).filter(n => n !== 999999).join(", ");
+                        this._quizApplyBusy = true;
                         this.quizResult.saving = true;
                         this.quizResult.note = "";
                         this.masakEdit.pemenangText = numbers;
-                        const result = await this.saveMasakSetupAction(true);
-                        this.quizResult.saving = false;
+                        let result = null;
+                        try {
+                            result = await this.saveMasakSetupAction(true);
+                        } finally {
+                            this._quizApplyBusy = false;
+                            this.quizResult.saving = false;
+                        }
                         if (result && result.status === "success") {
                             this._markQuizApplied(key);
                             this.quizResult.noteKind = "ok";
@@ -7011,7 +7058,9 @@
                         if (frame && event.source && event.source !== frame.contentWindow) return;
                         const data = event.data;
                         if (!data || typeof data !== "object") return;
-                        if (data.type === "pat-quiz:close") this.closeQuiz();
+                        if (data.type === "pat-quiz:close") { this.closeQuiz(); return; }
+                        // Hasil podium dari app Kuis (iframe): simpan langsung.
+                        if (data.type === "pat-quiz:podium") { this._applyLiveQuizPodium(data); return; }
                     },
 
                     // Tukar email+password admin pat2026 dengan token sesi Worker Instan.
