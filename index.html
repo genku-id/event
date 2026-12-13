@@ -1516,7 +1516,13 @@
                         </span>
                         <span class="denah-entry-copy">
                             <span class="denah-entry-title">Rundown Acara</span>
-                            <span class="denah-entry-sub">Jadwal &amp; susunan acara — ketuk untuk membuka</span>
+                            <span class="denah-entry-sub">
+                                <span x-show="activeRundown">
+                                    <span class="font-bold" style="color: var(--accent-soft)">Sedang berlangsung</span>
+                                    <span class="block" x-text="activeRundown ? ((activeRundown.time ? activeRundown.time + ' · ' : '') + (activeRundown.activity || '')) : ''"></span>
+                                </span>
+                                <span x-show="!activeRundown">Semua agenda selesai</span>
+                            </span>
                         </span>
                         <svg class="denah-entry-arrow" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
@@ -3337,7 +3343,7 @@
                                 <h2 class="text-base sm:text-lg font-black text-white truncate" x-text="masak.config.judul || 'Pembagian Menu Masak'"></h2>
                             </div>
                         </div>
-                        <span class="text-[9px] font-black text-gray-600 shrink-0 select-none" title="Versi tampilan">v33</span>
+                        <span class="text-[9px] font-black text-gray-600 shrink-0 select-none" title="Versi tampilan">v34</span>
                     </div>
 
                     <!-- Belum ada menu -->
@@ -5561,6 +5567,11 @@
                         this.stats.blueCount = murni.filter(p => p.type === "Biru").length;
                         this.stats.pinkCount = murni.filter(p => p.type === "Pink").length;
                         this.stats.groupCount = new Set(murni.map(p => p.group)).size;
+                    },
+
+                    get activeRundown() {
+                        if (!Array.isArray(this.rundown)) return null;
+                        return this.rundown.find(item => !item.done) || null;
                     },
 
                     isActiveRundownItem(index) {
