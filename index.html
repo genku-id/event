@@ -25,7 +25,7 @@
         <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
         <!-- Firebase Config & DB Service -->
         <script src="firebase-config.js?v=20261212c"></script>
-        <script src="firebase-db.js?v=20261214b"></script>
+        <script src="firebase-db.js?v=20261214c"></script>
         <script src="instant-config.js?v=20261212e"></script>
 <script src="quiz-config.js?v=20261213a"></script>
         <script src="denah-peta.js?v=20261213b"></script>
@@ -99,7 +99,7 @@
                 /* ruang setinggi header (diisi otomatis oleh JS) supaya
                    konten tidak tertutup header yang fixed; +12px kelonggaran
                    karena Safari kadang mengukur header sedikit lebih pendek */
-                padding-top: calc(var(--header-h, 69px) + 12px);
+                padding-top: calc(var(--header-h, 48px) + 6px);
             }
             /* Gelang pink: aksen kartu denah & tab Rundown/Anon/Kesan ikut pink */
             .mobile-container.gelang-pink {
@@ -283,7 +283,8 @@
             /* components */
             .app-header {
                 /* fixed, bukan sticky: di beberapa browser HP sticky + backdrop-filter
-                   membuat header hilang saat halaman digulir */
+                   membuat header hilang saat halaman digulir.
+                   Header kini hanya pembungkus transparan untuk pil logo di tengah. */
                 position: fixed !important;
                 top: 0 !important;
                 left: 50% !important;
@@ -291,50 +292,64 @@
                 width: 100%;
                 max-width: 430px;
                 z-index: 40 !important;
-                /* transparansi & blur disamakan dengan bottom nav */
-                background: rgba(18, 17, 17, 0.72) !important;
-                border-bottom: 1px solid rgba(255, 255, 255, 0.09) !important;
-                -webkit-backdrop-filter: blur(18px) saturate(150%);
-                backdrop-filter: blur(18px) saturate(150%);
-                box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
-                padding-top: calc(12px + env(safe-area-inset-top, 0px)) !important;
+                display: flex;
+                justify-content: center;
+                background: transparent !important;
+                border-bottom: 0 !important;
+                box-shadow: none !important;
+                padding: calc(6px + env(safe-area-inset-top, 0px)) 12px 0 !important;
+                /* klik/sentuh di luar pil diteruskan ke konten di bawahnya */
+                pointer-events: none;
             }
-            /* browser tanpa dukungan blur: pakai latar lebih pekat agar teks tetap terbaca */
-            @supports not ((backdrop-filter: blur(2px)) or (-webkit-backdrop-filter: blur(2px))) {
-                .app-header {
-                    background: rgba(18, 17, 17, 0.95) !important;
-                }
-            }
-            .brand-pill {
+            /* Pil logo gaya dynamic island */
+            .header-island {
+                pointer-events: auto;
                 display: inline-flex;
                 align-items: center;
-                background: #ffffff;
-                color: #0b0b0b;
-                font-weight: 800;
+                justify-content: center;
+                gap: 7px;
+                min-height: 34px;
+                max-width: 100%;
+                padding: 3px 14px;
+                border-radius: 999px;
+                background: rgba(18, 17, 17, 0.72);
+                border: 1px solid rgba(255, 255, 255, 0.09);
+                -webkit-backdrop-filter: blur(18px) saturate(150%);
+                backdrop-filter: blur(18px) saturate(150%);
+                box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
+                color: #ffffff;
+                transition: background-color 0.15s ease, border-color 0.15s ease;
+            }
+            .header-island:hover {
+                background: rgba(30, 29, 29, 0.86);
+                border-color: rgba(255, 255, 255, 0.16);
+            }
+            .header-logo {
+                display: block;
+                height: 22px;
+                width: auto;
+                max-width: 190px;
+                object-fit: contain;
+            }
+            .header-brand {
                 font-size: 13px;
+                font-weight: 800;
                 line-height: 1;
-                letter-spacing: 0.02em;
-                padding: 6px 9px;
-                border-radius: 7px;
+                letter-spacing: 0.06em;
                 white-space: nowrap;
             }
-            .brand-input {
-                width: 120px;
-                background: #ffffff !important;
-                color: #0b0b0b !important;
-                border: 1px solid #ffffff !important;
-                border-radius: 7px;
-                padding: 5px 8px;
-                font-weight: 800;
-                font-size: 13px;
-            }
-            .subtitle-dot {
-                width: 5px;
-                height: 5px;
+            .header-status-dot {
+                width: 6px;
+                height: 6px;
                 border-radius: 999px;
-                background: #8a8a8a;
-                display: inline-block;
+                background: #ef4444;
                 flex-shrink: 0;
+            }
+            /* browser tanpa dukungan blur: pakai latar lebih pekat agar logo tetap jelas */
+            @supports not ((backdrop-filter: blur(2px)) or (-webkit-backdrop-filter: blur(2px))) {
+                .header-island {
+                    background: rgba(18, 17, 17, 0.95);
+                }
             }
             .icon-circle {
                 width: 36px;
@@ -1108,177 +1123,48 @@
             :class="{ 'gelang-pink': bandIsPink, 'tanpa-gelang': !myBand }"
         >
             <div class="app-bg" aria-hidden="true"></div>
-            <header class="app-header px-4 py-3 flex justify-between items-center gap-3">
-                <div class="min-w-0 flex-1">
-                    <div class="flex items-center gap-2 flex-wrap">
-                        <!-- Brand pill = judul event -->
-                        <template x-if="!editingTitle">
-                            <span class="brand-pill" x-text="config && config.title ? config.title : 'PAT2026'">PAT2026</span>
-                        </template>
-                        <template x-if="editingTitle">
-                            <input type="text" x-model="editTitleValue" class="brand-input" />
-                        </template>
-                        <template x-if="!editingTitle && isAdmin">
-                            <button @click="startEditTitle()" class="text-[#5f5f5f] hover:text-white transition-colors p-0.5" title="Edit judul">
-                                <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
-                                </svg>
-                            </button>
-                        </template>
-                        <template x-if="editingTitle && isAdmin">
-                            <span class="flex items-center gap-0.5">
-                                <button @click="saveTitle()" :disabled="isLoading" class="rounded p-0.5 text-emerald-400 hover:bg-white/10 transition-colors" title="Simpan">
-                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
-                                    </svg>
-                                </button>
-                                <button @click="cancelEditTitle()" class="rounded p-0.5 text-red-400 hover:bg-white/10 transition-colors" title="Batal">
-                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-                                    </svg>
-                                </button>
-                            </span>
-                        </template>
-
-                        <!-- Badge di samping judul (hanya admin / juri) -->
-                        <span
-                            x-show="isAdmin"
-                            class="text-[9px] bg-red-500/15 text-red-400 font-bold px-1.5 py-0.5 rounded-md uppercase tracking-wider shrink-0"
-                            >Admin</span
-                        >
-                        <span
-                            x-show="isJuri && !editingMyNama"
-                            @click="editingMyNama = true; editMyNama = userNama"
-                            class="cursor-pointer text-[9px] bg-indigo-500/15 text-indigo-300 font-bold px-1.5 py-0.5 rounded-md uppercase tracking-wider shrink-0"
-                            x-text="userNama ? userNama : 'Juri'"
-                        ></span>
-                        <span
-                            x-show="isJuri && editingMyNama"
-                            class="flex items-center gap-1 shrink-0"
-                        >
-                            <input type="text" x-model="editMyNama" class="w-20 p-0.5 border rounded text-[10px]" placeholder="Nama" />
-                            <button @click="updateMyNama()" class="text-green-600"><svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg></button>
-                            <button @click="editingMyNama = false" class="text-red-400"><svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/></svg></button>
-                        </span>
-                    </div>
-                    <!-- Deskripsi singkat di bawah judul -->
-                    <div class="flex items-center gap-1 mt-1 min-w-0">
-                        <span class="subtitle-dot" x-show="config.subtitle && !editingSubtitle"></span>
-                        <template x-if="!editingSubtitle">
-                            <p
-                                x-show="config.subtitle"
-                                class="text-[10px] uppercase tracking-[0.12em] text-[#9a9a9a] font-medium truncate"
-                                x-text="config.subtitle"
-                            ></p>
-                        </template>
-                        <template x-if="editingSubtitle">
-                            <input
-                                type="text"
-                                x-model="editSubtitleValue"
-                                placeholder="Subjudul"
-                                class="text-[10px] text-white border border-[#2a2a2a] rounded px-2 py-0.5 w-36 bg-[#141313]"
-                            />
-                        </template>
-                        <template x-if="!editingSubtitle && isAdmin">
-                            <button @click="startEditSubtitle()" class="text-[#4a4a4a] hover:text-white transition-colors p-0.5" title="Edit subjudul">
-                                <svg xmlns="http://www.w3.org/2000/svg" class="h-2.5 w-2.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
-                                </svg>
-                            </button>
-                        </template>
-                        <template x-if="editingSubtitle && isAdmin">
-                            <span class="flex items-center gap-0.5">
-                                <button @click="saveSubtitle()" :disabled="isLoading" class="rounded p-0.5 text-emerald-400 hover:bg-white/10 transition-colors" title="Simpan">
-                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
-                                    </svg>
-                                </button>
-                                <button @click="cancelEditSubtitle()" class="rounded p-0.5 text-red-400 hover:bg-white/10 transition-colors" title="Batal">
-                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-                                    </svg>
-                                </button>
-                            </span>
-                        </template>
-                    </div>
-                </div>
-                <div class="flex items-center gap-2 shrink-0">
-                    <button
-                        x-show="isAdmin"
-                        @click="openMasakPage()"
-                        class="icon-circle"
-                        title="Pembagian Menu Masak"
-                    >
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
-                        </svg>
-                    </button>
-                    <button
-                        @click="(isAdmin || isJuri) ? logout() : showLogin = true"
-                        :class="(isAdmin || isJuri) ? 'text-red-400' : ''"
-                        class="icon-circle"
-                        :title="(isAdmin || isJuri) ? 'Keluar' : 'Masuk'"
-                    >
-                        <template x-if="!isAdmin && !isJuri">
-                            <svg
-                                xmlns="http://www.w3.org/2000/svg"
-                                class="h-4 w-4"
-                                fill="none"
-                                viewBox="0 0 24 24"
-                                stroke="currentColor"
-                            >
-                                <path
-                                    stroke-linecap="round"
-                                    stroke-linejoin="round"
-                                    stroke-width="2"
-                                    d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"
-                                />
-                            </svg>
-                        </template>
-                        <template x-if="isAdmin || isJuri">
-                            <svg
-                                xmlns="http://www.w3.org/2000/svg"
-                                class="h-4 w-4"
-                                fill="none"
-                                viewBox="0 0 24 24"
-                                stroke="currentColor"
-                            >
-                                <path
-                                    stroke-linecap="round"
-                                    stroke-linejoin="round"
-                                    stroke-width="2"
-                                    d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"
-                                />
-                            </svg>
-                        </template>
-                    </button>
-                </div>
+            <header class="app-header">
+                <button
+                    type="button"
+                    class="header-island"
+                    @click="(isAdmin || isJuri) ? logout() : showLogin = true"
+                    :title="(isAdmin || isJuri) ? 'Keluar admin/juri' : 'Masuk admin/juri'"
+                    :aria-label="(isAdmin || isJuri) ? 'Keluar admin/juri' : 'Masuk admin/juri'"
+                >
+                    <template x-if="config && config.logoHeader">
+                        <img :src="config.logoHeader" alt="Logo header" class="header-logo" />
+                    </template>
+                    <template x-if="!config || !config.logoHeader">
+                        <span class="header-brand" x-text="config && config.title ? config.title : 'PAT2026'">PAT2026</span>
+                    </template>
+                    <span x-show="isAdmin || isJuri" class="header-status-dot" aria-hidden="true"></span>
+                </button>
             </header>
 
             <main class="flex-grow p-4 pb-tail space-y-4 bg-[#fbfbfa]" x-cloak>
                 <div x-show="currentTab === 'grup' && (config.showGrup || isAdmin)" class="space-y-4">
                     <!-- ===== Kartu Hero ===== -->
-                    <div class="hero-card p-4 relative overflow-hidden">
+                    <div class="hero-card p-3 relative overflow-hidden">
                         <template x-if="!editingHero">
                             <div class="flex items-start justify-between gap-2">
                                 <div class="min-w-0 flex-1">
                                     <p class="text-[9px] uppercase tracking-[0.18em] text-[#9a9a9a] font-semibold" x-text="config.heroKicker || 'GENERUS KULON PROGO'"></p>
-                                    <h2 class="hero-title text-white text-[22px] min-[360px]:text-[28px] leading-[1.05] mt-1" x-text="config.heroTitle || 'GenAwards'"></h2>
-                                    <p class="text-[11px] text-[#9a9a9a] mt-1.5" x-text="config.heroDesc || 'Pengajian Akhir Tahun 2026'"></p>
+                                    <h2 class="hero-title text-white text-[20px] min-[360px]:text-[24px] leading-[1.05] mt-1" x-text="config.heroTitle || 'GenAwards'"></h2>
+                                    <p class="text-[11px] text-[#9a9a9a] mt-1" x-text="config.heroDesc || 'Pengajian Akhir Tahun 2026'"></p>
                                 </div>
                                 <!-- Ringkasan peserta di sisi kanan hero -->
-                                <div class="shrink-0 min-w-[96px] pl-3 border-l border-white/10 text-[10px] space-y-1 self-center">
+                                <div class="shrink-0 min-w-[86px] pl-2.5 border-l border-white/10 text-[10px] space-y-1 self-center">
                                     <div class="flex items-center justify-between gap-2">
                                         <span class="text-[8px] uppercase tracking-wider text-white/50 font-bold">Biru</span>
-                                        <span class="text-base font-black text-[#7ea6ff] leading-none tabular-nums" x-text="stats.blueCount"></span>
+                                        <span class="text-sm font-black text-[#7ea6ff] leading-none tabular-nums" x-text="stats.blueCount"></span>
                                     </div>
                                     <div class="flex items-center justify-between gap-2">
                                         <span class="text-[8px] uppercase tracking-wider text-white/50 font-bold">Pink</span>
-                                        <span class="text-base font-black text-[#ff7ab8] leading-none tabular-nums" x-text="stats.pinkCount"></span>
+                                        <span class="text-sm font-black text-[#ff7ab8] leading-none tabular-nums" x-text="stats.pinkCount"></span>
                                     </div>
                                     <div class="flex items-center justify-between gap-2">
                                         <span class="text-[8px] uppercase tracking-wider text-white/50 font-bold">Total Grup</span>
-                                        <span class="text-base font-black text-white leading-none tabular-nums" x-text="stats.groupCount"></span>
+                                        <span class="text-sm font-black text-white leading-none tabular-nums" x-text="stats.groupCount"></span>
                                     </div>
                                 </div>
                                 <template x-if="isAdmin">
@@ -1333,6 +1219,12 @@
                             </button>
                             <template x-if="adminMenuOpen">
                                 <div class="admin-menu absolute left-0 top-full mt-1 z-50">
+                                    <button type="button" @click="adminMenuOpen = false; openMasakPage()" class="admin-menu-item">
+                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+                                        </svg>
+                                        Bagi Menu Masak
+                                    </button>
                                     <button type="button" @click="openDenah()" class="admin-menu-item">
                                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
                                             <path stroke-linecap="round" stroke-linejoin="round" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />
@@ -1441,13 +1333,35 @@
                         </div>
                     </template>
 
+                    <!-- Juri: ubah nama sendiri (dulu ada di header) -->
+                    <template x-if="isJuri">
+                        <div class="rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2">
+                            <template x-if="!editingMyNama">
+                                <div class="flex items-center justify-between gap-2">
+                                    <div class="min-w-0">
+                                        <p class="text-[9px] uppercase tracking-wider text-white/45 font-bold">Nama juri</p>
+                                        <p class="text-xs font-bold text-white truncate" x-text="userNama || 'Juri'"></p>
+                                    </div>
+                                    <button @click="editingMyNama = true; editMyNama = userNama" class="shrink-0 rounded-lg bg-white/10 px-2.5 py-1.5 text-[10px] font-bold text-[#dcdcdc]">Ubah</button>
+                                </div>
+                            </template>
+                            <template x-if="editingMyNama">
+                                <div class="flex items-center gap-1.5">
+                                    <input type="text" x-model="editMyNama" placeholder="Nama juri" class="flex-1 min-w-0 rounded-lg border border-white/15 bg-black/25 px-2 py-1 text-xs text-white" />
+                                    <button @click="updateMyNama()" class="shrink-0 rounded-lg bg-emerald-500/90 px-2.5 py-1.5 text-[10px] font-bold text-white">Simpan</button>
+                                    <button @click="editingMyNama = false" class="shrink-0 rounded-lg bg-white/10 px-2.5 py-1.5 text-[10px] font-bold text-[#dcdcdc]">Batal</button>
+                                </div>
+                            </template>
+                        </div>
+                    </template>
+
                     
                     <div class="space-y-2">
                         <template
                             x-for="group in displayGroups"
                             :key="group.groupName"
                         >
-                            <div @click="handleGroupCardClick(group.groupName)" class="group-card relative rounded-xl px-2.5 py-2.5 flex flex-col gap-2 transition-all cursor-pointer active:scale-[0.99]"
+                            <div @click="handleGroupCardClick(group.groupName)" class="group-card relative rounded-xl px-2 py-2 flex flex-col gap-1.5 transition-all cursor-pointer active:scale-[0.99]"
                                 :class="{
                                     'border-amber-500/40': group.groupName === 'PANITIA'
                                 }">
@@ -1537,7 +1451,7 @@
                                                         'chip-blue': person.group !== 'PANITIA',
                                                         'bg-amber-600': person.group === 'PANITIA'
                                                     }"
-                                                    class="w-[30px] h-[30px] flex items-center justify-center rounded-md text-[11px] font-bold text-white transition-all select-none"
+                                                    class="w-[28px] h-[28px] flex items-center justify-center rounded-md text-[11px] font-bold text-white transition-all select-none"
                                                 >
                                                     <span x-text="person.num"></span>
                                                 </div>
@@ -1551,7 +1465,7 @@
                                                         'chip-pink': person.type === 'Pink' && person.group !== 'PANITIA',
                                                         'bg-amber-600': person.group === 'PANITIA'
                                                     }"
-                                                    class="w-[30px] h-[30px] flex items-center justify-center rounded-md text-[11px] font-bold text-white transition-all select-none"
+                                                    class="w-[28px] h-[28px] flex items-center justify-center rounded-md text-[11px] font-bold text-white transition-all select-none"
                                                 >
                                                     <span x-text="person.num"></span>
                                                 </div>
@@ -2219,6 +2133,43 @@
                             </div>
                         </template>
                     </div>
+                    </div>
+
+                    <!-- Logo header (pil tengah atas) -->
+                    <h2 class="text-base font-bold text-gray-800">Header &amp; Logo</h2>
+                    <p class="text-xs text-gray-500">
+                        Logo tampil di pil tengah atas. SVG paling kecil dan tajam; PNG/JPG/WebP otomatis dikecilkan.
+                    </p>
+                    <div class="bg-gray-50 border border-gray-200 rounded-2xl p-4 space-y-3">
+                        <div class="flex items-center gap-3">
+                            <div class="w-16 h-16 rounded-xl bg-white border border-gray-200 flex items-center justify-center overflow-hidden shrink-0">
+                                <template x-if="config.logoHeader">
+                                    <img :src="config.logoHeader" alt="Pratinjau logo" class="max-h-12 max-w-[52px] object-contain" />
+                                </template>
+                                <template x-if="!config.logoHeader">
+                                    <span class="text-[10px] text-gray-400 font-bold text-center px-1 leading-tight">Belum ada logo</span>
+                                </template>
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <div class="flex flex-wrap items-center gap-1.5">
+                                    <label class="inline-flex cursor-pointer items-center justify-center rounded-xl bg-gray-900 px-3 py-2 text-[11px] font-bold text-white hover:bg-gray-800" :class="isLoading ? 'opacity-50 pointer-events-none' : ''">
+                                        <input type="file" accept=".svg,image/svg+xml,image/png,image/jpeg,image/webp" class="sr-only" @change="handleLogoFile($event)" />
+                                        Unggah logo
+                                    </label>
+                                    <button x-show="config.logoHeader" @click="removeLogo()" :disabled="isLoading" class="inline-flex items-center justify-center rounded-xl border border-gray-300 bg-white px-3 py-2 text-[11px] font-bold text-gray-700 hover:bg-gray-100 disabled:opacity-50">Hapus</button>
+                                </div>
+                                <p class="mt-1.5 text-[10px] leading-relaxed text-gray-400">
+                                    Maks 3 MB. SVG disimpan apa adanya; gambar lain dikecilkan ke WebP tinggi 96px.
+                                </p>
+                            </div>
+                        </div>
+                        <div class="border-t pt-3 space-y-1.5">
+                            <label class="text-[10px] font-bold uppercase tracking-wide text-gray-400">Teks header (dipakai bila belum ada logo)</label>
+                            <div class="flex items-center gap-2">
+                                <input type="text" :value="config.title" @input="logoTitleDraft = $event.target.value" placeholder="PAT2026" class="flex-1 min-w-0 rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs text-gray-700" />
+                                <button @click="saveHeaderTitle()" :disabled="isLoading" class="rounded-xl bg-gray-900 px-3 py-2 text-[11px] font-bold text-white hover:bg-gray-800 disabled:opacity-50">Simpan</button>
+                            </div>
+                        </div>
                     </div>
 
                     <h2 class="text-base font-bold text-gray-800">
@@ -3376,7 +3327,7 @@
                                 <h2 class="text-base sm:text-lg font-black text-white truncate" x-text="masak.config.judul || 'Pembagian Menu Masak'"></h2>
                             </div>
                         </div>
-                        <span class="text-[9px] font-black text-gray-600 shrink-0 select-none" title="Versi tampilan">v29</span>
+                        <span class="text-[9px] font-black text-gray-600 shrink-0 select-none" title="Versi tampilan">v30</span>
                     </div>
 
                     <!-- Belum ada menu -->
@@ -3529,6 +3480,7 @@
                     editAkunNama: "",
                     editingTitle: false,
                     editTitleValue: "",
+                    logoTitleDraft: "",
                     editingSubtitle: false,
                     editSubtitleValue: "",
                     editingHero: false,
@@ -4265,6 +4217,94 @@
                             if (result.status === "success") { this.editingTitle = false; this.fetchData(); }
                             else { appDialog.alert(result.message); }
                         } catch (error) { appDialog.alert("Gagal menyimpan judul event."); }
+                        finally { this.isLoading = false; }
+                    },
+
+                    async saveHeaderTitle() {
+                        const raw = (this.logoTitleDraft || this.config.title || "").trim();
+                        if (!raw) { appDialog.alert("Teks header tidak boleh kosong!"); return; }
+                        this.isLoading = true;
+                        try {
+                            const result = await DB.saveTitleOnly(raw, this.userEmail, this.userPassword);
+                            if (result.status === "success") {
+                                this.config.title = raw;
+                                this.logoTitleDraft = raw;
+                                this.fetchData();
+                            } else { appDialog.alert(result.message); }
+                        } catch (error) { appDialog.alert("Gagal menyimpan teks header."); }
+                        finally { this.isLoading = false; }
+                    },
+
+                    // Ubah berkas logo menjadi data URL sekecil mungkin.
+                    // SVG: disimpan apa adanya (hanya komentar/spasi dibuang).
+                    // Raster (PNG/JPG/WebP): dikecilkan ke tinggi 96px lalu jadi WebP.
+                    async _fileToLogoDataUrl(file) {
+                        const name = String(file.name || "").toLowerCase();
+                        const isSvg = file.type === "image/svg+xml" || name.endsWith(".svg");
+                        if (isSvg) {
+                            let text = await file.text();
+                            if (!/<svg[\s>]/i.test(text)) throw new Error("Berkas SVG tidak valid.");
+                            text = text
+                                .replace(/<!--[\s\S]*?-->/g, "")
+                                .replace(/>\s+</g, "><")
+                                .replace(/\s{2,}/g, " ")
+                                .trim();
+                            const bytes = new TextEncoder().encode(text);
+                            let bin = "";
+                            for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+                            return "data:image/svg+xml;base64," + btoa(bin);
+                        }
+                        const bitmap = await createImageBitmap(file);
+                        const targetH = 96;
+                        const srcW = bitmap.width || 1;
+                        const srcH = bitmap.height || 1;
+                        const scale = Math.min(1, targetH / srcH);
+                        const w = Math.max(1, Math.round(srcW * scale));
+                        const h = Math.max(1, Math.round(srcH * scale));
+                        const canvas = document.createElement("canvas");
+                        canvas.width = w;
+                        canvas.height = h;
+                        const ctx = canvas.getContext("2d");
+                        ctx.imageSmoothingEnabled = true;
+                        ctx.imageSmoothingQuality = "high";
+                        ctx.drawImage(bitmap, 0, 0, w, h);
+                        if (bitmap.close) bitmap.close();
+                        const webp = canvas.toDataURL("image/webp", 0.9);
+                        return webp.indexOf("data:image/webp") === 0 ? webp : canvas.toDataURL("image/png");
+                    },
+
+                    async handleLogoFile(event) {
+                        const input = event && event.target;
+                        const file = input && input.files && input.files[0];
+                        if (input) input.value = "";
+                        if (!file) return;
+                        const name = String(file.name || "").toLowerCase();
+                        const okType = /^image\//i.test(file.type) || /\.(svg|png|jpe?g|webp)$/i.test(name);
+                        if (!okType) { appDialog.alert("Pilih berkas gambar: SVG, WebP, PNG, atau JPG."); return; }
+                        if (file.size > 3 * 1024 * 1024) { appDialog.alert("Ukuran berkas maksimal 3 MB."); return; }
+                        this.isLoading = true;
+                        try {
+                            const dataUrl = await this._fileToLogoDataUrl(file);
+                            const result = await DB.saveLogoOnly(dataUrl, this.userEmail, this.userPassword);
+                            if (result.status === "success") {
+                                this.config.logoHeader = dataUrl;
+                                this.fetchData();
+                            } else { appDialog.alert(result.message); }
+                        } catch (error) {
+                            appDialog.alert("Gagal memproses logo: " + (error && error.message ? error.message : error));
+                        } finally { this.isLoading = false; }
+                    },
+
+                    async removeLogo() {
+                        if (!await appDialog.confirm("Hapus logo header? Teks cadangan akan tampil kembali.")) return;
+                        this.isLoading = true;
+                        try {
+                            const result = await DB.saveLogoOnly("", this.userEmail, this.userPassword);
+                            if (result.status === "success") {
+                                this.config.logoHeader = "";
+                                this.fetchData();
+                            } else { appDialog.alert(result.message); }
+                        } catch (error) { appDialog.alert("Gagal menghapus logo."); }
                         finally { this.isLoading = false; }
                     },
 

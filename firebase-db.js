@@ -204,7 +204,7 @@ const DB = {
       heroKicker: "GENERUS KULON PROGO", heroTitle: "GenAwards", heroDesc: "Pengajian Akhir Tahun 2026",
       excludeBlue: "", excludePink: "", includeBlue: "", includePink: "",
       dataVersion: 0, showRundown: true, showOverthink: false, showKesan: true, showJuri: false, showGrup: true,
-      bukaGelang: false,
+      bukaGelang: false, logoHeader: "",
       shuffleMode: "BY_MEMBER_COUNT", targetGroupCount: 0
     };
 
@@ -232,6 +232,7 @@ const DB = {
         showJuri: c.Show_Juri === true || c.Show_Juri === "true",
         showGrup: c.Show_Grup !== false && c.Show_Grup !== "false",
         bukaGelang: c.Buka_Gelang === true || c.Buka_Gelang === "true",
+        logoHeader: c.Logo_Header || "",
         judulAnon: c.Judul_Anon || "Anonymous For You",
         deskripsiAnon: c.Deskripsi_Anon || "Tulis pesan anonim buat siapapun, pastikan isi untuk siapa dan kelompok mana",
         judulKesan: c.Judul_Kesan || "Kesan Pesan Anonim",
@@ -1011,6 +1012,39 @@ const DB = {
 
       const newVer = await this._updateDataVersionAndReturn();
       return { status: "success", message: "Subjudul berhasil diperbarui!", dataVersion: newVer };
+    } catch (error) {
+      return { status: "error", message: error.toString() };
+    }
+  },
+
+  // Simpan / hapus logo header (data URL). Dibatasi agar node Config tidak membengkak.
+  async saveLogoOnly(logoDataUrl, email, password) {
+    try {
+      const user = await this._verifyCredentials(email, password);
+      if (!user || user.Role !== "admin") {
+        return { status: "error", message: "Unauthorized" };
+      }
+
+      const value = typeof logoDataUrl === "string" ? logoDataUrl : "";
+      if (value.length > 900000) {
+        return { status: "error", message: "Logo terlalu besar. Gunakan SVG atau gambar yang lebih kecil." };
+      }
+
+      const snapshot = await database.ref('Config').once('value');
+      const data = snapshot.val() || {};
+      const configKey = Object.keys(data)[0];
+
+      if (configKey) {
+        if (value) await database.ref(`Config/${configKey}/Logo_Header`).set(value);
+        else await database.ref(`Config/${configKey}/Logo_Header`).remove();
+      }
+
+      const newVer = await this._updateDataVersionAndReturn();
+      return {
+        status: "success",
+        message: value ? "Logo header berhasil diperbarui!" : "Logo header dihapus.",
+        dataVersion: newVer
+      };
     } catch (error) {
       return { status: "error", message: error.toString() };
     }
