@@ -26,7 +26,8 @@
         <!-- Firebase Config & DB Service -->
         <script src="firebase-config.js?v=20261212c"></script>
         <script src="firebase-db.js?v=20261214c"></script>
-        <script src="firestore-anon.js?v=20261213a"></script>
+        <script src="firestore-anon.js?v=20261214a"></script>
+        <script src="firestore-kesan.js?v=20261214a"></script>
         <script src="instant-config.js?v=20261212e"></script>
 <script src="quiz-config.js?v=20261213a"></script>
         <script src="denah-peta.js?v=20261213b"></script>
@@ -1962,6 +1963,16 @@
                                 Next
                             </button>
                         </div>
+
+                        <button
+                            x-show="anonHasOlder && _usingFirestoreAnon()"
+                            @click="loadOlderAnon()"
+                            :disabled="isLoading"
+                            class="w-full rounded-2xl border border-gray-100 bg-white py-2.5 text-[11px] font-bold text-gray-500 shadow-sm disabled:opacity-50"
+                            type="button"
+                        >
+                            Muat pesan lebih lama
+                        </button>
                     </section>
                 </div>
 
@@ -2161,6 +2172,16 @@
                                 Next
                             </button>
                         </div>
+
+                        <button
+                            x-show="kesanHasOlder && _usingFirestoreKesan()"
+                            @click="loadOlderKesan()"
+                            :disabled="isLoading"
+                            class="w-full rounded-2xl border border-gray-100 bg-white py-2.5 text-[11px] font-bold text-gray-500 shadow-sm disabled:opacity-50"
+                            type="button"
+                        >
+                            Muat kesan lebih lama
+                        </button>
                     </section>
                 </div>
 
@@ -3401,7 +3422,7 @@
                                 <h2 class="text-base sm:text-lg font-black text-white truncate" x-text="masak.config.judul || 'Pembagian Menu Masak'"></h2>
                             </div>
                         </div>
-                        <span class="text-[9px] font-black text-gray-600 shrink-0 select-none" title="Versi tampilan">v38</span>
+                        <span class="text-[9px] font-black text-gray-600 shrink-0 select-none" title="Versi tampilan">v39</span>
                     </div>
 
                     <!-- Belum ada menu -->
@@ -3642,12 +3663,14 @@
                     anonSearch: "",
                     anonSort: "newest",
                     anonPage: 1,
+                    anonHasOlder: false,
                     anonCieBusy: {},
                     showAnonSuccess: false,
                     selectedAnonShare: null,
 
                     kesanForm: { message: "" },
                     kesanMessages: [],
+                    kesanHasOlder: false,
                     kesanSearch: "",
                     kesanSort: "newest",
                     kesanPage: 1,
@@ -3804,6 +3827,15 @@
                         this._startRundownClock();
                         // Pesan anonim memakai Firestore (bila aktif) hanya saat tabnya dibuka.
                         try { this.$watch("currentTab", (tab) => this._onTabChange(tab)); } catch (e) { /* diabaikan */ }
+                        // Kuota Firestore habis di tengah acara: kembali ke RTDB tanpa memblokir peserta.
+                        try {
+                            if (typeof FSAnon !== "undefined" && FSAnon) {
+                                FSAnon.onDisable = () => { if (this.isAdmin) this.fetchData(); };
+                            }
+                            if (typeof FSKesan !== "undefined" && FSKesan) {
+                                FSKesan.onDisable = () => { if (this.isAdmin) this.fetchData(); };
+                            }
+                        } catch (e) { /* diabaikan */ }
                         this.loadDaftarAkun();
 
                         // App Instan: dengarkan pesan "tutup" dari iframe.
@@ -3926,7 +3958,8 @@
                         setIfChanged("ovtReviewMap", data.ovtReviewMap, {});
                         // Saat Firestore aktif, daftar anon dikelola FSAnon (bukan RTDB).
                         if (!this._usingFirestoreAnon()) setIfChanged("anonMessages", data.anonMessages, []);
-                        setIfChanged("kesanMessages", data.kesanMessages, []);
+                        // Idem untuk kesan yang dibaca admin.
+                        if (!this._usingFirestoreKesan()) setIfChanged("kesanMessages", data.kesanMessages, []);
                         setIfChanged("kriteriaJuri", data.kriteriaJuri, []);
                         setIfChanged("skorGrup", data.skorGrup, {});
                         setIfChanged("skorGrupDetail", data.skorGrupDetail, {});
@@ -3993,6 +4026,9 @@
                                 this.passwordInput = "";
                                 this.fetchData();
                                 this.loadDaftarAkun();
+                                // Admin yang sedang di tab Anon/Kesan: mulai ulang tampilan admin.
+                                if (this.currentTab === "anon") this._startFirestoreAnon();
+                                if (this.currentTab === "kesan") this._startFirestoreKesan();
                             } else {
                                 appDialog.alert("Email atau Password salah!");
                             }
@@ -4069,9 +4105,26 @@
                         return this._usingFirestoreAnon() ? FSAnon : DB;
                     },
 
+                    _usingFirestoreKesan() {
+                        return typeof FSKesan !== "undefined" && FSKesan.active === true;
+                    },
+
+                    _kesanBackend() {
+                        return this._usingFirestoreKesan() ? FSKesan : DB;
+                    },
+
                     _onTabChange(tab) {
-                        if (tab === "anon") { this._startFirestoreAnon(); return; }
-                        if (typeof FSAnon !== "undefined" && FSAnon.stopSync) FSAnon.stopSync();
+                        if (tab === "anon") { this._startFirestoreAnon(); }
+                        else if (typeof FSAnon !== "undefined" && FSAnon.stopSync) FSAnon.stopSync();
+
+                        // Kesan dibaca hanya oleh admin; peserta hanya mengirim.
+                        if (tab === "kesan") {
+                            if (typeof FSKesan !== "undefined" && FSKesan.init) {
+                                FSKesan.init().then((ok) => { if (ok && this.isAdmin) this._startFirestoreKesan(); });
+                            }
+                        } else if (typeof FSKesan !== "undefined" && FSKesan.stopSync) {
+                            FSKesan.stopSync();
+                        }
                     },
 
                     async _startFirestoreAnon() {
@@ -4093,14 +4146,63 @@
                         }
                     },
 
+                    async _startFirestoreKesan() {
+                        if (!this.isAdmin) return;
+                        if (typeof FSKesan === "undefined" || !FSKesan.startSync) return;
+                        if (this._fsKesanStarting) return;
+                        this._fsKesanStarting = true;
+                        try {
+                            const ok = await FSKesan.init();
+                            if (!ok) return;
+                            const mig = await FSKesan.migrateFromRTDB(DB);
+                            if (mig && mig.migrated) console.info("[FSKesan] kesan lama dipindahkan:", mig.migrated);
+                            await FSKesan.startSync((list) => this._applyFirestoreKesan(list));
+                        } catch (e) {
+                            console.warn("[FSKesan] gagal memulai:", e && e.message);
+                        } finally {
+                            this._fsKesanStarting = false;
+                        }
+                    },
+
                     _applyFirestoreAnon(list) {
                         const rows = this.isAdmin ? list : (list || []).filter(item => !item.hidden);
                         this.anonMessages = rows;
+                        this.anonHasOlder = typeof FSAnon !== "undefined" && FSAnon.hasOlder === true;
+                    },
+
+                    _applyFirestoreKesan(list) {
+                        this.kesanMessages = list || [];
+                        this.kesanHasOlder = typeof FSKesan !== "undefined" && FSKesan.hasOlder === true;
                     },
 
                     async _refreshAnonList() {
                         if (this._usingFirestoreAnon()) await FSAnon.refreshNow();
                         else await this.fetchData();
+                    },
+
+                    async _refreshKesanList() {
+                        if (this._usingFirestoreKesan()) await FSKesan.refreshNow();
+                        else await this.fetchData();
+                    },
+
+                    async loadOlderAnon() {
+                        if (!this._usingFirestoreAnon() || this.isLoading) return;
+                        this.isLoading = true;
+                        try {
+                            await FSAnon.loadOlder();
+                            this.anonHasOlder = FSAnon.hasOlder === true;
+                        } catch (e) { /* diabaikan */ }
+                        finally { this.isLoading = false; }
+                    },
+
+                    async loadOlderKesan() {
+                        if (!this._usingFirestoreKesan() || this.isLoading) return;
+                        this.isLoading = true;
+                        try {
+                            await FSKesan.loadOlder();
+                            this.kesanHasOlder = FSKesan.hasOlder === true;
+                        } catch (e) { /* diabaikan */ }
+                        finally { this.isLoading = false; }
                     },
 
                     // ========== ANON MESSAGES ==========
@@ -4191,9 +4293,9 @@
                         if (!await appDialog.confirm("Hapus kesan ini?")) return;
                         this.isLoading = true;
                         try {
-                            const result = await DB.deleteKesanMessage(messageId, this.userEmail, this.userPassword);
+                            const result = await this._kesanBackend().deleteKesanMessage(messageId, this.userEmail, this.userPassword);
                             appDialog.alert(result.message);
-                            if (result.status === "success") this.fetchData();
+                            if (result.status === "success") this._refreshKesanList();
                         } catch (e) { appDialog.alert("Gagal menghapus."); }
                         finally { this.isLoading = false; }
                     },
@@ -4205,14 +4307,20 @@
                         if (message.length < 50) { appDialog.alert("Pesan wajib minimal 50 karakter. Sekarang baru " + message.length + " karakter, kurang " + (50 - message.length) + " lagi."); return; }
                         this.isLoading = true;
                         try {
-                            const result = await DB.submitKesanMessage({ message, clientId: this.clientId });
+                            // Pastikan tujuan penyimpanan sudah diketahui (Firestore/RTDB).
+                            if (typeof FSKesan !== "undefined" && FSKesan.init && !FSKesan.active) {
+                                try { await FSKesan.init(); } catch (e) { /* pakai RTDB */ }
+                            }
+                            const backend = this._kesanBackend();
+                            const result = await backend.submitKesanMessage({ message, clientId: this.clientId });
                             if (result.status === "success") {
                                 this.setSubmitCooldown("kesan", "kesan_submit_cooldown_until", result.cooldownUntil || Date.now() + 60000);
                                 this.kesanForm = { message: "" };
                                 localStorage.removeItem("kesan_draft");
                                 this.showKesanSuccess = true;
                                 this.kesanPage = 1;
-                                await this.fetchData();
+                                if (backend === FSKesan) { if (this.isAdmin) await FSKesan.refreshNow(); }
+                                else { await this.fetchData(); }
                             } else {
                                 if (result.cooldownUntil) this.setSubmitCooldown("kesan", "kesan_submit_cooldown_until", result.cooldownUntil);
                                 appDialog.alert(result.message);
@@ -4228,7 +4336,7 @@
                         const oldValue = !!item.favorite;
                         item.favorite = !oldValue;
                         try {
-                            const result = await DB.favoriteKesanMessage(messageId, item.favorite, this.userEmail, this.userPassword);
+                            const result = await this._kesanBackend().favoriteKesanMessage(messageId, item.favorite, this.userEmail, this.userPassword);
                             if (result.status !== "success") { item.favorite = oldValue; appDialog.alert(result.message); }
                         } catch (e) { item.favorite = oldValue; appDialog.alert("Gagal memperbarui favorite."); }
                     },
@@ -4712,8 +4820,8 @@
                         if (!await appDialog.confirm("KONFIRMASI! Tindakan ini tidak bisa dibatalkan. Hapus semua pesan kesan?")) return;
                         this.isLoading = true;
                         try {
-                            const result = await DB.clearAllKesanMessages(this.userEmail, this.userPassword);
-                            if (result.status === "success") this.fetchData();
+                            const result = await this._kesanBackend().clearAllKesanMessages(this.userEmail, this.userPassword);
+                            if (result.status === "success") this._refreshKesanList();
                             else { appDialog.alert(result.message); }
                         } catch (error) { appDialog.alert("Gagal menghapus semua pesan kesan."); }
                         finally { this.isLoading = false; }

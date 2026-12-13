@@ -18,18 +18,26 @@ const FSAnon = {
   COOLDOWN_SUBMIT_MS: 60 * 1000,
   MIN_LENGTH: 50,
   MAX_LENGTH: 1000,
-  POLL_MS: 10000,
-  MAX_ITEMS: 300,
+  POLL_MS: 30000,
+  EDIT_POLL_EVERY: 2,
+  INITIAL_LIMIT: 60,
+  PAGE_SIZE: 60,
   READY_KEY: 'pat_fs_anon_ready',
 
   db: null,
   active: false,
+  hasOlder: false,
+  onDisable: null,
 
   _initPromise: null,
   _scriptPromise: null,
   _pollTimer: null,
   _pollBusy: false,
+  _loadingOlder: false,
   _visibilityBound: false,
+  _loaded: false,
+  _pollCount: 0,
+  _oldestTs: 0,
   _sinceTs: 0,
   _sinceEdit: 0,
   _items: new Map(),
@@ -121,26 +129,90 @@ const FSAnon = {
     return true;
   },
 
+  _refreshOldest() {
+    let oldest = 0;
+    this._items.forEach(item => {
+      if (!oldest || item.timestamp < oldest) oldest = item.timestamp;
+    });
+    this._oldestTs = oldest;
+  },
+
+  _isFatal(e) {
+    const code = (e && e.code ? e.code : '') + '';
+    return code === 'resource-exhausted' || code === 'permission-denied';
+  },
+
+  // Kuota habis / rules menolak: kembalikan aplikasi ke RTDB supaya
+  // pengguna tidak terblokir di tengah acara.
+  _disable(e) {
+    if (!this.active) return;
+    this.active = false;
+    this._loaded = false;
+    if (this._pollTimer) {
+      clearInterval(this._pollTimer);
+      this._pollTimer = null;
+    }
+    try { sessionStorage.removeItem(this.READY_KEY); } catch (err) { /* diabaikan */ }
+    console.warn('[FSAnon] dinonaktifkan, kembali ke RTDB:', e && e.message);
+    if (typeof this.onDisable === 'function') {
+      try { this.onDisable(e); } catch (err) { /* diabaikan */ }
+    }
+  },
+
   // -------- SINKRONISASI --------
   async startSync(onUpdate) {
     this._onUpdate = onUpdate;
     const ok = await this.init();
     if (!ok) return false;
-    try {
-      const snap = await this.db.collection(this.COL)
-        .orderBy('timestamp', 'desc')
-        .limit(this.MAX_ITEMS)
-        .get();
-      this._items = new Map();
-      this._sinceTs = 0;
-      this._sinceEdit = Date.now();
-      snap.forEach(doc => this._applyDoc(doc));
-      this._emit();
-    } catch (e) {
-      console.warn('[FSAnon] gagal memuat pesan:', e && e.message);
+    if (!this._loaded) {
+      try {
+        // Hanya pesan terbaru yang diunduh. Sisanya lewat tombol "muat lebih lama".
+        const snap = await this.db.collection(this.COL)
+          .orderBy('timestamp', 'desc')
+          .limit(this.INITIAL_LIMIT)
+          .get();
+        this._items = new Map();
+        this._pollCount = 0;
+        this._sinceTs = 0;
+        this._sinceEdit = Date.now();
+        this._oldestTs = 0;
+        this.hasOlder = snap.size >= this.INITIAL_LIMIT;
+        snap.forEach(doc => this._applyDoc(doc));
+        this._loaded = true;
+        this._refreshOldest();
+        this._emit();
+      } catch (e) {
+        console.warn('[FSAnon] gagal memuat pesan:', e && e.message);
+        if (this._isFatal(e)) { this._disable(e); return false; }
+      }
+    } else {
+      // Daftar sudah ada di memori (baru pindah tab): cukup ambil selisih.
+      await this._poll(true);
     }
     this._startPolling();
     return true;
+  },
+
+  // Muat satu halaman pesan yang lebih lama.
+  async loadOlder() {
+    if (!this.active || !this.hasOlder || this._loadingOlder) return 0;
+    this._loadingOlder = true;
+    try {
+      const base = this.db.collection(this.COL).orderBy('timestamp', 'desc');
+      const query = this._oldestTs ? base.startAfter(this._oldestTs).limit(this.PAGE_SIZE) : base.limit(this.PAGE_SIZE);
+      const snap = await query.get();
+      let added = 0;
+      snap.forEach(doc => { if (this._applyDoc(doc)) added++; });
+      this.hasOlder = snap.size >= this.PAGE_SIZE;
+      this._refreshOldest();
+      if (added) this._emit();
+      return added;
+    } catch (e) {
+      if (this._isFatal(e)) this._disable(e);
+      return 0;
+    } finally {
+      this._loadingOlder = false;
+    }
   },
 
   stopSync() {
@@ -169,21 +241,29 @@ const FSAnon = {
     this._pollBusy = true;
     let changed = false;
     try {
-      // Pesan baru
-      const fresh = await this.db.collection(this.COL)
-        .where('timestamp', '>', this._sinceTs)
-        .limit(100)
-        .get();
-      fresh.forEach(doc => { if (this._applyDoc(doc)) changed = true; });
+      // Pesan baru. Kalau tertinggal banyak (mis. baru buka tab), ulangi
+      // beberapa putaran supaya cepat menyusul.
+      for (let round = 0; round < 4; round++) {
+        const fresh = await this.db.collection(this.COL)
+          .where('timestamp', '>', this._sinceTs)
+          .limit(100)
+          .get();
+        fresh.forEach(doc => { if (this._applyDoc(doc)) changed = true; });
+        if (fresh.size < 100) break;
+      }
 
-      // Pesan lama yang diubah (disembunyikan, diedit, dihapus, auw berubah)
-      const edited = await this.db.collection(this.COL)
-        .where('editedAt', '>', this._sinceEdit)
-        .limit(100)
-        .get();
-      edited.forEach(doc => { if (this._applyDoc(doc)) changed = true; });
+      // Pesan lama yang diubah (disembunyikan, diedit, dihapus, auw berubah).
+      // Tidak perlu secepat pesan baru: cukup tiap dua putaran.
+      this._pollCount += 1;
+      if (force || this._pollCount % this.EDIT_POLL_EVERY === 0) {
+        const edited = await this.db.collection(this.COL)
+          .where('editedAt', '>', this._sinceEdit)
+          .limit(100)
+          .get();
+        edited.forEach(doc => { if (this._applyDoc(doc)) changed = true; });
+      }
     } catch (e) {
-      /* diamkan: koneksi bisa putus sesaat */
+      if (this._isFatal(e)) this._disable(e);
     } finally {
       this._pollBusy = false;
     }
@@ -257,6 +337,7 @@ const FSAnon = {
         cooldownUntil: now + this.COOLDOWN_SUBMIT_MS
       };
     } catch (error) {
+      if (this._isFatal(error)) this._disable(error);
       return {
         status: 'error',
         message: error.message || 'Gagal mengirim pesan.',
@@ -310,6 +391,7 @@ const FSAnon = {
         cooldownUntil: now + this.COOLDOWN_CIE_MS
       };
     } catch (error) {
+      if (this._isFatal(error)) this._disable(error);
       return {
         status: 'error',
         message: error.message || 'Gagal menambahkan auw.',

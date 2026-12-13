@@ -64,6 +64,41 @@ service cloud.firestore {
       allow read, write: if true;
     }
 
+    // ---------- KESAN & PESAN ----------
+    match /kesan_messages/{msgId} {
+      allow read: if true;
+
+      // Kirim kesan baru: bentuk field tetap, panjang pesan dibatasi.
+      allow create: if
+        request.resource.data.keys().hasOnly([
+          'timestamp', 'message', 'clientId', 'favorite', 'deleted', 'editedAt'
+        ]) &&
+        request.resource.data.timestamp is number &&
+        request.resource.data.message is string &&
+        request.resource.data.message.size() >= 50 &&
+        request.resource.data.message.size() <= 4000 &&
+        request.resource.data.favorite == false &&
+        request.resource.data.deleted == false;
+
+      // Ubah pesan: hanya favorite atau hapus (soft delete).
+      allow update: if
+        (
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['favorite', 'editedAt']) &&
+          request.resource.data.favorite is bool
+        ) ||
+        (
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['deleted', 'editedAt']) &&
+          request.resource.data.deleted == true
+        );
+
+      allow delete: if true;
+    }
+
+    // Penanda cooldown kirim kesan per perangkat (1 dokumen).
+    match /kesan_senders/{clientId} {
+      allow read, write: if true;
+    }
+
     // Selain koleksi di atas: tolak semua.
     match /{document=**} {
       allow read, write: if false;
