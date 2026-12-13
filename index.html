@@ -2663,11 +2663,12 @@
                                         </div>
                                         <p class="text-[11px] text-gray-600" x-text="'Juara: ' + (quizResult.mapped.length ? quizResult.mapped.map(g => 'Grup ' + _numGroup(g)).join(', ') : '—')"></p>
                                         <p x-show="quizResult.unmatched.length" class="text-[10px] font-bold text-amber-600" x-text="'Tidak dikenali: ' + quizResult.unmatched.join(', ')"></p>
-                                        <button @click="applyQuizResult()" :disabled="!quizResult.mapped.length || masakLoading || quizResult.applied === _quizResultKey()" class="masak-btn masak-btn-primary w-full !py-2 !text-[11px]" x-text="quizResult.applied === _quizResultKey() ? 'Pemenang sudah dipakai' : 'Konfirmasi jadi pemenang'"></button>
+                                        <p x-show="quizResult.saving" class="text-[10px] font-bold text-gray-500">Menyimpan pemenang...</p>
+                                        <p x-show="quizResult.note" class="text-[10px] font-bold" :class="quizResult.noteKind === 'ok' ? 'text-emerald-600' : 'text-amber-600'" x-text="quizResult.note"></p>
                                     </div>
                                 </template>
                                 <p x-show="quizResult.error" class="text-[10px] font-bold text-amber-600" x-text="quizResult.error"></p>
-                                <p class="text-[10px] text-gray-400">Diambil dari aplikasi Kuis. Nama juara di kuis harus memuat nomor grup (mis. "Grup 5" atau "5").</p>
+                                <p class="text-[10px] text-gray-400">Tersimpan otomatis sebagai pemenang (tanpa konfirmasi). Nama juara di kuis harus memuat nomor grup (mis. "Grup 5" atau "5").</p>
                             </div>
 
                             <div class="space-y-1.5 border-t border-gray-200 pt-3">
@@ -3482,7 +3483,7 @@
                                 <h2 class="text-base sm:text-lg font-black text-white truncate" x-text="masak.config.judul || 'Pembagian Menu Masak'"></h2>
                             </div>
                         </div>
-                        <span class="text-[9px] font-black text-gray-600 shrink-0 select-none" title="Versi tampilan">v41</span>
+                        <span class="text-[9px] font-black text-gray-600 shrink-0 select-none" title="Versi tampilan">v42</span>
                     </div>
 
                     <!-- Belum ada menu -->
@@ -3754,7 +3755,7 @@
                     masakEditUid: 0,
                     masakLoading: false,
                     // Hasil kuis (Quizzly) untuk mengisi pemenang otomatis.
-                    quizResult: { loading: false, error: "", item: null, mapped: [], unmatched: [], applied: "" },
+                    quizResult: { loading: false, error: "", item: null, mapped: [], unmatched: [], applied: "", note: "", noteKind: "ok", saving: false },
                     masakSpinnerGroup: "",
                     masakSpinning: false,
                     masakSpinResult: null,
@@ -3913,6 +3914,8 @@
                         if (this.quizUrl) {
                             this._quizMsgHandler = (event) => this._handleQuizMessage(event);
                             window.addEventListener("message", this._quizMsgHandler);
+                            // Pemenang kuis diperiksa berkala tanpa perlu klik.
+                            this._startQuizWatch();
                         }
 
                         // Dibuka dari link share (?instan_foto=<id>): langsung
@@ -4016,6 +4019,8 @@
                                 this._applyRemoteData(result.data);
                                 this.lastSyncAt = Date.now();
                                 this.pendingRefresh = false;
+                                // Admin: cek pemenang kuis terbaru (tanpa klik).
+                                if (this.isAdmin) this.fetchQuizResult();
                             } else if (isManualClick) {
                                 appDialog.alert("Gagal sinkronisasi: " + (result.message || "Unknown error"));
                             }
@@ -6250,6 +6255,8 @@
                         this._syncMasakEditFromServer(true);
                         // Papan yang baru dibuka saat spinner sudah berjalan langsung ikut.
                         this._pollMasakLive(true);
+                        // Sekalian pastikan pemenang kuis sudah terisi.
+                        this.fetchQuizResult();
                     },
                     openSettingsTab() {
                         this.currentTab = 'setting';
@@ -6272,6 +6279,7 @@
                         this.masakSpinnerGroup = '';
                         this.currentTab = 'setting';
                         this._syncMasakEditFromServer(true);
+                        this.fetchQuizResult();
                         setTimeout(() => {
                             const el = document.querySelector('.masak-settings-block');
                             if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -6324,6 +6332,10 @@
                     async fetchQuizResult(manual = false) {
                         if (!this.isAdmin) return;
                         if (this.quizResult.loading) return;
+                        // Pemeriksaan otomatis dijeda sebentar supaya tidak
+                        // menembak server kuis berulang-ulang.
+                        if (!manual && this._quizLastFetch && Date.now() - this._quizLastFetch < 15000) return;
+                        this._quizLastFetch = Date.now();
                         const base = this._quizApiBase();
                         if (!base) { this.quizResult.error = "URL aplikasi Kuis belum diatur."; return; }
                         this.quizResult.loading = true;
@@ -6366,6 +6378,8 @@
                             let applied = "";
                             try { applied = localStorage.getItem("masak_quiz_applied_v1") || ""; } catch (e) { applied = ""; }
                             this.quizResult.applied = applied === key ? key : "";
+                            // Langsung simpan sebagai pemenang; tanpa konfirmasi.
+                            await this._autoApplyQuizResult(manual);
                         } catch (e) {
                             const aborted = e && e.name === "AbortError";
                             this.quizResult.error = aborted
@@ -6376,43 +6390,89 @@
                             this.quizResult.loading = false;
                         }
                     },
-                    // Admin cukup klik konfirmasi: isi pemenang dari hasil kuis
-                    // lalu simpan pengaturan menu.
-                    async applyQuizResult() {
+                    // Pemeriksa berkala hasil kuis: admin tidak perlu menekan apa pun.
+                    _startQuizWatch() {
+                        if (this._quizWatchStarted) return;
+                        this._quizWatchStarted = true;
+                        this._quizWatchTimer = setInterval(() => {
+                            if (typeof document !== "undefined" && document.visibilityState === "hidden") return;
+                            if (!this.isAdmin) return;
+                            this.fetchQuizResult();
+                        }, 90000);
+                        const wake = () => { if (this.isAdmin) this.fetchQuizResult(); };
+                        if (typeof window !== "undefined") {
+                            window.addEventListener("focus", wake);
+                            window.addEventListener("pageshow", wake);
+                            window.addEventListener("online", wake);
+                        }
+                        if (typeof document !== "undefined") {
+                            document.addEventListener("visibilitychange", () => {
+                                if (document.visibilityState === "visible") wake();
+                            });
+                        }
+                    },
+                    // Simpan otomatis: tanpa konfirmasi. Hanya berjalan bila
+                    // hasil kuis baru, grupnya dikenali, dan pembagian belum mulai.
+                    async _autoApplyQuizResult(force = false) {
                         if (!this.isAdmin) return;
+                        // Jangan menimpa saat admin sedang mengetik di pengaturan.
+                        const active = typeof document !== "undefined" ? document.activeElement : null;
+                        if (active && active.closest && active.closest(".masak-settings-block")) return;
+                        const item = this.quizResult.item;
                         const mapped = this.quizResult.mapped || [];
-                        if (!mapped.length) {
-                            appDialog.alert("Nama juara di kuis tidak cocok dengan grup mana pun. Isi nomor grup secara manual.");
+                        if (!item || !mapped.length) return;
+                        // Hasil lama (bukan dari acara ini) tidak disimpan sendiri;
+                        // admin masih bisa memakainya lewat "Ambil hasil".
+                        const played = new Date(item.playedAt || 0).getTime();
+                        if (!force && played && Date.now() - played > 6 * 60 * 60 * 1000) {
+                            this.quizResult.note = "Hasil kuis terakhir sudah lama (" + this._quizTime(item.playedAt) + "). Tekan \"Ambil hasil\" kalau tetap mau dipakai.";
+                            this.quizResult.noteKind = "warn";
+                            return;
+                        }
+                        const key = this._quizResultKey();
+                        if (this.quizResult.applied === key) {
+                            this.quizResult.note = "Sudah tersimpan otomatis.";
+                            this.quizResult.noteKind = "ok";
                             return;
                         }
                         if (this.masakAssignedCount > 0) {
-                            appDialog.alert('Pembagian menu sudah berjalan. Klik "Reset Pembagian" dulu sebelum mengganti daftar pemenang.');
+                            this.quizResult.note = 'Pembagian menu sudah berjalan. Klik "Reset Pembagian" dulu agar hasil kuis bisa dipakai.';
+                            this.quizResult.noteKind = "warn";
                             return;
                         }
                         if (!this.masakEdit.menus.length) {
-                            appDialog.alert("Isi daftar menu dulu sebelum menetapkan pemenang.");
+                            this.quizResult.note = "Isi daftar menu dulu; pemenang akan tersimpan otomatis setelahnya.";
+                            this.quizResult.noteKind = "warn";
                             return;
                         }
                         const currentNames = (this.masak.pemenang || []).map(p => p.grup).slice().sort().join(",");
                         const nextNames = mapped.slice().sort().join(",");
-                        if (currentNames && currentNames !== nextNames) {
-                            const ok = await appDialog.confirm(
-                                "Daftar pemenang sekarang akan diganti dengan hasil kuis: " +
-                                mapped.map(g => "Grup " + this._numGroup(g)).join(", ") + ". Lanjutkan?",
-                                { okText: "Ya, ganti" }
-                            );
-                            if (!ok) return;
+                        if (currentNames === nextNames) {
+                            this._markQuizApplied(key);
+                            this.quizResult.note = "Sudah tersimpan otomatis.";
+                            this.quizResult.noteKind = "ok";
+                            return;
                         }
-                        this.masakEdit.pemenangText = mapped.map(g => this._numGroup(g)).filter(n => n !== 999999).join(", ");
-                        const result = await this.saveMasakSetupAction();
+                        const numbers = mapped.map(g => this._numGroup(g)).filter(n => n !== 999999).join(", ");
+                        this.quizResult.saving = true;
+                        this.quizResult.note = "";
+                        this.masakEdit.pemenangText = numbers;
+                        const result = await this.saveMasakSetupAction(true);
+                        this.quizResult.saving = false;
                         if (result && result.status === "success") {
-                            const key = this._quizResultKey();
-                            try { localStorage.setItem("masak_quiz_applied_v1", key); } catch (e) { /* abaikan */ }
-                            this.quizResult.applied = key;
-                            this._syncMasakEditFromServer(true);
+                            this._markQuizApplied(key);
+                            this.quizResult.noteKind = "ok";
+                            this.quizResult.note = "Tersimpan otomatis: " + mapped.map(g => "Grup " + this._numGroup(g)).join(", ") + ".";
+                        } else {
+                            this.quizResult.noteKind = "warn";
+                            this.quizResult.note = (result && result.message) ? result.message : "Gagal menyimpan pemenang otomatis.";
                         }
                     },
-                    async saveMasakSetupAction() {
+                    _markQuizApplied(key) {
+                        try { localStorage.setItem("masak_quiz_applied_v1", key); } catch (e) { /* abaikan */ }
+                        this.quizResult.applied = key;
+                    },
+                    async saveMasakSetupAction(silent = false) {
                         if (!this.masakEdit.menus.length) { appDialog.alert('Minimal satu menu harus diisi.'); return; }
                         const payload = {
                             aktif: this.masakEdit.aktif,
@@ -6430,13 +6490,13 @@
                             if (result.status === 'success') {
                                 if (result.data) this.masak = result.data;
                                 this._syncMasakEditFromServer(true);
-                                appDialog.alert(result.message);
-                            } else {
+                                if (!silent) appDialog.alert(result.message);
+                            } else if (!silent) {
                                 appDialog.alert(result.message);
                             }
                             return result;
                         } catch (e) {
-                            appDialog.alert('Gagal menyimpan pengaturan menu.');
+                            if (!silent) appDialog.alert('Gagal menyimpan pengaturan menu.');
                             return { status: 'error', message: 'Gagal menyimpan pengaturan menu.' };
                         } finally {
                             this.masakLoading = false;
