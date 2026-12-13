@@ -10,11 +10,22 @@ const DB = {
   KESAN_MESSAGE_MIN_LENGTH: 50,
   ANON_CIE_COOLDOWN_MS: 5 * 60 * 1000,
   SUBMIT_MESSAGE_COOLDOWN_MS: 60 * 1000,
+  AUTH_CACHE_MS: 10 * 60 * 1000,
+
+  // Cache hasil verifikasi akun selama beberapa menit, supaya refresh
+  // admin/juri tidak membaca ulang Akun_Pengguna setiap kali.
+  _authCache: new Map(),
+  _configKeyCache: null,
 
   // Node yang diunduh halaman publik. Sengaja tidak mengambil seluruh root:
   // Anon_Cie_Log dan Anon_Cie_Cooldown hanyalah log internal yang terus
   // tumbuh dan tidak pernah ditampilkan, jadi tidak perlu ikut ke tiap perangkat.
   PUBLIC_NODES: ['Hasil_Acak', 'Config', 'Rundown', 'Ovt_Soal', 'Ovt_Submit', 'Anon_Message', 'Kriteria_Juri', 'Skor_Juri'],
+
+  // Kanal versi ringan (±20 byte). Dipakai untuk cek & listener perubahan,
+  // supaya seluruh Config (termasuk logo) tidak ikut terbaca/terkirim.
+  VERSION_NODE: 'Meta/Version',
+
   ADMIN_EXTRA_NODES: ['Kesan_Message'],
 
   // Node penyimpanan pembagian menu. Saat dibuka lewat localhost / IP LAN,
@@ -90,7 +101,7 @@ const DB = {
   // -------- GET ALL APP DATA (PUBLIC) --------
   async getPublicData() {
     try {
-      const all = await this._loadNodes(this.PUBLIC_NODES);
+      const all = await this._loadNodes(this.PUBLIC_NODES.concat([this.VERSION_NODE]));
 
       return {
         status: "success",
@@ -110,7 +121,7 @@ const DB = {
         return { status: "error", message: "Unauthorized: Email atau Password Salah" };
       }
 
-      const all = await this._loadNodes(this.PUBLIC_NODES.concat(this.ADMIN_EXTRA_NODES));
+      const all = await this._loadNodes(this.PUBLIC_NODES.concat(this.ADMIN_EXTRA_NODES, [this.VERSION_NODE]));
 
       return {
         status: "success",
@@ -153,6 +164,11 @@ const DB = {
 
     // 2. Config
     const config = this._parseConfig(configArr);
+
+    // Versi data diambil dari node ringan Meta/Version; Config hanya cadangan
+    // untuk data lama yang belum punya node tersebut.
+    const versionNode = parseInt(all[this.VERSION_NODE], 10);
+    if (versionNode > 0) config.dataVersion = versionNode;
 
     // 3. Rundown
     const rundown = this._parseRundown(rundownArr);
@@ -423,16 +439,25 @@ const DB = {
 
   // -------- AUTHENTICATION --------
   async _verifyCredentials(email, password) {
-    const users = await this._once('Akun_Pengguna');
-    if (!users) return null;
-
     const emailStr = email.toString().trim().toLowerCase();
     const passStr = password.toString();
+    const cacheKey = emailStr + '\u0000' + passStr;
+
+    // Cache singkat: password/role jarang berubah, sedangkan refresh
+    // admin/juri sering. Tidak disimpan ke disk, hanya di memori tab ini.
+    try {
+      const cached = this._authCache.get(cacheKey);
+      if (cached && (Date.now() - cached.at) < this.AUTH_CACHE_MS) return cached.user;
+    } catch (e) { /* diabaikan */ }
+
+    const users = await this._once('Akun_Pengguna');
+    if (!users) return null;
 
     const userArr = Object.keys(users).map(k => users[k]);
     for (let user of userArr) {
       if (user.Email && user.Email.toString().trim().toLowerCase() === emailStr && 
           user.Password && user.Password.toString() === passStr) {
+        try { this._authCache.set(cacheKey, { user: user, at: Date.now() }); } catch (e) { /* diabaikan */ }
         return user;
       }
     }
@@ -474,6 +499,7 @@ const DB = {
 
   async updateAkun(index, data) {
     await this._set(`Akun_Pengguna/${index}`, data);
+    try { this._authCache.clear(); } catch (e) { /* diabaikan */ }
     return { status: "success" };
   },
 
@@ -980,9 +1006,7 @@ const DB = {
         return { status: "error", message: "Unauthorized" };
       }
 
-      const snapshot = await database.ref('Config').once('value');
-      const data = snapshot.val() || {};
-      let configKey = Object.keys(data)[0];
+      const configKey = await this._configKey();
 
       if (configKey) {
         await database.ref(`Config/${configKey}/Judul_Event`).set(title || "Acak Grup Event");
@@ -1002,9 +1026,7 @@ const DB = {
         return { status: "error", message: "Unauthorized" };
       }
 
-      const snapshot = await database.ref('Config').once('value');
-      const data = snapshot.val() || {};
-      let configKey = Object.keys(data)[0];
+      const configKey = await this._configKey();
 
       if (configKey) {
         await database.ref(`Config/${configKey}/Sub_Judul`).set(subtitle || "");
@@ -1030,9 +1052,7 @@ const DB = {
         return { status: "error", message: "Logo terlalu besar. Gunakan SVG atau gambar yang lebih kecil." };
       }
 
-      const snapshot = await database.ref('Config').once('value');
-      const data = snapshot.val() || {};
-      const configKey = Object.keys(data)[0];
+      const configKey = await this._configKey();
 
       if (configKey) {
         if (value) await database.ref(`Config/${configKey}/Logo_Header`).set(value);
@@ -1057,9 +1077,7 @@ const DB = {
         return { status: "error", message: "Unauthorized" };
       }
 
-      const snapshot = await database.ref('Config').once('value');
-      const data = snapshot.val() || {};
-      let configKey = Object.keys(data)[0];
+      const configKey = await this._configKey();
 
       if (configKey) {
         await database.ref(`Config/${configKey}`).update({
@@ -1083,9 +1101,7 @@ const DB = {
         return { status: "error", message: "Unauthorized" };
       }
 
-      const snapshot = await database.ref('Config').once('value');
-      const data = snapshot.val() || {};
-      let configKey = Object.keys(data)[0];
+      const configKey = await this._configKey();
 
       if (configKey) {
         const updates = {
@@ -1113,9 +1129,7 @@ const DB = {
         return { status: "error", message: "Unauthorized" };
       }
 
-      const snapshot = await database.ref('Config').once('value');
-      const data = snapshot.val() || {};
-      let configKey = Object.keys(data)[0];
+      const configKey = await this._configKey();
 
       if (configKey) {
         const updates = {
@@ -1139,9 +1153,7 @@ const DB = {
         return { status: "error", message: "Unauthorized" };
       }
 
-      const snapshot = await database.ref('Config').once('value');
-      const data = snapshot.val() || {};
-      let configKey = Object.keys(data)[0];
+      const configKey = await this._configKey();
 
       if (configKey) {
         const updates = {
@@ -1584,17 +1596,18 @@ const DB = {
         });
       });
 
-      // Baca key Config dulu supaya Hasil_Acak dan versi tersimpan dalam satu
+      // Key Config dipakai untuk menyimpan hasil acak + setelan dalam satu
       // tulisan atomik. Tidak ada jeda "Hasil_Acak kosong" dan peserta tidak
       // sempat melihat data setengah jadi.
-      const snapshot = await database.ref('Config').once('value');
-      const configData = snapshot.val() || {};
-      let configKey = Object.keys(configData)[0];
+      const configKey = await this._configKey();
 
       const newVer = Date.now();
       const updates = { Hasil_Acak: finalRows };
+      updates[this.VERSION_NODE] = newVer;
       if (configKey) {
-        updates[`Config/${configKey}`] = {
+        // Ditulis per field (bukan mengganti seluruh node Config) supaya logo,
+        // judul Anon/Kesan, dan setelan lain tidak ikut terhapus.
+        const configFields = {
           Total_Biru: totalBlue,
           Total_Pink: totalPink,
           Rule_Grup: targetPerGroup,
@@ -1613,6 +1626,9 @@ const DB = {
           Show_Grup: config.showGrup !== false,
           Buka_Gelang: config.bukaGelang === true
         };
+        Object.keys(configFields).forEach(field => {
+          updates[`Config/${configKey}/${field}`] = configFields[field];
+        });
       }
       await database.ref().update(updates);
 
@@ -1650,8 +1666,8 @@ const DB = {
       const updates = {};
       updates[`Hasil_Acak/${p1Key}/Grup_ID`] = p2Group;
       updates[`Hasil_Acak/${p2Key}/Grup_ID`] = p1Group;
-      const csnap = await database.ref('Config').once('value');
-      const ckey = Object.keys(csnap.val() || {})[0];
+      updates[this.VERSION_NODE] = newVer;
+      const ckey = await this._configKey();
       if (ckey) updates[`Config/${ckey}/Data_Version`] = newVer;
       await database.ref().update(updates);
 
@@ -1759,8 +1775,8 @@ const DB = {
 
       const newVer = Date.now();
       const updates = { Hasil_Acak: keyed };
-      const csnap = await database.ref('Config').once('value');
-      const ckey = Object.keys(csnap.val() || {})[0];
+      updates[this.VERSION_NODE] = newVer;
+      const ckey = await this._configKey();
       if (ckey) updates[`Config/${ckey}/Data_Version`] = newVer;
       await database.ref().update(updates);
 
@@ -1803,9 +1819,12 @@ const DB = {
     return isNaN(v) ? 0 : v;
   },
 
-  // Baca versi data saja (hanya ±600 byte), bukan seluruh database
+  // Baca versi data saja (hanya ±20 byte), bukan seluruh database
   async getDataVersion() {
     try {
+      const direct = parseInt(await this._once(this.VERSION_NODE), 10);
+      if (direct > 0) return direct;
+      // Cadangan: data lama yang belum menulis Meta/Version.
       const val = await this._once('Config');
       return this._readConfigVersion(val);
     } catch (e) {
@@ -1813,17 +1832,23 @@ const DB = {
     }
   },
 
-  // Pantau perubahan Config (termasuk Data_Version) secara realtime lewat WebSocket.
+  // Pantau perubahan versi secara realtime lewat WebSocket.
+  // Hanya node kecil Meta/Version yang diikuti, bukan seluruh Config.
   // Mengembalikan fungsi untuk menghentikan listener.
   watchDataVersion(onVersion) {
     try {
-      const ref = this._ref('Config');
+      const ref = this._ref(this.VERSION_NODE);
       const handler = (snapshot) => {
-        const v = this._readConfigVersion(snapshot.val());
-        if (v > 0) onVersion(v);
+        const v = parseInt(snapshot.val(), 10);
+        if (v > 0) { onVersion(v); return; }
+        // Cadangan sekali: node versi ringan belum ada (data lama).
+        this._once('Config').then(val => {
+          const legacy = this._readConfigVersion(val);
+          if (legacy > 0) onVersion(legacy);
+        }).catch(() => {});
       };
       ref.on('value', handler, () => {});
-      return () => ref.off('value', handler);
+      return () => { try { ref.off('value', handler); } catch (e) { /* diabaikan */ } };
     } catch (e) {
       return null;
     }
@@ -2362,13 +2387,41 @@ const DB = {
   },
 
   // -------- UTILITY --------
+  // Key node Config (biasanya "0"). Dibaca sekali lalu diingat, supaya
+  // penulisan versi tidak perlu mengunduh seluruh Config setiap kali.
+  async _configKey(force = false) {
+    if (!force && this._configKeyCache) return this._configKeyCache;
+    try {
+      if (typeof localStorage !== 'undefined') {
+        const saved = localStorage.getItem('pat_config_key');
+        if (saved && !force) { this._configKeyCache = saved; return saved; }
+      }
+    } catch (e) { /* diabaikan */ }
+    try {
+      const snapshot = await database.ref('Config').once('value');
+      const key = Object.keys(snapshot.val() || {})[0] || null;
+      this._configKeyCache = key;
+      try { if (key) localStorage.setItem('pat_config_key', key); } catch (e) { /* diabaikan */ }
+      return key;
+    } catch (e) {
+      return null;
+    }
+  },
+
   async _updateDataVersionAndReturn() {
     const ver = Date.now();
-    const snapshot = await database.ref('Config').once('value');
-    const data = snapshot.val() || {};
-    let configKey = Object.keys(data)[0];
-    if (configKey) {
-      await database.ref(`Config/${configKey}/Data_Version`).set(ver);
+    // Kanal utama: node kecil, tanpa membaca Config sama sekali.
+    const updates = { [this.VERSION_NODE]: ver };
+    const configKey = await this._configKey();
+    if (configKey) updates[`Config/${configKey}/Data_Version`] = ver; // cadangan klien lama
+    try {
+      await database.ref().update(updates);
+    } catch (e) {
+      // Cadangan gagal (key Config berubah / tidak boleh ditulis):
+      // versi utama tetap harus tersimpan.
+      this._configKeyCache = null;
+      try { localStorage.removeItem('pat_config_key'); } catch (e2) { /* diabaikan */ }
+      await database.ref(this.VERSION_NODE).set(ver);
     }
     return ver;
   },

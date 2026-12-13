@@ -3400,7 +3400,7 @@
                                 <h2 class="text-base sm:text-lg font-black text-white truncate" x-text="masak.config.judul || 'Pembagian Menu Masak'"></h2>
                             </div>
                         </div>
-                        <span class="text-[9px] font-black text-gray-600 shrink-0 select-none" title="Versi tampilan">v36</span>
+                        <span class="text-[9px] font-black text-gray-600 shrink-0 select-none" title="Versi tampilan">v37</span>
                     </div>
 
                     <!-- Belum ada menu -->
@@ -5545,7 +5545,13 @@
                     // putus atau listener tidak terpasang (mis. file lama tercache).
                     _startMasakLiveWatchdog() {
                         if (this.masakLivePollTimer) return;
-                        this.masakLivePollTimer = setInterval(() => { this._pollMasakLive(); }, 2000);
+                        // 10 detik: status live sudah punya listener realtime,
+                        // polling hanya jaring pengaman. Dulu 2 detik sehingga
+                        // admin/juri terus-menerus meminta data tanpa perlu.
+                        this.masakLivePollTimer = setInterval(() => {
+                            if (typeof document !== "undefined" && document.visibilityState === "hidden") return;
+                            this._pollMasakLive();
+                        }, 10000);
                         const wake = () => { this._pollMasakLive(true); };
                         if (typeof window !== "undefined") {
                             window.addEventListener("focus", wake);
@@ -5560,6 +5566,7 @@
                     },
                     async _pollMasakLive(force = false) {
                         if (this._masakPollBusy) return;
+                        if (!force && typeof document !== "undefined" && document.visibilityState === "hidden") return;
                         if (!force && !this.isAdmin && !this.isJuri && !this.showMasakPage && !this.masakRemote) return;
                         if (typeof DB === "undefined") return;
                         this._masakPollBusy = true;
@@ -5608,6 +5615,15 @@
 
                     async refreshFromServer(isAuto = true) {
                         if (this.isLoading) { this.pendingRefresh = true; this._scheduleRefreshRetry(); return; }
+                        // Setelah simpan admin, aksi yang sama bisa memicu dua
+                        // permintaan (fetch manual + listener versi). Tunda
+                        // pantulan kedua sebentar, jangan dibuang, supaya
+                        // perubahan terakhir tetap sampai.
+                        if (isAuto && Date.now() - this.lastSyncAt < 2500) {
+                            this.pendingRefresh = true;
+                            this._scheduleRefreshRetry(2500);
+                            return;
+                        }
                         if (isAuto && this._isUserBusy()) { this.pendingRefresh = true; this._scheduleRefreshRetry(); return; }
                         // Cek versi dulu (hanya ±600 byte). Kalau sama, tidak perlu unduh apa pun.
                         if (isAuto && this.tabInitialized && this.localVersion) {
