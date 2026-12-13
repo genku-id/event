@@ -1576,12 +1576,9 @@
                         </span>
                         <span class="denah-entry-copy">
                             <span class="denah-entry-title">Rundown Acara</span>
-                            <span class="denah-entry-sub">
-                                <span x-show="activeRundown">
-                                    <span class="font-bold" style="color: var(--accent-soft)">Sedang berlangsung</span>
-                                    <span class="block" x-text="activeRundown ? ((activeRundown.time ? activeRundown.time + ' · ' : '') + (activeRundown.activity || '')) : ''"></span>
-                                </span>
-                                <span x-show="!activeRundown">Semua agenda selesai</span>
+                            <span class="denah-entry-sub" x-show="activeRundown">
+                                <span class="font-bold" style="color: var(--accent-soft)">Sedang berlangsung</span>
+                                <span class="block" x-text="activeRundown ? ((activeRundown.time ? activeRundown.time + ' · ' : '') + (activeRundown.activity || activeRundown.day || '')) : ''"></span>
                             </span>
                         </span>
                         <svg class="denah-entry-arrow" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
@@ -1627,7 +1624,7 @@
                                 </div>
                                 <div
                                     class="p-3 rounded-xl border space-y-1 transition-all"
-                                    :class="isActiveRundownItem(index) ? 'border-2 border-blue-300 bg-blue-50/75 shadow-sm' : (item.done ? 'border-gray-200 bg-gray-50 opacity-55' : 'border-blue-100 bg-blue-50/55')"
+                                    :class="isActiveRundownItem(index) ? 'border-2 border-blue-300 bg-blue-50/75 shadow-sm' : (isRundownPast(index) ? 'border-gray-200 bg-gray-50 opacity-55' : 'border-blue-100 bg-blue-50/55')"
                                 >
                                     <div class="flex gap-2 items-center">
                                         <template x-if="editingRundownIndex !== index">
@@ -3403,7 +3400,7 @@
                                 <h2 class="text-base sm:text-lg font-black text-white truncate" x-text="masak.config.judul || 'Pembagian Menu Masak'"></h2>
                             </div>
                         </div>
-                        <span class="text-[9px] font-black text-gray-600 shrink-0 select-none" title="Versi tampilan">v35</span>
+                        <span class="text-[9px] font-black text-gray-600 shrink-0 select-none" title="Versi tampilan">v36</span>
                     </div>
 
                     <!-- Belum ada menu -->
@@ -3568,6 +3565,8 @@
                     editPinkValue: 0,
                     editingRundownIndex: -1,
                     rundownEditBackup: null,
+                    // Detak waktu untuk status agenda rundown otomatis (tiap 15 detik)
+                    nowTick: Date.now(),
                     isLoading: false,
                     currentTab: "grup",
                     // Sub-halaman tab Info: "main" (hero + grup) atau "rundown"
@@ -3801,6 +3800,7 @@
                         this.fetchData();
                         this.startVersionPolling();
                         this.startMasakListener();
+                        this._startRundownClock();
                         this.loadDaftarAkun();
 
                         // App Instan: dengarkan pesan "tutup" dari iframe.
@@ -5629,14 +5629,64 @@
                         this.stats.groupCount = new Set(murni.map(p => p.group)).size;
                     },
 
+                    // Agenda otomatis aktif mengikuti jam di rundown.
+                    // "17:00" -> aktif 17:00-18:00; "17.00 - 18.00" -> aktif sesuai rentang.
+                    _rundownTimeRange(item) {
+                        const raw = String((item && item.time) || "").replace(/[–—−~]/g, "-");
+                        const found = [...raw.matchAll(/(\d{1,2})\s*[:.]\s*(\d{2})/g)];
+                        if (!found.length) return null;
+                        const toMinutes = (m) => Math.min(parseInt(m[1], 10), 23) * 60 + Math.min(parseInt(m[2], 10), 59);
+                        const start = toMinutes(found[0]);
+                        let end = found.length > 1 ? toMinutes(found[1]) : start + 60;
+                        if (end <= start) end = start + 60;
+                        return { start, end: Math.min(end, 24 * 60) };
+                    },
+
+                    get nowMinutes() {
+                        const d = new Date(this.nowTick);
+                        return d.getHours() * 60 + d.getMinutes();
+                    },
+
+                    // Agenda aktif = agenda pertama yang jamnya sedang berjalan dan belum ditandai selesai.
+                    get activeRundownIndex() {
+                        if (!Array.isArray(this.rundown)) return -1;
+                        const now = this.nowMinutes;
+                        for (let i = 0; i < this.rundown.length; i++) {
+                            const item = this.rundown[i];
+                            if (!item || item.done) continue;
+                            const range = this._rundownTimeRange(item);
+                            if (range && now >= range.start && now < range.end) return i;
+                        }
+                        return -1;
+                    },
+
                     get activeRundown() {
-                        if (!Array.isArray(this.rundown)) return null;
-                        return this.rundown.find(item => !item.done) || null;
+                        const index = this.activeRundownIndex;
+                        return index >= 0 ? this.rundown[index] : null;
                     },
 
                     isActiveRundownItem(index) {
-                        if (!Array.isArray(this.rundown)) return false;
-                        return index === this.rundown.findIndex(item => !item.done);
+                        return index === this.activeRundownIndex;
+                    },
+
+                    // Agenda yang jamnya sudah lewat (atau ditandai selesai) tampil redup.
+                    isRundownPast(index) {
+                        const item = Array.isArray(this.rundown) ? this.rundown[index] : null;
+                        if (!item) return false;
+                        if (item.done) return true;
+                        const range = this._rundownTimeRange(item);
+                        return !!range && this.nowMinutes >= range.end;
+                    },
+
+                    _startRundownClock() {
+                        if (this._rundownClockTimer) return;
+                        this.nowTick = Date.now();
+                        this._rundownClockTimer = setInterval(() => { this.nowTick = Date.now(); }, 15000);
+                        if (typeof document !== "undefined") {
+                            document.addEventListener("visibilitychange", () => {
+                                if (document.visibilityState === "visible") this.nowTick = Date.now();
+                            });
+                        }
                     },
 
                     openOvtForm(item = null) {
