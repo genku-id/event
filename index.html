@@ -4,9 +4,18 @@
         <meta charset="UTF-8" />
         <meta
             name="viewport"
-            content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+            content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
         />
         <title>Event Dashboard - Mobile</title>
+        <link rel="manifest" href="/manifest.json" />
+        <meta name="theme-color" content="#0b0b0c" />
+        <meta name="mobile-web-app-capable" content="yes" />
+        <meta name="apple-mobile-web-app-capable" content="yes" />
+        <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+        <meta name="apple-mobile-web-app-title" content="PAT 2026" />
+        <link rel="apple-touch-icon" href="/assets/icon-192.png" />
+        <link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png" />
+        <link rel="icon" type="image/png" sizes="512x512" href="/assets/icon-512.png" />
         <script src="https://cdn.tailwindcss.com"></script>
         <script>
             tailwind.config = {
@@ -467,6 +476,33 @@
             .settings-back:active {
                 transform: scale(0.94);
                 background: #f3f3f3;
+            }
+            /* Toast ringan: dipakai untuk petunjuk "tekan back sekali lagi" */
+            .app-toast {
+                position: fixed;
+                left: 50%;
+                bottom: calc(78px + env(safe-area-inset-bottom, 0px));
+                transform: translateX(-50%);
+                z-index: 90;
+                max-width: min(320px, calc(100vw - 48px));
+                padding: 9px 14px;
+                border-radius: 999px;
+                background: rgba(20, 20, 22, 0.94);
+                border: 1px solid rgba(255, 255, 255, 0.14);
+                -webkit-backdrop-filter: blur(10px);
+                backdrop-filter: blur(10px);
+                box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+                color: #f5f5f5;
+                font-size: 12px;
+                font-weight: 700;
+                line-height: 1.3;
+                text-align: center;
+                pointer-events: none;
+                animation: app-toast-in 0.18s ease-out;
+            }
+            @keyframes app-toast-in {
+                from { opacity: 0; transform: translateX(-50%) translateY(8px); }
+                to { opacity: 1; transform: translateX(-50%) translateY(0); }
             }
             .icon-circle {
                 width: 36px;
@@ -3677,7 +3713,7 @@
                                 <h2 class="text-base sm:text-lg font-black text-white truncate" x-text="masak.config.judul || 'Pembagian Menu Masak'"></h2>
                             </div>
                         </div>
-                        <span class="text-[9px] font-black text-gray-600 shrink-0 select-none" title="Versi tampilan">v48</span>
+                        <span class="text-[9px] font-black text-gray-600 shrink-0 select-none" title="Versi tampilan">v49</span>
                     </div>
 
                     <!-- Belum ada menu -->
@@ -3803,6 +3839,16 @@
                         x-text="masakLiveSeen ? 'sinkron live aktif' : 'menunggu sinkron live'"></p>
                 </div>
             </div>
+
+            <!-- Toast ringan (petunjuk back) -->
+            <div
+                x-show="toastMsg"
+                x-cloak
+                class="app-toast"
+                role="status"
+                aria-live="polite"
+                x-text="toastMsg"
+            ></div>
         </div>
 
         <script>
@@ -3822,6 +3868,13 @@
                     headerMenuOpen: false,
                     settingsReturnTab: "grup",
                     _lastTab: "grup",
+                    // Toast ringan untuk petunjuk back.
+                    toastMsg: "",
+                    _toastTimer: null,
+                    // Penjaga history: satu entri dummy supaya back tidak langsung keluar app.
+                    _historyBound: false,
+                    _lastBackAt: 0,
+                    _lastExitPromptAt: 0,
                     showPanelConfig: true,
                     showAkunPanel: false,
                     showKriteriaPenilaian: false,
@@ -4110,6 +4163,8 @@
 
                         // Gestur kembali: swipe dari tepi kiri (semua halaman/tab).
                         this._bindBackGesture();
+                        // Tombol back browser / gestur sistem juga diarahkan ke halaman sebelumnya.
+                        this._bindHistoryBack();
 
                         // App Instan: dengarkan pesan "tutup" dari iframe.
                         if (this.instantUrl) {
@@ -4505,6 +4560,95 @@
                         return false;
                     },
 
+                    // Toast singkat di atas nav bawah.
+                    showToast(message, duration = 2200) {
+                        this.toastMsg = message;
+                        if (this._toastTimer) clearTimeout(this._toastTimer);
+                        this._toastTimer = setTimeout(() => {
+                            this.toastMsg = "";
+                            this._toastTimer = null;
+                        }, duration);
+                    },
+
+                    // ===== Penjaga history =====
+                    // Satu entri dummy selalu berada di atas halaman. Saat back ditekan,
+                    // entri itu habis lalu langsung dipasang lagi: app tidak ikut mundur.
+                    // Di Info (root), back pertama hanya memberi petunjuk, back kedua keluar.
+                    _armHistoryGuard() {
+                        if (typeof window === "undefined" || !window.history) return;
+                        try {
+                            window.history.pushState({ patGuard: Date.now() }, "");
+                        } catch (e) { /* pushState bisa gagal di file:// */ }
+                    },
+
+                    _bindHistoryBack() {
+                        if (this._historyBound || typeof window === "undefined") return;
+                        this._historyBound = true;
+                        try {
+                            window.history.replaceState({ patRoot: true }, "");
+                        } catch (e) { /* diabaikan */ }
+                        this._armHistoryGuard();
+                        window.addEventListener("popstate", () => this._handleHistoryBack());
+                    },
+
+                    _handleHistoryBack() {
+                        const now = Date.now();
+                        // Gestur browser + gestur app bisa memicu dua kali dalam satu gerakan.
+                        const duplicate = now - this._lastBackAt < 500;
+                        this._lastBackAt = now;
+
+                        if (!duplicate) {
+                            const closed = this._back();
+                            if (closed) { this._armHistoryGuard(); return; }
+
+                            // Sudah di Info (root): back kedua langsung keluar.
+                            if (now - this._lastExitPromptAt < 2600) {
+                                this._exitApp();
+                                return;
+                            }
+                            this._lastExitPromptAt = now;
+                            this.showToast("Tekan back sekali lagi untuk keluar");
+                        }
+                        // Pastikan penjaga selalu ada, termasuk saat gestur ganda.
+                        this._armHistoryGuard();
+                    },
+
+                    // Keluar dari app: tutup jendela PWA bila memungkinkan,
+                    // kalau tidak mundur ke halaman sebelumnya.
+                    _exitApp() {
+                        this._lastExitPromptAt = 0;
+                        try { window.close(); } catch (e) { /* diabaikan */ }
+                        setTimeout(() => {
+                            try { window.history.back(); } catch (e) { /* diabaikan */ }
+                        }, 90);
+                    },
+
+                    // Semua jalur back (gestur) lewat history agar sama dengan tombol back browser.
+                    _requestBack() {
+                        if (!this._historyBound) { this._handleHistoryBack(); return; }
+                        try { window.history.back(); } catch (e) { this._handleHistoryBack(); }
+                    },
+
+                    // Setelah swipe, browser masih mengirim "click" di titik akhir jari.
+                    // Click itu bisa menutup menu/backdrop lebih dulu, jadi diredam sekali.
+                    _suppressClickOnce() {
+                        if (typeof window === "undefined") return;
+                        if (this._clickSuppressor) return;
+                        const stop = (event) => {
+                            event.preventDefault();
+                            event.stopPropagation();
+                            event.stopImmediatePropagation();
+                        };
+                        this._clickSuppressor = stop;
+                        window.addEventListener("click", stop, { capture: true, once: true });
+                        setTimeout(() => {
+                            if (this._clickSuppressor === stop) {
+                                window.removeEventListener("click", stop, { capture: true });
+                                this._clickSuppressor = null;
+                            }
+                        }, 700);
+                    },
+
                     _bindBackGesture() {
                         if (this._backBound || typeof window === "undefined") return;
                         this._backBound = true;
@@ -4522,7 +4666,9 @@
                             const dx = x - startX;
                             const dy = Math.abs(y - startY);
                             if (dx < MIN_DX || dy > 80 || Date.now() - startT > 900) return;
-                            this._back();
+                            // Cegah click sisa swipe ikut menutup menu/backdrop.
+                            this._suppressClickOnce();
+                            this._requestBack();
                         };
 
                         // Sentuhan (HP)
@@ -6580,10 +6726,9 @@
                         this.fetchQuizResult();
                     },
                     closeSettingsTab() {
-                        const tab = this.settingsReturnTab || 'grup';
-                        if (tab === 'setting') { this.currentTab = 'grup'; this.infoView = 'main'; return; }
-                        this.currentTab = tab;
-                        if (tab !== 'grup') this.infoView = 'main';
+                        // Back dari Pengaturan selalu kembali ke halaman Info.
+                        this.currentTab = "grup";
+                        this.infoView = "main";
                     },
                     closeMasakPage() {
                         if (this.masakSpinning) return;
@@ -7511,6 +7656,13 @@
 
                     toggleAccordion(groupName) { this.accordionState[groupName] = !this.accordionState[groupName]; },
                 };
+            }
+
+            // PWA: daftarkan service worker setelah halaman siap.
+            if ("serviceWorker" in navigator) {
+                window.addEventListener("load", () => {
+                    navigator.serviceWorker.register("/sw.js").catch(() => undefined);
+                });
             }
         </script>
     </body>
