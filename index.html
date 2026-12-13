@@ -67,10 +67,20 @@
             body {
                 background: #000 !important;
             }
+            html {
+                /* Dokumen tidak boleh ikut tergulir sama sekali. Di iPhone,
+                   guliran dokumen (walau hanya 30-40px) membuat ruang atas
+                   "hilang" dan seluruh konten terlihat terangkat. */
+                height: 100%;
+                overflow: hidden;
+                overscroll-behavior: none;
+            }
             body {
                 font-family: "Raleway", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
                 color: var(--text);
+                height: 100%;
                 overflow: hidden;
+                overscroll-behavior: none;
                 scrollbar-width: none;
             }
             body::-webkit-scrollbar,
@@ -86,6 +96,11 @@
             .mobile-container {
                 max-width: 430px;
                 margin: 0 auto;
+                /* Tinggi tepat satu layar. Dulu ada min-height:100vh dari
+                   kelas Tailwind; di iPhone 100vh lebih tinggi daripada area
+                   yang terlihat sehingga halaman ikut tergulir dan ruang atas
+                   "hilang". height:100vh hanya cadangan untuk browser lama. */
+                height: 100vh;
                 height: 100dvh;
                 color: var(--text);
                 /* aksen mengikuti warna gelang: biru default, pink bila gelang pink */
@@ -96,12 +111,28 @@
                 border-left: 1px solid #191919;
                 border-right: 1px solid #191919;
                 overflow-y: auto;
+                /* guliran tidak boleh "menular" ke dokumen (rubber-band iPhone) */
+                overscroll-behavior: contain;
+                -webkit-overflow-scrolling: touch;
                 scrollbar-width: none;
                 position: relative;
-                /* ruang setinggi header (diisi otomatis oleh JS) supaya
-                   konten tidak tertutup header yang fixed; +12px kelonggaran
-                   karena Safari kadang mengukur header sedikit lebih pendek */
-                padding-top: calc(var(--header-h, 44px) + 2px);
+                /* Ruang setinggi header TIDAK lagi memakai padding: sebagian
+                   browser HP (iOS) kadang mengabaikan padding-top pada wadah
+                   yang bisa digulir, sehingga kartu pertama menempel ke atas.
+                   Diganti elemen .top-guard (kartu transparan) di dalam <main>. */
+                padding-top: 0;
+            }
+            /* Kartu transparan penahan: tingginya sama dengan padding atas
+               sebelumnya (tinggi header + 2px). Tidak menangkap sentuhan. */
+            .top-guard {
+                flex: 0 0 auto;
+                width: 100%;
+                height: calc(var(--header-h, 44px) + 2px);
+                min-height: calc(env(safe-area-inset-top, 0px) + 36px);
+                background: transparent;
+                pointer-events: none;
+                -webkit-user-select: none;
+                user-select: none;
             }
             /* Gelang pink: aksen kartu denah & tab Rundown/Anon/Kesan ikut pink */
             .mobile-container.gelang-pink {
@@ -1172,7 +1203,7 @@
     </head>
     <body class="bg-gray-100 antialiased">
         <div
-            class="mobile-container shadow-xl flex flex-col min-h-screen relative"
+            class="mobile-container shadow-xl flex flex-col relative"
             x-data="app()"
             x-init="init()"
             :class="{ 'gelang-pink': bandIsPink, 'tanpa-gelang': !myBand }"
@@ -1195,6 +1226,10 @@
                     <span x-show="isAdmin || isJuri" class="header-status-dot" aria-hidden="true"></span>
                 </button>
             </header>
+
+            <!-- Penahan transparan setinggi header: mencegah kartu pertama
+                 menempel ke atas pada HP yang mengabaikan padding wadah. -->
+            <div class="top-guard" aria-hidden="true"></div>
 
             <main class="flex-grow px-4 pt-2 pb-tail space-y-4 bg-[#fbfbfa]" x-cloak>
                 <div x-show="currentTab === 'grup' && infoView === 'main' && (config.showGrup || config.showRundown || isAdmin)" class="space-y-4">
@@ -3422,7 +3457,7 @@
                                 <h2 class="text-base sm:text-lg font-black text-white truncate" x-text="masak.config.judul || 'Pembagian Menu Masak'"></h2>
                             </div>
                         </div>
-                        <span class="text-[9px] font-black text-gray-600 shrink-0 select-none" title="Versi tampilan">v39</span>
+                        <span class="text-[9px] font-black text-gray-600 shrink-0 select-none" title="Versi tampilan">v40</span>
                     </div>
 
                     <!-- Belum ada menu -->
@@ -3827,6 +3862,9 @@
                         this._startRundownClock();
                         // Pesan anonim memakai Firestore (bila aktif) hanya saat tabnya dibuka.
                         try { this.$watch("currentTab", (tab) => this._onTabChange(tab)); } catch (e) { /* diabaikan */ }
+                        // Pindah tampilan di dalam tab Info (Beranda <-> Rundown)
+                        // juga harus mulai dari atas.
+                        try { this.$watch("infoView", () => this._restoreTabScroll()); } catch (e) { /* diabaikan */ }
                         // Kuota Firestore habis di tengah acara: kembali ke RTDB tanpa memblokir peserta.
                         try {
                             if (typeof FSAnon !== "undefined" && FSAnon) {
@@ -3877,6 +3915,37 @@
                         if (window.ResizeObserver) {
                             // box: border-box -> perubahan padding (mis. lekukan layar HP) ikut terdeteksi
                             new ResizeObserver(apply).observe(header, { box: "border-box" });
+                        }
+
+                        // iPhone: saat papan ketik muncul/hilang atau karena
+                        // pantulan gulir, Safari kadang menggeser dokumen lalu
+                        // membiarkannya di posisi baru -> ruang atas terlihat
+                        // hilang dan isi terangkat. Dokumen memang tidak boleh
+                        // tergulir, jadi pastikan selalu kembali ke 0.
+                        const lockDocScroll = () => {
+                            if (window.scrollY || window.pageYOffset || document.documentElement.scrollTop) {
+                                window.scrollTo(0, 0);
+                            }
+                        };
+                        window.addEventListener("scroll", lockDocScroll, { passive: true });
+                        if (window.visualViewport) {
+                            window.visualViewport.addEventListener("resize", lockDocScroll);
+                            window.visualViewport.addEventListener("scroll", lockDocScroll);
+                        }
+                        document.addEventListener("focusout", () => setTimeout(lockDocScroll, 120));
+                        setTimeout(lockDocScroll, 600);
+
+                        // Posisi gulir diingat per tab/tampilan. Tab yang baru
+                        // dibuka selalu mulai dari paling atas (jarak atas tidak
+                        // terlihat "hilang" saat pindah tab), tab lama kembali
+                        // ke posisi terakhirnya.
+                        this._scrollPositions = {};
+                        const scroller = document.querySelector(".mobile-container");
+                        if (scroller) {
+                            scroller.addEventListener("scroll", () => {
+                                if (this._restoringScroll) return;
+                                this._scrollPositions[this._scrollKey()] = scroller.scrollTop;
+                            }, { passive: true });
                         }
                         // Tinggi bottom nav dipakai untuk memposisikan tombol Instan
                         // tepat di cekungan tengah nav.
@@ -4113,7 +4182,24 @@
                         return this._usingFirestoreKesan() ? FSKesan : DB;
                     },
 
+                    // Kunci posisi gulir: tab + sub-tampilan (Info: beranda/rundown)
+                    _scrollKey() {
+                        const view = this.currentTab === "grup" ? this.infoView : "main";
+                        return this.currentTab + "|" + view;
+                    },
+                    _restoreTabScroll() {
+                        const scroller = document.querySelector(".mobile-container");
+                        if (!scroller) return;
+                        const y = (this._scrollPositions && this._scrollPositions[this._scrollKey()]) || 0;
+                        this._restoringScroll = true;
+                        // dua frame: tunggu Alpine selesai menampilkan tab tujuan
+                        requestAnimationFrame(() => requestAnimationFrame(() => {
+                            scroller.scrollTop = y;
+                            this._restoringScroll = false;
+                        }));
+                    },
                     _onTabChange(tab) {
+                        this._restoreTabScroll();
                         if (tab === "anon") { this._startFirestoreAnon(); }
                         else if (typeof FSAnon !== "undefined" && FSAnon.stopSync) FSAnon.stopSync();
 
