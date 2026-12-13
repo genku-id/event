@@ -25,7 +25,7 @@
         <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
         <!-- Firebase Config & DB Service -->
         <script src="firebase-config.js?v=20261212c"></script>
-        <script src="firebase-db.js?v=20261214a"></script>
+        <script src="firebase-db.js?v=20261214b"></script>
         <script src="instant-config.js?v=20261212e"></script>
 <script src="quiz-config.js?v=20261213a"></script>
         <script src="denah-peta.js?v=20261213b"></script>
@@ -2344,9 +2344,17 @@
                                 ></div>
                             </button>
                         </div>
-                        <div x-show="config.bukaGelang" class="border-t pt-3">
-                            <button @click="migrateBandKeys()" :disabled="isLoading" class="text-[10px] font-bold text-indigo-600 underline disabled:opacity-50">Rapikan kunci gelang (sekali saja)</button>
-                            <p class="text-[10px] text-gray-400 mt-0.5">Tidak mengubah pembagian grup. Membuat pencarian gelang jauh lebih ringan.</p>
+                        <div x-show="config.bukaGelang" class="border-t pt-3 space-y-2">
+                            <button
+                                @click="migrateBandKeys()"
+                                :disabled="isLoading"
+                                class="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-[11px] font-bold text-gray-700 transition-colors hover:bg-gray-50 disabled:opacity-50"
+                            >
+                                Rapikan data gelang
+                            </button>
+                            <p class="text-[10px] leading-relaxed text-gray-400">
+                                Menyusun ulang data peserta berdasarkan warna + nomor gelang, supaya pencarian gelang lebih cepat dan baris ganda dibuang. Pembagian grup tidak berubah. Cukup dijalankan sekali setelah data peserta final.
+                            </p>
                         </div>
 
                         <!-- Toggle Juri -->
@@ -3368,7 +3376,7 @@
                                 <h2 class="text-base sm:text-lg font-black text-white truncate" x-text="masak.config.judul || 'Pembagian Menu Masak'"></h2>
                             </div>
                         </div>
-                        <span class="text-[9px] font-black text-gray-600 shrink-0 select-none" title="Versi tampilan">v28</span>
+                        <span class="text-[9px] font-black text-gray-600 shrink-0 select-none" title="Versi tampilan">v29</span>
                     </div>
 
                     <!-- Belum ada menu -->
@@ -4375,14 +4383,14 @@
                     },
 
                     async migrateBandKeys() {
-                        if (!await appDialog.confirm("Rapikan kunci data gelang? Pembagian grup tidak berubah.")) return;
+                        if (!await appDialog.confirm("Rapikan data gelang sekarang? Data peserta disusun ulang berdasarkan warna + nomor gelang. Pembagian grup tidak berubah.")) return;
                         this.isLoading = true;
                         try {
                             const res = await DB.migrateBandKeys(this.userEmail, this.userPassword);
                             appDialog.alert(res.message);
                             if (res.status === "success") await this.fetchData();
                         } catch (e) {
-                            appDialog.alert("Gagal merapikan kunci gelang.");
+                            appDialog.alert("Gagal merapikan data gelang.");
                         } finally {
                             this.isLoading = false;
                         }

@@ -1732,7 +1732,7 @@ const DB = {
 
       return {
         status: "success",
-        message: "Kunci gelang dirapikan (" + total + " baris). Pembagian grup tidak berubah.",
+        message: "Data gelang dirapikan (" + total + " baris). Pembagian grup tidak berubah.",
         duplicates: duplicates,
         dataVersion: newVer
       };
