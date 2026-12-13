@@ -2240,6 +2240,72 @@
                         </svg>
                         Mulai Kuis
                     </button>
+
+                    <!-- Kartu podium: hasil kuis terakhir + menu yang dipilih pemenang -->
+                    <section class="hero-card overflow-hidden p-4">
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="min-w-0">
+                                <p class="text-[10px] font-bold uppercase tracking-wide text-white/60">Podium Kuis</p>
+                                <h3 class="mt-0.5 text-base font-black tracking-tight text-white">Hasil Terakhir</h3>
+                            </div>
+                            <button
+                                type="button"
+                                @click="fetchQuizResult(true)"
+                                :disabled="quizResult.loading"
+                                class="shrink-0 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-[10px] font-black uppercase tracking-wide text-white/80 transition-transform active:scale-95 disabled:opacity-50"
+                                x-text="quizResult.loading ? 'Memuat…' : 'Segarkan'"
+                            ></button>
+                        </div>
+
+                        <template x-if="!quizResult.item">
+                            <div class="mt-3 rounded-2xl border border-white/10 bg-white/[0.04] px-4 py-5 text-center">
+                                <div class="mx-auto mb-2 flex h-10 w-10 items-center justify-center rounded-full bg-white/10">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-white/70" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <path d="M8 21h8M12 17v4M7 4h10v4a5 5 0 01-10 0V4z" />
+                                        <path d="M17 5h2a2 2 0 010 4h-2M7 5H5a2 2 0 000 4h2" />
+                                    </svg>
+                                </div>
+                                <p class="text-sm font-black text-white">Belum ada permainan</p>
+                                <p class="mt-1 text-[11px] font-medium leading-relaxed text-white/60">
+                                    Hasil podium muncul di sini setelah kuis selesai. Pemenangnya otomatis tersimpan sebagai grup yang memilih menu.
+                                </p>
+                            </div>
+                        </template>
+
+                        <template x-if="quizResult.item">
+                            <div class="mt-3 space-y-2">
+                                <div class="flex items-center justify-between gap-2">
+                                    <p class="truncate text-[11px] font-bold text-white/80" x-text="quizResult.item.quizTitle || 'Kuis'"></p>
+                                    <p class="shrink-0 text-[10px] font-medium text-white/50" x-text="_quizTime(quizResult.item.playedAt)"></p>
+                                </div>
+                                <template x-for="row in quizPodiumRows" :key="row.rank + '|' + row.name">
+                                    <div class="flex items-center gap-2.5 rounded-2xl border border-white/10 bg-white/[0.04] px-3 py-2">
+                                        <span
+                                            class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[13px] font-black"
+                                            :class="row.rank === 1 ? 'bg-amber-300 text-amber-950' : row.rank === 2 ? 'bg-slate-200 text-slate-800' : row.rank === 3 ? 'bg-orange-300 text-orange-950' : 'bg-white/10 text-white/70'"
+                                            x-text="row.rank || '•'"
+                                        ></span>
+                                        <div class="min-w-0 flex-1">
+                                            <p class="truncate text-[13px] font-black text-white" x-text="row.name"></p>
+                                            <p x-show="row.subline" class="text-[10px] font-bold text-white/50" x-text="row.subline"></p>
+                                        </div>
+                                        <div class="shrink-0 text-right">
+                                            <p class="text-[9px] font-bold uppercase tracking-wide text-white/40">Menu</p>
+                                            <p
+                                                class="max-w-[112px] truncate text-[11px] font-black"
+                                                :class="row.menuNama ? 'text-emerald-300' : 'text-amber-300'"
+                                                x-text="row.menuNama ? row.menuNama : (row.isWinner ? 'Belum pilih' : '—')"
+                                            ></p>
+                                        </div>
+                                    </div>
+                                </template>
+                                <p class="text-[10px] font-medium leading-snug text-white/55"
+                                    x-text="quizResult.note || 'Pemenang tersimpan otomatis; grup memilih menu lewat popup grup di tab Info.'"></p>
+                            </div>
+                        </template>
+
+                        <p x-show="quizResult.error" class="mt-2 text-[10px] font-bold text-amber-300" x-text="quizResult.error"></p>
+                    </section>
                 </div>
 
                 <div
@@ -3483,7 +3549,7 @@
                                 <h2 class="text-base sm:text-lg font-black text-white truncate" x-text="masak.config.judul || 'Pembagian Menu Masak'"></h2>
                             </div>
                         </div>
-                        <span class="text-[9px] font-black text-gray-600 shrink-0 select-none" title="Versi tampilan">v45</span>
+                        <span class="text-[9px] font-black text-gray-600 shrink-0 select-none" title="Versi tampilan">v46</span>
                     </div>
 
                     <!-- Belum ada menu -->
@@ -4242,6 +4308,8 @@
                     },
                     _onTabChange(tab) {
                         this._restoreTabScroll();
+                        // Tab Kuis: tampilkan podium terakhir untuk semua peserta.
+                        if (tab === "kuis" && this.quizUrl) this.fetchQuizResult();
                         if (tab === "anon") { this._startFirestoreAnon(); }
                         else if (typeof FSAnon !== "undefined" && FSAnon.stopSync) FSAnon.stopSync();
 
@@ -6374,6 +6442,42 @@
                         const item = this.quizResult.item;
                         return item ? item.id + "|" + (item.playedAt || "") : "";
                     },
+                    // Baris podium untuk kartu di tab Kuis: nama juara, grup,
+                    // skor, dan menu yang sudah dipilih grup tersebut.
+                    get quizPodiumRows() {
+                        const item = this.quizResult.item;
+                        if (!item) return [];
+                        const source = (Array.isArray(item.podium) && item.podium.length)
+                            ? item.podium
+                            : (Array.isArray(item.winners) ? item.winners : []);
+                        return source
+                            .filter(w => w && w.name)
+                            .slice()
+                            .sort((a, b) => (parseInt(a.rank, 10) || 99) - (parseInt(b.rank, 10) || 99))
+                            .map(w => {
+                                const name = String(w.name);
+                                const num = this._numGroup(name);
+                                const groupName = num !== 999999 ? ("Grup " + num) : "";
+                                const menu = groupName ? this.masakGroupMenu(groupName) : null;
+                                const score = Number(w.score) || 0;
+                                const scoreText = score ? score.toLocaleString("id-ID") : "";
+                                // Bila nama sudah persis nama grup, jangan diulang;
+                                // cukup tampilkan skornya.
+                                const sameAsGroup = groupName && name.trim().toLowerCase() === groupName.toLowerCase();
+                                const subline = sameAsGroup
+                                    ? scoreText
+                                    : ([groupName || "Grup tidak dikenali", scoreText].filter(Boolean).join(" · "));
+                                return {
+                                    rank: parseInt(w.rank, 10) || 0,
+                                    name,
+                                    score,
+                                    groupName,
+                                    subline,
+                                    menuNama: menu ? menu.nama : "",
+                                    isWinner: groupName ? this.masakIsPemenang(groupName) : false
+                                };
+                            });
+                    },
                     _quizTime(iso) {
                         const d = new Date(iso || 0);
                         if (isNaN(d.getTime())) return "-";
@@ -6384,7 +6488,6 @@
                     // Ambil hasil kuis terakhir. Dipanggil saat admin membuka
                     // Pengaturan atau menekan "Ambil hasil".
                     async fetchQuizResult(manual = false) {
-                        if (!this.isAdmin) return;
                         if (this.quizResult.loading) return;
                         // Pemeriksaan otomatis dijeda sebentar supaya tidak
                         // menembak server kuis berulang-ulang.
@@ -7067,6 +7170,8 @@
                         this.quizJoinPin = this.quizPinFromUrl || "";
                         this.quizOpen = true;
                         document.body.classList.add("quiz-lock");
+                        // Segarkan podium sebelum iframe menutup layar.
+                        this.fetchQuizResult();
                     },
 
                     // URL iframe Kuis: bawa nama grup, PIN (dari QR), dan asal PAT
@@ -7095,6 +7200,8 @@
                     closeQuiz() {
                         this.quizOpen = false;
                         document.body.classList.remove("quiz-lock");
+                        // Hasil terbaru langsung tampil di kartu podium.
+                        if (this.quizUrl) this.fetchQuizResult(true);
                     },
 
                     _handleQuizMessage(event) {
