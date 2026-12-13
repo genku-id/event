@@ -507,6 +507,66 @@
                 height: 16px;
                 color: #6f6f6f;
             }
+
+            /* ---------- Tab Anon & Kesan: kartu buram (frosted glass) ---------- */
+            .mobile-container .anon-tab .bg-white,
+            .mobile-container .kesan-tab .bg-white {
+                background-color: rgba(24, 23, 23, 0.5) !important;
+                -webkit-backdrop-filter: blur(14px) saturate(130%);
+                backdrop-filter: blur(14px) saturate(130%);
+            }
+            /* Kolom isian & area pesan: lapisan lebih gelap supaya teks tetap jelas */
+            .mobile-container .anon-tab .bg-gray-50,
+            .mobile-container .kesan-tab .bg-gray-50 {
+                background-color: rgba(12, 11, 11, 0.5) !important;
+                -webkit-backdrop-filter: blur(12px) saturate(120%);
+                backdrop-filter: blur(12px) saturate(120%);
+            }
+            /* Aturan form-field global (#141313) lebih spesifik, jadi ditimpa di sini */
+            .mobile-container .anon-tab input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+            .mobile-container .kesan-tab input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+            .mobile-container .anon-tab select,
+            .mobile-container .kesan-tab select,
+            .mobile-container .anon-tab textarea,
+            .mobile-container .kesan-tab textarea {
+                background-color: rgba(12, 11, 11, 0.5) !important;
+                -webkit-backdrop-filter: blur(12px) saturate(120%);
+                backdrop-filter: blur(12px) saturate(120%);
+            }
+            .mobile-container .anon-tab .focus\:bg-white:focus,
+            .mobile-container .kesan-tab .focus\:bg-white:focus {
+                background-color: rgba(12, 11, 11, 0.72) !important;
+            }
+            /* Banner tab ikut aksen gelang, tembus pandang + blur */
+            .mobile-container .anon-tab .bg-blue-50\/70,
+            .mobile-container .kesan-tab .bg-blue-50\/70 {
+                background-color: rgba(var(--blue-rgb), 0.16) !important;
+                -webkit-backdrop-filter: blur(14px) saturate(130%);
+                backdrop-filter: blur(14px) saturate(130%);
+            }
+            /* Baris pesan di dalam daftar: jangan blur ganda, ikut lapisan induk */
+            .mobile-container .anon-tab article.bg-white {
+                background-color: transparent !important;
+                -webkit-backdrop-filter: none;
+                backdrop-filter: none;
+            }
+            .mobile-container .anon-tab article.bg-gray-50 {
+                background-color: rgba(255, 255, 255, 0.04) !important;
+                -webkit-backdrop-filter: none;
+                backdrop-filter: none;
+            }
+            /* Peramban tanpa backdrop-filter: pakai latar pekat agar teks tetap terbaca */
+            @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+                .mobile-container .anon-tab .bg-white,
+                .mobile-container .kesan-tab .bg-white {
+                    background-color: rgba(24, 23, 23, 0.94) !important;
+                }
+                .mobile-container .anon-tab .bg-blue-50\/70,
+                .mobile-container .kesan-tab .bg-blue-50\/70 {
+                    background-color: rgba(var(--blue-rgb), 0.28) !important;
+                }
+            }
+
             .chip-blue { background: var(--chip-blue) !important; color: #fff !important; }
             .chip-pink { background: var(--chip-pink) !important; color: #fff !important; }
             .modal-panel {
@@ -1657,7 +1717,7 @@
                     </div>
                 </div>
 
-                <div x-show="currentTab === 'anon'" class="accent-follow space-y-4">
+                <div x-show="currentTab === 'anon'" class="accent-follow anon-tab space-y-4">
                     <section class="rounded-2xl border border-blue-100 bg-blue-50/70 p-4 relative">
                         <p class="text-[10px] font-bold uppercase tracking-wide text-blue-500">Tab Anon</p>
                         <template x-if="!editAnonBanner">
@@ -1907,7 +1967,7 @@
                     </section>
                 </div>
 
-                <div x-show="currentTab === 'kesan'" class="accent-follow space-y-4">
+                <div x-show="currentTab === 'kesan'" class="accent-follow kesan-tab space-y-4">
                     <section class="rounded-2xl border border-blue-100 bg-blue-50/70 p-4 relative">
                         <p class="text-[10px] font-bold uppercase tracking-wide text-blue-500">Tab Kesan</p>
                         <template x-if="!editKesanBanner">
@@ -3343,7 +3403,7 @@
                                 <h2 class="text-base sm:text-lg font-black text-white truncate" x-text="masak.config.judul || 'Pembagian Menu Masak'"></h2>
                             </div>
                         </div>
-                        <span class="text-[9px] font-black text-gray-600 shrink-0 select-none" title="Versi tampilan">v34</span>
+                        <span class="text-[9px] font-black text-gray-600 shrink-0 select-none" title="Versi tampilan">v35</span>
                     </div>
 
                     <!-- Belum ada menu -->
