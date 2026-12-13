@@ -301,7 +301,7 @@
                 /* klik/sentuh di luar pil diteruskan ke konten di bawahnya */
                 pointer-events: none;
             }
-            /* Pil logo gaya dynamic island */
+            /* Pil logo gaya dynamic island — tanpa bingkai: hanya logo/teks */
             .header-island {
                 pointer-events: auto;
                 display: inline-flex;
@@ -310,19 +310,18 @@
                 gap: 6px;
                 min-height: 30px;
                 max-width: 100%;
-                padding: 2px 12px;
+                padding: 2px 4px;
                 border-radius: 999px;
-                background: rgba(18, 17, 17, 0.72);
-                border: 1px solid rgba(255, 255, 255, 0.09);
-                -webkit-backdrop-filter: blur(18px) saturate(150%);
-                backdrop-filter: blur(18px) saturate(150%);
-                box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
+                background: transparent;
+                border: 0;
+                -webkit-backdrop-filter: none;
+                backdrop-filter: none;
+                box-shadow: none;
                 color: #ffffff;
-                transition: background-color 0.15s ease, border-color 0.15s ease;
+                transition: opacity 0.15s ease;
             }
             .header-island:hover {
-                background: rgba(30, 29, 29, 0.86);
-                border-color: rgba(255, 255, 255, 0.16);
+                opacity: 0.8;
             }
             .header-logo {
                 display: block;
@@ -344,12 +343,6 @@
                 border-radius: 999px;
                 background: #ef4444;
                 flex-shrink: 0;
-            }
-            /* browser tanpa dukungan blur: pakai latar lebih pekat agar logo tetap jelas */
-            @supports not ((backdrop-filter: blur(2px)) or (-webkit-backdrop-filter: blur(2px))) {
-                .header-island {
-                    background: rgba(18, 17, 17, 0.95);
-                }
             }
             .icon-circle {
                 width: 36px;
@@ -3327,7 +3320,7 @@
                                 <h2 class="text-base sm:text-lg font-black text-white truncate" x-text="masak.config.judul || 'Pembagian Menu Masak'"></h2>
                             </div>
                         </div>
-                        <span class="text-[9px] font-black text-gray-600 shrink-0 select-none" title="Versi tampilan">v31</span>
+                        <span class="text-[9px] font-black text-gray-600 shrink-0 select-none" title="Versi tampilan">v32</span>
                     </div>
 
                     <!-- Belum ada menu -->
