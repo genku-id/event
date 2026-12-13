@@ -377,6 +377,97 @@
                 background: #ef4444;
                 flex-shrink: 0;
             }
+            /* Menu kecil di bawah pil logo: Pengaturan + Keluar */
+            .header-menu-layer {
+                position: fixed;
+                inset: 0;
+                z-index: 46;
+                pointer-events: none;
+            }
+            .header-menu-backdrop {
+                position: absolute;
+                inset: 0;
+                pointer-events: auto;
+                background: transparent;
+            }
+            .header-menu-card {
+                position: absolute;
+                top: calc(40px + env(safe-area-inset-top, 0px));
+                left: 50%;
+                transform: translateX(-50%);
+                width: min(280px, calc(100vw - 40px));
+                pointer-events: auto;
+                border-radius: 18px;
+                border: 1px solid rgba(255, 255, 255, 0.12);
+                background: rgba(18, 18, 20, 0.96);
+                -webkit-backdrop-filter: blur(14px) saturate(130%);
+                backdrop-filter: blur(14px) saturate(130%);
+                box-shadow: 0 18px 42px rgba(0, 0, 0, 0.48);
+                padding: 7px;
+                animation: header-menu-in 0.16s ease-out;
+            }
+            @keyframes header-menu-in {
+                from { opacity: 0; transform: translateX(-50%) translateY(-6px); }
+                to { opacity: 1; transform: translateX(-50%) translateY(0); }
+            }
+            .header-menu-title {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 8px;
+                padding: 4px 9px 7px;
+                font-size: 9px;
+                font-weight: 800;
+                letter-spacing: 0.18em;
+                text-transform: uppercase;
+                color: #8b8b93;
+            }
+            .header-menu-item {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                width: 100%;
+                padding: 10px 9px;
+                border-radius: 12px;
+                color: #f4f4f5;
+                font-size: 13px;
+                font-weight: 700;
+                text-align: left;
+                transition: background-color 0.15s ease;
+            }
+            .header-menu-item:hover,
+            .header-menu-item:active {
+                background: rgba(255, 255, 255, 0.08);
+            }
+            .header-menu-item svg {
+                width: 18px;
+                height: 18px;
+                flex-shrink: 0;
+                color: #b9b9c0;
+            }
+            .header-menu-item.danger {
+                color: #f87171;
+            }
+            .header-menu-item.danger svg {
+                color: #f87171;
+            }
+            .settings-back {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                width: 36px;
+                height: 36px;
+                border-radius: 999px;
+                border: 1px solid #e5e5e5;
+                background: #ffffff;
+                color: #4b4b4b;
+                box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+                transition: transform 0.12s ease, background-color 0.15s ease;
+            }
+            .settings-back:active {
+                transform: scale(0.94);
+                background: #f3f3f3;
+            }
             .icon-circle {
                 width: 36px;
                 height: 36px;
@@ -1213,9 +1304,10 @@
                 <button
                     type="button"
                     class="header-island"
-                    @click="(isAdmin || isJuri) ? logout() : showLogin = true"
-                    :title="(isAdmin || isJuri) ? 'Keluar admin/juri' : 'Masuk admin/juri'"
-                    :aria-label="(isAdmin || isJuri) ? 'Keluar admin/juri' : 'Masuk admin/juri'"
+                    @click="toggleHeaderMenu()"
+                    :title="(isAdmin || isJuri) ? 'Menu akun' : 'Masuk admin/juri'"
+                    :aria-label="(isAdmin || isJuri) ? 'Menu akun' : 'Masuk admin/juri'"
+                    :aria-expanded="headerMenuOpen ? 'true' : 'false'"
                 >
                     <template x-if="config && config.logoHeader">
                         <img :src="config.logoHeader" alt="Logo header" class="header-logo" />
@@ -1226,6 +1318,46 @@
                     <span x-show="isAdmin || isJuri" class="header-status-dot" aria-hidden="true"></span>
                 </button>
             </header>
+
+            <!-- Menu akun: muncul saat pil logo ditekan dalam keadaan login -->
+            <template x-if="headerMenuOpen">
+                <div class="header-menu-layer">
+                    <div class="header-menu-backdrop" @click="headerMenuOpen = false"></div>
+                    <div class="header-menu-card" role="menu" aria-label="Menu akun"
+                         @keydown.escape.window="headerMenuOpen = false">
+                        <p class="header-menu-title">
+                            <span>Akun</span>
+                            <span x-text="isAdmin ? 'Admin' : 'Juri'"></span>
+                        </p>
+                        <button
+                            type="button"
+                            x-show="isAdmin"
+                            @click="headerMenuOpen = false; openSettingsTab()"
+                            class="header-menu-item"
+                            role="menuitem"
+                        >
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                                <path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                            </svg>
+                            <span>Pengaturan</span>
+                        </button>
+                        <button
+                            type="button"
+                            @click="headerMenuOpen = false; logout()"
+                            class="header-menu-item danger"
+                            role="menuitem"
+                        >
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M15 12H3" />
+                                <path d="M7 8l-4 4 4 4" />
+                                <path d="M11 4h7a2 2 0 012 2v12a2 2 0 01-2 2h-7" />
+                            </svg>
+                            <span>Keluar</span>
+                        </button>
+                    </div>
+                </div>
+            </template>
 
             <!-- Penahan transparan setinggi header: mencegah kartu pertama
                  menempel ke atas pada HP yang mengabaikan padding wadah. -->
@@ -2318,6 +2450,25 @@
                     x-show="isAdmin && currentTab === 'setting'"
                     class="space-y-4"
                 >
+                    <!-- Header halaman pengaturan: tombol kembali ke tab sebelumnya -->
+                    <div class="flex items-center gap-3">
+                        <button
+                            type="button"
+                            @click="closeSettingsTab()"
+                            class="settings-back shrink-0"
+                            title="Kembali"
+                            aria-label="Kembali"
+                        >
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M15 18l-6-6 6-6" />
+                            </svg>
+                        </button>
+                        <div class="min-w-0">
+                            <p class="text-[9px] font-bold uppercase tracking-[0.18em] text-gray-400">Admin</p>
+                            <h1 class="truncate text-lg font-black tracking-tight text-gray-800">Pengaturan</h1>
+                        </div>
+                    </div>
+
                     <div @click.away="showAkunPanel = false">
                         <div class="flex items-center justify-between cursor-pointer select-none" @click="showAkunPanel = !showAkunPanel">
                             <h2 class="text-base font-bold text-gray-800">
@@ -2893,35 +3044,6 @@
                         />
                     </svg>
                     <span class="text-[10px]">Kesan</span>
-                </button>
-
-                <button
-                    x-show="isAdmin"
-                    @click="openSettingsTab()"
-                    :class="currentTab === 'setting' ? 'text-[#5f5f5f] font-bold' : 'text-white'"
-                    class="flex flex-col items-center gap-0.5 transition-colors"
-                >
-                    <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        class="h-5 w-5"
-                        fill="none"
-                        viewBox="0 0 24 24"
-                        stroke="currentColor"
-                    >
-                        <path
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                            stroke-width="2"
-                            d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"
-                        />
-                        <path
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                            stroke-width="2"
-                            d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
-                        />
-                    </svg>
-                    <span class="text-[10px]">Settings</span>
                 </button>
                 </div>
             </nav>
@@ -3555,7 +3677,7 @@
                                 <h2 class="text-base sm:text-lg font-black text-white truncate" x-text="masak.config.judul || 'Pembagian Menu Masak'"></h2>
                             </div>
                         </div>
-                        <span class="text-[9px] font-black text-gray-600 shrink-0 select-none" title="Versi tampilan">v47</span>
+                        <span class="text-[9px] font-black text-gray-600 shrink-0 select-none" title="Versi tampilan">v48</span>
                     </div>
 
                     <!-- Belum ada menu -->
@@ -3697,6 +3819,9 @@
                     daftarAkun: [],
                     emailInput: "",
                     showLogin: false,
+                    headerMenuOpen: false,
+                    settingsReturnTab: "grup",
+                    _lastTab: "grup",
                     showPanelConfig: true,
                     showAkunPanel: false,
                     showKriteriaPenilaian: false,
@@ -3983,6 +4108,9 @@
                         } catch (e) { /* diabaikan */ }
                         this.loadDaftarAkun();
 
+                        // Gestur kembali: swipe dari tepi kiri (semua halaman/tab).
+                        this._bindBackGesture();
+
                         // App Instan: dengarkan pesan "tutup" dari iframe.
                         if (this.instantUrl) {
                             this._instantMsgHandler = (event) => this._handleInstantMessage(event);
@@ -4263,6 +4391,16 @@
                         } catch (e) { appDialog.alert("Gagal menyimpan: " + e.message); }
                         finally { this.isLoading = false; }
                     },
+                    // Pil logo ditekan: admin/juri membuka menu, peserta membuka login.
+                    toggleHeaderMenu() {
+                        if (!this.isAdmin && !this.isJuri) {
+                            this.headerMenuOpen = false;
+                            this.showLogin = true;
+                            return;
+                        }
+                        this.headerMenuOpen = !this.headerMenuOpen;
+                    },
+
                     async logout() {
                         if (await appDialog.confirm("Apakah Anda ingin logout?")) {
                             this.isAdmin = false; this.isJuri = false; this.userRole = "";
@@ -4271,6 +4409,9 @@
                             this._instantTokenCache = null; this._instantTokenPromise = null; this._instantTokenKey = "";
                             this.selectedPeople = []; this.currentTab = "grup";
                             this.ovtAdminSubTab = "bank"; this.showPanelConfig = false;
+                            this.headerMenuOpen = false;
+                            this.settingsReturnTab = "grup";
+                            this._lastTab = "grup";
                             localStorage.removeItem("app_session_email");
                             localStorage.removeItem("app_session_password");
                             this.fetchData();
@@ -4314,6 +4455,11 @@
                     },
                     _onTabChange(tab) {
                         this._restoreTabScroll();
+                        // Ingat tab asal supaya "kembali" dari Pengaturan tepat.
+                        if (tab === "setting" && this._lastTab && this._lastTab !== "setting") {
+                            this.settingsReturnTab = this._lastTab;
+                        }
+                        this._lastTab = tab;
                         // Tab Kuis: tampilkan podium terakhir untuk semua peserta.
                         if (tab === "kuis" && this.quizUrl) this.fetchQuizResult();
                         if (tab === "anon") { this._startFirestoreAnon(); }
@@ -4327,6 +4473,81 @@
                         } else if (typeof FSKesan !== "undefined" && FSKesan.stopSync) {
                             FSKesan.stopSync();
                         }
+                    },
+
+                    // ===== Gestur kembali (swipe dari tepi kiri) =====
+                    // Satu pintu untuk semua lapisan: overlay, popup, sub-halaman,
+                    // lalu tab. Mengembalikan true bila ada yang ditutup.
+                    _back() {
+                        if (this.headerMenuOpen) { this.headerMenuOpen = false; return true; }
+                        if (this.quizOpen) { this.closeQuiz(); return true; }
+                        if (this.instantOpen) { this.closeInstant(); return true; }
+                        if (this.denahOpen) { this.closeDenah(); return true; }
+                        if (this.showMasakPage) { this.closeMasakPage(); return true; }
+                        if (this.selectedGroupDialogName) {
+                            this.selectedGroupDialogName = "";
+                            this.dialogView = "detail";
+                            return true;
+                        }
+                        if (this.selectedAnonShare) { this.selectedAnonShare = null; return true; }
+                        if (this.adminMenuOpen) { this.adminMenuOpen = false; return true; }
+                        if (this.showLogin) { this.showLogin = false; return true; }
+                        if (this.currentTab === "setting") { this.closeSettingsTab(); return true; }
+                        if (this.currentTab === "grup" && this.infoView !== "main") {
+                            this.infoView = "main";
+                            return true;
+                        }
+                        if (this.currentTab !== "grup") {
+                            this.currentTab = "grup";
+                            this.infoView = "main";
+                            return true;
+                        }
+                        return false;
+                    },
+
+                    _bindBackGesture() {
+                        if (this._backBound || typeof window === "undefined") return;
+                        this._backBound = true;
+                        const EDGE = 32;      // area sentuh dari tepi kiri
+                        const MIN_DX = 64;    // jarak geser minimal
+                        let startX = 0, startY = 0, startT = 0, tracking = false;
+
+                        const begin = (x, y) => {
+                            tracking = x <= EDGE;
+                            startX = x; startY = y; startT = Date.now();
+                        };
+                        const finish = (x, y) => {
+                            if (!tracking) return;
+                            tracking = false;
+                            const dx = x - startX;
+                            const dy = Math.abs(y - startY);
+                            if (dx < MIN_DX || dy > 80 || Date.now() - startT > 900) return;
+                            this._back();
+                        };
+
+                        // Sentuhan (HP)
+                        window.addEventListener("touchstart", (e) => {
+                            if (!e.touches || e.touches.length !== 1) return;
+                            const t = e.touches[0];
+                            begin(t.clientX, t.clientY);
+                        }, { passive: true });
+                        window.addEventListener("touchend", (e) => {
+                            if (!tracking || !e.changedTouches || !e.changedTouches.length) return;
+                            const t = e.changedTouches[0];
+                            finish(t.clientX, t.clientY);
+                        }, { passive: true });
+                        window.addEventListener("touchcancel", () => { tracking = false; }, { passive: true });
+
+                        // Mouse (desktop / pengujian)
+                        window.addEventListener("pointerdown", (e) => {
+                            if (e.pointerType === "touch") return;
+                            if (e.button !== 0) return;
+                            begin(e.clientX, e.clientY);
+                        }, { passive: true });
+                        window.addEventListener("pointerup", (e) => {
+                            if (e.pointerType === "touch") return;
+                            finish(e.clientX, e.clientY);
+                        }, { passive: true });
                     },
 
                     async _startFirestoreAnon() {
@@ -6349,10 +6570,20 @@
                         this.fetchQuizResult();
                     },
                     openSettingsTab() {
+                        // Simpan tab asal supaya tombol kembali mengarah ke sana.
+                        if (this.currentTab !== 'setting') {
+                            this.settingsReturnTab = this.currentTab || 'grup';
+                        }
                         this.currentTab = 'setting';
                         this._syncMasakEditFromServer(true);
                         // Hasil kuis terbaru dicek di latar belakang (tidak memblokir UI).
                         this.fetchQuizResult();
+                    },
+                    closeSettingsTab() {
+                        const tab = this.settingsReturnTab || 'grup';
+                        if (tab === 'setting') { this.currentTab = 'grup'; this.infoView = 'main'; return; }
+                        this.currentTab = tab;
+                        if (tab !== 'grup') this.infoView = 'main';
                     },
                     closeMasakPage() {
                         if (this.masakSpinning) return;
@@ -6367,9 +6598,7 @@
                     openMasakSettings() {
                         this.showMasakPage = false;
                         this.masakSpinnerGroup = '';
-                        this.currentTab = 'setting';
-                        this._syncMasakEditFromServer(true);
-                        this.fetchQuizResult();
+                        this.openSettingsTab();
                         setTimeout(() => {
                             const el = document.querySelector('.masak-settings-block');
                             if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
