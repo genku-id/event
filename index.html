@@ -46,6 +46,15 @@
                 },
             };
         </script>
+        <script>
+            // Tangkap tawaran install sedini mungkin. Chrome bisa memicu
+            // beforeinstallprompt sebelum Alpine selesai inisialisasi.
+            window.__patPwaEvent = null;
+            window.addEventListener("beforeinstallprompt", function (event) {
+                event.preventDefault();
+                window.__patPwaEvent = event;
+            });
+        </script>
         <!-- Firebase SDK -->
         <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
                 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
@@ -4981,8 +4990,16 @@
                         // jangan ditawari.
                         if (this._pwaStandalone() || this._pwaInAppBrowser()) return;
 
+                        // Event yang sempat tertangkap sebelum Alpine siap.
+                        if (window.__patPwaEvent) {
+                            patPwaDeferred = window.__patPwaEvent;
+                            window.__patPwaEvent = null;
+                            this.pwaInstallReady = true;
+                        }
+
                         window.addEventListener("beforeinstallprompt", (event) => {
                             event.preventDefault();
+                            window.__patPwaEvent = null;
                             patPwaDeferred = event;
                             this.pwaInstallReady = true;
                             this._schedulePwaPrompt(700);
@@ -4990,6 +5007,7 @@
                         window.addEventListener("appinstalled", () => {
                             this.pwaInstallOpen = false;
                             patPwaDeferred = null;
+                            window.__patPwaEvent = null;
                             this.pwaInstallReady = false;
                             this._pwaShown = true;
                             this.showToast("PAT 2026 terpasang. Sampai jumpa di layar utama.");
