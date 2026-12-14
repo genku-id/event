@@ -466,13 +466,19 @@ const DB = {
 
   async login(email, password) {
     try {
-      // Also try Firebase Auth for actual authentication
+      // Firebase Auth hanya dicoba untuk alamat email yang benar-benar valid.
+      // Akun PAT memakai username biasa (tanpa "@"), jadi memanggil Firebase
+      // Auth akan selalu gagal dan memunculkan error di konsol.
       let firebaseUser = null;
-      try {
-        const result = await auth.signInWithEmailAndPassword(email, password);
-        firebaseUser = result.user;
-      } catch (e) {
-        // Fallback to database credentials
+      const emailStr = String(email || "").trim();
+      const looksLikeEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailStr);
+      if (looksLikeEmail) {
+        try {
+          const result = await auth.signInWithEmailAndPassword(emailStr, password);
+          firebaseUser = result.user;
+        } catch (e) {
+          // Fallback ke kredensial database.
+        }
       }
 
       const user = await this._verifyCredentials(email, password);
