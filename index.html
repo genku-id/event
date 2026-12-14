@@ -3874,6 +3874,8 @@
                     // Penjaga history: satu entri dummy supaya back tidak langsung keluar app.
                     _historyBound: false,
                     _lastBackAt: 0,
+                    _gestureAt: 0,
+                    _gestureHandled: false,
                     _lastExitPromptAt: 0,
                     showPanelConfig: true,
                     showAkunPanel: false,
@@ -4594,7 +4596,10 @@
                     _handleHistoryBack() {
                         const now = Date.now();
                         // Gestur browser + gestur app bisa memicu dua kali dalam satu gerakan.
-                        const duplicate = now - this._lastBackAt < 500;
+                        // Tombol back yang ditekan berulang tetap dihitung satu per satu.
+                        const gestureRecent = this._gestureAt && now - this._gestureAt < 600;
+                        const duplicate = gestureRecent && this._gestureHandled;
+                        if (gestureRecent) this._gestureHandled = true;
                         this._lastBackAt = now;
 
                         if (!duplicate) {
@@ -4625,6 +4630,8 @@
 
                     // Semua jalur back (gestur) lewat history agar sama dengan tombol back browser.
                     _requestBack() {
+                        this._gestureAt = Date.now();
+                        this._gestureHandled = false;
                         if (!this._historyBound) { this._handleHistoryBack(); return; }
                         try { window.history.back(); } catch (e) { this._handleHistoryBack(); }
                     },
