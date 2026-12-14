@@ -41,9 +41,248 @@ const DB = {
     }
   },
 
-  // -------- HELPERS --------
+  // -------- LAPISAN REST (tanpa WebSocket) --------
+  // Semua baca/tulis memakai REST Realtime Database. REST tidak dihitung
+  // sebagai "koneksi simultan", jadi batas Spark 100 koneksi tidak berlaku
+  // walau 300 peserta membuka aplikasi bersamaan.
+  REQUEST_TIMEOUT_MS: 15000,
+  _pushState: { lastTime: 0, lastRand: null },
+  _versionBumpAt: 0,
+  _liveHeartbeat: null,
+
+  _databaseURL() {
+    try {
+      return (typeof firebaseConfig !== 'undefined' && firebaseConfig.databaseURL) || '';
+    } catch (e) {
+      return '';
+    }
+  },
+
+  _url(path) {
+    const base = this._databaseURL().replace(/\/+$/, '');
+    const clean = String(path === undefined || path === null ? '' : path)
+      .replace(/^\/+|\/+$/g, '');
+    const encoded = clean ? clean.split('/').map(encodeURIComponent).join('/') : '';
+    return base + '/' + (encoded ? encoded + '.json' : '.json');
+  },
+
+  _sleep(ms) {
+    return new Promise(resolve => setTimeout(resolve, ms));
+  },
+
+  // fetch dengan batas waktu, supaya perangkat yang sinyalnya jelek tidak
+  // menggantung selamanya tanpa pesan.
+  async _request(url, init) {
+    const opts = Object.assign({ cache: 'no-store' }, init || {});
+    let timer = null;
+    try {
+      if (typeof AbortController !== 'undefined') {
+        const ctrl = new AbortController();
+        opts.signal = ctrl.signal;
+        timer = setTimeout(() => { try { ctrl.abort(); } catch (e) { /* diabaikan */ } }, this.REQUEST_TIMEOUT_MS);
+      }
+      return await fetch(url, opts);
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
+  },
+
+  async _send(method, path, body, extraHeaders) {
+    const url = this._url(path) + '?print=silent';
+    const headers = Object.assign({}, extraHeaders || {});
+    const init = { method: method, headers: headers };
+    if (body !== undefined) {
+      headers['Content-Type'] = 'application/json';
+      init.body = JSON.stringify(body);
+    }
+    const res = await this._request(url, init);
+    if (!res.ok) {
+      let detail = '';
+      try { detail = (await res.text() || '').slice(0, 200); } catch (e) { /* diabaikan */ }
+      const err = new Error('HTTP ' + res.status + (detail ? ': ' + detail : ''));
+      err.status = res.status;
+      throw err;
+    }
+    return true;
+  },
+
+  async _get(path) {
+    let lastError = null;
+    for (let attempt = 0; attempt < 3; attempt++) {
+      try {
+        const res = await this._request(this._url(path));
+        if (!res.ok) {
+          let detail = '';
+          try { detail = (await res.text() || '').slice(0, 200); } catch (e) { /* diabaikan */ }
+          const err = new Error('HTTP ' + res.status + (detail ? ': ' + detail : ''));
+          err.status = res.status;
+          // 4xx = permintaan salah, tidak perlu diulang.
+          if (res.status >= 400 && res.status < 500) throw err;
+          lastError = err;
+          await this._sleep(250 * (attempt + 1));
+          continue;
+        }
+        const text = await res.text();
+        if (!text) return null;
+        try { return JSON.parse(text); } catch (e) { return null; }
+      } catch (e) {
+        if (e && e.status >= 400 && e.status < 500) throw e;
+        lastError = e;
+        await this._sleep(250 * (attempt + 1));
+      }
+    }
+    throw lastError || new Error('Gagal membaca data.');
+  },
+
+  // Baca satu node sekaligus membawa ETag-nya untuk transaksi.
+  // Firebase hanya mengirim ETag bila diminta lewat X-Firebase-ETag.
+  async _getWithEtag(path) {
+    const res = await this._request(this._url(path), {
+      headers: { 'X-Firebase-ETag': 'true' }
+    });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const etag = res.headers.get('ETag');
+    const text = await res.text();
+    let data = null;
+    if (text) { try { data = JSON.parse(text); } catch (e) { data = null; } }
+    return { data: data, etag: etag };
+  },
+
+  // Pengganti SDK: objek dengan API mirip Reference, tapi di atas REST.
+  // Sengaja dibuat supaya seluruh logika bisnis tidak perlu diubah.
   _ref(path) {
-    return database.ref(path);
+    const self = this;
+    const clean = String(path || '').replace(/^\/+|\/+$/g, '');
+    return {
+      path: clean,
+      key: clean ? clean.split('/').pop() : null,
+      once() {
+        return self._get(clean).then(data => ({ val: () => (data === undefined ? null : data) }));
+      },
+      set(value) {
+        return self._send('PUT', clean, value === undefined ? null : value).then(() => value);
+      },
+      update(values) {
+        return self._send('PATCH', clean, values).then(() => values);
+      },
+      remove() {
+        return self._send('DELETE', clean);
+      },
+      push(data) {
+        const key = self._pushId();
+        const child = self._ref(clean ? clean + '/' + key : key);
+        if (data === undefined) return child;
+        return child.set(data).then(() => child);
+      },
+      transaction(compute) {
+        return self._transaction(clean, compute);
+      },
+      // Listener realtime tidak dipakai lagi (lihat watch* di bawah).
+      on() { return () => {}; },
+      off() {},
+      // onDisconnect butuh WebSocket. Diganti heartbeat di setMasakLive.
+      onDisconnect() {
+        const noop = () => Promise.resolve();
+        return { set: noop, remove: noop, cancel: noop };
+      }
+    };
+  },
+
+  // Key push yang urutannya sama dengan SDK Firebase (8 karakter waktu +
+  // 12 karakter acak), supaya urutan ronde/menu tidak berubah.
+  _pushId() {
+    const CHARS = '-0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ_abcdefghijklmnopqrstuvwxyz';
+    const st = this._pushState;
+    let now = Date.now();
+    const duplicateTime = now === st.lastTime;
+    st.lastTime = now;
+
+    const timeChars = new Array(8);
+    for (let i = 7; i >= 0; i--) {
+      timeChars[i] = CHARS.charAt(now % 64);
+      now = Math.floor(now / 64);
+    }
+
+    let rand;
+    if (!duplicateTime || !st.lastRand) {
+      rand = new Array(12);
+      for (let i = 0; i < 12; i++) rand[i] = Math.floor(Math.random() * 64);
+    } else {
+      rand = st.lastRand.slice();
+      let i = 11;
+      while (i >= 0 && rand[i] === 63) { rand[i] = 0; i--; }
+      if (i >= 0) rand[i]++;
+    }
+    st.lastRand = rand;
+
+    let id = timeChars.join('');
+    for (let i = 0; i < 12; i++) id += CHARS.charAt(rand[i]);
+    return id;
+  },
+
+  // Transaksi optimistic-concurrency: baca + ETag, tulis dengan if-match.
+  // Bila perangkat lain menulis lebih dulu, server menolak (412) dan kita
+  // ulangi dengan nilai terbaru. Ini yang menjaga hitungan tidak hilang.
+  async _transaction(path, compute) {
+    const url = this._url(path);
+    for (let attempt = 0; attempt < 6; attempt++) {
+      const meta = await this._getWithEtag(path);
+      const next = compute(meta.data);
+      if (next === undefined) {
+        return { committed: false, snapshot: { val: () => meta.data } };
+      }
+      const headers = { 'Content-Type': 'application/json' };
+      if (meta.etag) headers['if-match'] = meta.etag;
+      // Catatan: 'print=silent' tidak boleh digabung dengan if-match.
+      const res = await this._request(url, {
+        method: 'PUT',
+        headers: headers,
+        body: JSON.stringify(next === undefined ? null : next)
+      });
+      if (res.status === 412 || res.status === 409) {
+        await this._sleep(40 + Math.floor(Math.random() * 120));
+        continue;
+      }
+      if (!res.ok) {
+        let detail = '';
+        try { detail = (await res.text() || '').slice(0, 200); } catch (e) { /* diabaikan */ }
+        throw new Error('HTTP ' + res.status + (detail ? ': ' + detail : ''));
+      }
+      return { committed: true, snapshot: { val: () => next } };
+    }
+    throw new Error('Data sedang diubah perangkat lain. Coba lagi.');
+  },
+
+  // Pengganti listener realtime: polling ringan yang berhenti saat tab
+  // disembunyikan, dan langsung cek ulang ketika tab kembali aktif.
+  _watchPoll(intervalMs, onTick) {
+    let stopped = false;
+    const run = async () => {
+      if (stopped) return;
+      if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
+      try { await onTick(); } catch (e) { /* diabaikan */ }
+    };
+    run();
+    const timer = setInterval(run, intervalMs);
+    const wake = () => { if (!stopped) run(); };
+    try {
+      if (typeof document !== 'undefined') document.addEventListener('visibilitychange', wake);
+      if (typeof window !== 'undefined') {
+        window.addEventListener('online', wake);
+        window.addEventListener('focus', wake);
+      }
+    } catch (e) { /* diabaikan */ }
+    return () => {
+      stopped = true;
+      clearInterval(timer);
+      try {
+        if (typeof document !== 'undefined') document.removeEventListener('visibilitychange', wake);
+        if (typeof window !== 'undefined') {
+          window.removeEventListener('online', wake);
+          window.removeEventListener('focus', wake);
+        }
+      } catch (e) { /* diabaikan */ }
+    };
   },
 
   _push(path, data) {
@@ -132,7 +371,7 @@ const DB = {
     }
   },
 
-  // Unduh node yang memang dipakai saja, paralel. Menggantikan database.ref()
+  // Unduh node yang memang dipakai saja, paralel. Menggantikan this._ref()
   // yang selalu menarik SEMUA node (termasuk log klik yang terus membesar).
   async _loadNodes(paths) {
     const all = {};
@@ -616,7 +855,7 @@ const DB = {
       const currentCount = (tx && tx.snapshot && (parseInt(tx.snapshot.val(), 10) || 0)) || 0;
 
       await this._set(cooldownPath, now + this.MANTEP_COOLDOWN_MS);
-      this._updateDataVersion();
+      this._updateDataVersionThrottled();
 
       return {
         status: "success",
@@ -666,7 +905,7 @@ const DB = {
       if (bandColor) entry.Band_Color = bandColor;
 
       await this._push('Anon_Message', entry);
-      this._updateDataVersion();
+      this._updateDataVersionThrottled();
 
       return {
         status: "success",
@@ -709,7 +948,7 @@ const DB = {
       const currentCount = (tx && tx.snapshot && (parseInt(tx.snapshot.val(), 10) || 0)) || 0;
 
       await this._set(cooldownPath, now + this.ANON_CIE_COOLDOWN_MS);
-      this._updateDataVersion();
+      this._updateDataVersionThrottled();
 
       return {
         status: "success",
@@ -748,7 +987,7 @@ const DB = {
       }
       if (!messageId) return { status: "error", message: "ID pesan kosong." };
 
-      const snapshot = await database.ref('Anon_Message').once('value');
+      const snapshot = await this._ref('Anon_Message').once('value');
       const data = snapshot.val() || {};
       let foundKey = null;
       for (let key in data) {
@@ -759,7 +998,7 @@ const DB = {
       }
       if (!foundKey) return { status: "error", message: "Pesan tidak ditemukan." };
 
-      await database.ref(`Anon_Message/${foundKey}`).remove();
+      await this._ref(`Anon_Message/${foundKey}`).remove();
       this._updateDataVersion();
       return { status: "success", message: "Pesan berhasil dihapus." };
     } catch (error) {
@@ -773,7 +1012,7 @@ const DB = {
       if (!user || user.Role !== "admin") {
         return { status: "error", message: "Unauthorized" };
       }
-      await database.ref('Anon_Message').remove();
+      await this._ref('Anon_Message').remove();
       const newVer = await this._updateDataVersionAndReturn();
       return { status: "success", message: "Semua pesan anon berhasil dihapus!", dataVersion: newVer };
     } catch (error) {
@@ -791,7 +1030,7 @@ const DB = {
       if (!messageId) return { status: "error", message: "ID pesan kosong." };
 
       // Find and update the message
-      const snapshot = await database.ref('Anon_Message').once('value');
+      const snapshot = await this._ref('Anon_Message').once('value');
       const data = snapshot.val() || {};
       let foundKey = null;
       for (let key in data) {
@@ -803,7 +1042,7 @@ const DB = {
 
       if (!foundKey) return { status: "error", message: "Pesan tidak ditemukan." };
 
-      await database.ref(`Anon_Message/${foundKey}/Hidden`).set(true);
+      await this._ref(`Anon_Message/${foundKey}/Hidden`).set(true);
       this._updateDataVersion();
 
       return { status: "success", message: "Pesan berhasil disembunyikan." };
@@ -822,7 +1061,7 @@ const DB = {
       if (!messageId) return { status: "error", message: "ID pesan kosong." };
 
       // Find and update the message
-      const snapshot = await database.ref('Anon_Message').once('value');
+      const snapshot = await this._ref('Anon_Message').once('value');
       const data = snapshot.val() || {};
       let foundKey = null;
       for (let key in data) {
@@ -834,7 +1073,7 @@ const DB = {
 
       if (!foundKey) return { status: "error", message: "Pesan tidak ditemukan." };
 
-      await database.ref(`Anon_Message/${foundKey}/Hidden`).set(false);
+      await this._ref(`Anon_Message/${foundKey}/Hidden`).set(false);
       this._updateDataVersion();
 
       return { status: "success", message: "Pesan berhasil ditampilkan kembali." };
@@ -849,7 +1088,7 @@ const DB = {
       if (!user || user.Role !== "admin") return { status: "error", message: "Unauthorized" };
       if (!messageId) return { status: "error", message: "ID pesan kosong." };
 
-      const snapshot = await database.ref('Anon_Message').once('value');
+      const snapshot = await this._ref('Anon_Message').once('value');
       const all = snapshot.val() || {};
       let foundKey = null;
       for (let key in all) {
@@ -860,7 +1099,7 @@ const DB = {
       const updates = {};
       if (data.target !== undefined) updates['Target'] = data.target;
       if (data.message !== undefined) updates['Message'] = data.message;
-      await database.ref(`Anon_Message/${foundKey}`).update(updates);
+      await this._ref(`Anon_Message/${foundKey}`).update(updates);
       this._updateDataVersion();
       return { status: "success", message: "Pesan berhasil diperbarui." };
     } catch (error) {
@@ -898,7 +1137,7 @@ const DB = {
       };
 
       await this._push('Kesan_Message', entry);
-      this._updateDataVersion();
+      this._updateDataVersionThrottled();
 
       return {
         status: "success",
@@ -918,7 +1157,7 @@ const DB = {
       }
       if (!messageId) return { status: "error", message: "ID pesan kosong." };
 
-      const snapshot = await database.ref('Kesan_Message').once('value');
+      const snapshot = await this._ref('Kesan_Message').once('value');
       const data = snapshot.val() || {};
       let foundKey = null;
       for (let key in data) {
@@ -929,7 +1168,7 @@ const DB = {
       }
       if (!foundKey) return { status: "error", message: "Pesan tidak ditemukan." };
 
-      await database.ref(`Kesan_Message/${foundKey}`).remove();
+      await this._ref(`Kesan_Message/${foundKey}`).remove();
       this._updateDataVersion();
       return { status: "success", message: "Kesan berhasil dihapus." };
     } catch (error) {
@@ -943,7 +1182,7 @@ const DB = {
       if (!user || user.Role !== "admin") {
         return { status: "error", message: "Unauthorized" };
       }
-      await database.ref('Kesan_Message').remove();
+      await this._ref('Kesan_Message').remove();
       const newVer = await this._updateDataVersionAndReturn();
       return { status: "success", message: "Semua pesan kesan berhasil dihapus!", dataVersion: newVer };
     } catch (error) {
@@ -960,7 +1199,7 @@ const DB = {
 
       if (!messageId) return { status: "error", message: "ID pesan kosong." };
 
-      const snapshot = await database.ref('Kesan_Message').once('value');
+      const snapshot = await this._ref('Kesan_Message').once('value');
       const data = snapshot.val() || {};
       let foundKey = null;
       for (let key in data) {
@@ -973,7 +1212,7 @@ const DB = {
       if (!foundKey) return { status: "error", message: "Pesan tidak ditemukan." };
 
       const isFavorite = favorite === true || favorite === "true";
-      await database.ref(`Kesan_Message/${foundKey}/Favorite`).set(isFavorite);
+      await this._ref(`Kesan_Message/${foundKey}/Favorite`).set(isFavorite);
       this._updateDataVersion();
 
       return { status: "success", message: "Favorite kesan berhasil diperbarui.", favorite: isFavorite };
@@ -988,7 +1227,7 @@ const DB = {
       if (!user || user.Role !== "admin") return { status: "error", message: "Unauthorized" };
       if (!messageId) return { status: "error", message: "ID pesan kosong." };
 
-      const snapshot = await database.ref('Kesan_Message').once('value');
+      const snapshot = await this._ref('Kesan_Message').once('value');
       const all = snapshot.val() || {};
       let foundKey = null;
       for (let key in all) {
@@ -996,7 +1235,7 @@ const DB = {
       }
       if (!foundKey) return { status: "error", message: "Pesan tidak ditemukan." };
 
-      await database.ref(`Kesan_Message/${foundKey}/Message`).set(message);
+      await this._ref(`Kesan_Message/${foundKey}/Message`).set(message);
       this._updateDataVersion();
       return { status: "success", message: "Kesan berhasil diperbarui." };
     } catch (error) {
@@ -1015,7 +1254,7 @@ const DB = {
       const configKey = await this._configKey();
 
       if (configKey) {
-        await database.ref(`Config/${configKey}/Judul_Event`).set(title || "Acak Grup Event");
+        await this._ref(`Config/${configKey}/Judul_Event`).set(title || "Acak Grup Event");
       }
       
       const newVer = await this._updateDataVersionAndReturn();
@@ -1035,7 +1274,7 @@ const DB = {
       const configKey = await this._configKey();
 
       if (configKey) {
-        await database.ref(`Config/${configKey}/Sub_Judul`).set(subtitle || "");
+        await this._ref(`Config/${configKey}/Sub_Judul`).set(subtitle || "");
       }
 
       const newVer = await this._updateDataVersionAndReturn();
@@ -1061,8 +1300,8 @@ const DB = {
       const configKey = await this._configKey();
 
       if (configKey) {
-        if (value) await database.ref(`Config/${configKey}/Logo_Header`).set(value);
-        else await database.ref(`Config/${configKey}/Logo_Header`).remove();
+        if (value) await this._ref(`Config/${configKey}/Logo_Header`).set(value);
+        else await this._ref(`Config/${configKey}/Logo_Header`).remove();
       }
 
       const newVer = await this._updateDataVersionAndReturn();
@@ -1086,7 +1325,7 @@ const DB = {
       const configKey = await this._configKey();
 
       if (configKey) {
-        await database.ref(`Config/${configKey}`).update({
+        await this._ref(`Config/${configKey}`).update({
           Hero_Kicker: kicker || "",
           Hero_Judul: title || "",
           Hero_Desc: desc || ""
@@ -1118,7 +1357,7 @@ const DB = {
           Show_Grup: config.showGrup,
           Buka_Gelang: config.bukaGelang === true
         };
-        await database.ref(`Config/${configKey}`).update(updates);
+        await this._ref(`Config/${configKey}`).update(updates);
       }
 
       const newVer = await this._updateDataVersionAndReturn();
@@ -1142,7 +1381,7 @@ const DB = {
           Judul_Anon: config.judulAnon,
           Deskripsi_Anon: config.deskripsiAnon
         };
-        await database.ref(`Config/${configKey}`).update(updates);
+        await this._ref(`Config/${configKey}`).update(updates);
       }
 
       const newVer = await this._updateDataVersionAndReturn();
@@ -1166,7 +1405,7 @@ const DB = {
           Judul_Kesan: config.judulKesan,
           Deskripsi_Kesan: config.deskripsiKesan
         };
-        await database.ref(`Config/${configKey}`).update(updates);
+        await this._ref(`Config/${configKey}`).update(updates);
       }
 
       const newVer = await this._updateDataVersionAndReturn();
@@ -1187,7 +1426,7 @@ const DB = {
       if (subAction === "SAVE") {
         if (kriteriaData.id) {
           // Update
-          const snapshot = await database.ref('Kriteria_Juri').once('value');
+          const snapshot = await this._ref('Kriteria_Juri').once('value');
           const data = snapshot.val() || {};
           let foundKey = null;
           for (let key in data) {
@@ -1197,7 +1436,7 @@ const DB = {
             }
           }
           if (foundKey) {
-            await database.ref(`Kriteria_Juri/${foundKey}`).update({
+            await this._ref(`Kriteria_Juri/${foundKey}`).update({
               "Nama Kriteria": kriteriaData.name,
               "Bobot (%)": parseFloat(kriteriaData.weight) || 0
             });
@@ -1212,7 +1451,7 @@ const DB = {
           });
         }
       } else if (subAction === "DELETE") {
-        const snapshot = await database.ref('Kriteria_Juri').once('value');
+        const snapshot = await this._ref('Kriteria_Juri').once('value');
         const data = snapshot.val() || {};
         let foundKey = null;
         for (let key in data) {
@@ -1222,7 +1461,7 @@ const DB = {
           }
         }
         if (foundKey) {
-          await database.ref(`Kriteria_Juri/${foundKey}`).remove();
+          await this._ref(`Kriteria_Juri/${foundKey}`).remove();
         }
       }
 
@@ -1278,13 +1517,13 @@ const DB = {
       // Ganti nilai lama pengirim untuk grup ini (berlaku juga untuk admin)
       // supaya tidak ada nilai ganda saat admin mengisi sebagai cadangan.
       {
-        const checkSnapshot = await database.ref('Skor_Juri').once('value');
+        const checkSnapshot = await this._ref('Skor_Juri').once('value');
         const checkData = checkSnapshot.val() || {};
         const deletePromises = [];
         for (let key in checkData) {
           if (checkData[key].Grub === groupName &&
               (checkData[key]["Email Juri"] || '').toString().trim().toLowerCase() === juriEmail.trim().toLowerCase()) {
-            deletePromises.push(database.ref(`Skor_Juri/${key}`).remove());
+            deletePromises.push(this._ref(`Skor_Juri/${key}`).remove());
           }
         }
         if (deletePromises.length) await Promise.all(deletePromises);
@@ -1320,12 +1559,12 @@ const DB = {
         return { status: "error", message: "Unauthorized" };
       }
 
-      const snapshot = await database.ref('Skor_Juri').once('value');
+      const snapshot = await this._ref('Skor_Juri').once('value');
       const data = snapshot.val() || {};
       const deletePromises = [];
       for (let key in data) {
         if (data[key].Grub === groupName) {
-          deletePromises.push(database.ref(`Skor_Juri/${key}`).remove());
+          deletePromises.push(this._ref(`Skor_Juri/${key}`).remove());
         }
       }
       await Promise.all(deletePromises);
@@ -1346,7 +1585,7 @@ const DB = {
       }
 
       // Delete all existing rundown
-      await database.ref('Rundown').remove();
+      await this._ref('Rundown').remove();
 
       const promises = rundownArray.map(item => {
         return this._push('Rundown', {
@@ -1394,7 +1633,7 @@ const DB = {
         return { status: "error", message: "Unauthorized" };
       }
 
-      const snapshot = await database.ref('Rundown').once('value');
+      const snapshot = await this._ref('Rundown').once('value');
       const data = snapshot.val() || {};
       const keys = Object.keys(data);
       
@@ -1403,7 +1642,7 @@ const DB = {
       }
 
       const keyToDelete = keys[threadIndex];
-      await database.ref(`Rundown/${keyToDelete}`).remove();
+      await this._ref(`Rundown/${keyToDelete}`).remove();
       
       const newVer = await this._updateDataVersionAndReturn();
       return { status: "success", message: "Utas rundown berhasil dihapus!", dataVersion: newVer };
@@ -1418,7 +1657,7 @@ const DB = {
       if (!user || user.Role !== "admin") {
         return { status: "error", message: "Unauthorized" };
       }
-      await database.ref('Rundown').remove();
+      await this._ref('Rundown').remove();
       const newVer = await this._updateDataVersionAndReturn();
       return { status: "success", message: "Semua utas rundown berhasil dihapus!", dataVersion: newVer };
     } catch (error) {
@@ -1437,7 +1676,7 @@ const DB = {
       if (subAction === "SAVE") {
         if (soalData.id) {
           // Update existing
-          const snapshot = await database.ref('Ovt_Soal').once('value');
+          const snapshot = await this._ref('Ovt_Soal').once('value');
           const data = snapshot.val() || {};
           let foundKey = null;
           for (let key in data) {
@@ -1455,7 +1694,7 @@ const DB = {
             };
             // Also check if ID field exists
             if (data[foundKey]["ID_Cerita"] !== undefined) {
-              await database.ref(`Ovt_Soal/${foundKey}`).update(updates);
+              await this._ref(`Ovt_Soal/${foundKey}`).update(updates);
             }
           }
         } else {
@@ -1470,7 +1709,7 @@ const DB = {
           });
         }
       } else if (subAction === "DELETE") {
-        const snapshot = await database.ref('Ovt_Soal').once('value');
+        const snapshot = await this._ref('Ovt_Soal').once('value');
         const data = snapshot.val() || {};
         let foundKey = null;
         for (let key in data) {
@@ -1480,7 +1719,7 @@ const DB = {
           }
         }
         if (foundKey) {
-          await database.ref(`Ovt_Soal/${foundKey}`).remove();
+          await this._ref(`Ovt_Soal/${foundKey}`).remove();
         }
       }
 
@@ -1636,7 +1875,7 @@ const DB = {
           updates[`Config/${configKey}/${field}`] = configFields[field];
         });
       }
-      await database.ref().update(updates);
+      await this._ref().update(updates);
 
       return { status: "success", message: "Berhasil mengacak kelompok!", dataVersion: newVer };
     } catch (error) {
@@ -1652,7 +1891,7 @@ const DB = {
         return { status: "error", message: "Unauthorized" };
       }
 
-      const snapshot = await database.ref('Hasil_Acak').once('value');
+      const snapshot = await this._ref('Hasil_Acak').once('value');
       const data = snapshot.val() || {};
       let p1Key = null, p2Key = null;
 
@@ -1675,7 +1914,7 @@ const DB = {
       updates[this.VERSION_NODE] = newVer;
       const ckey = await this._configKey();
       if (ckey) updates[`Config/${ckey}/Data_Version`] = newVer;
-      await database.ref().update(updates);
+      await this._ref().update(updates);
 
       return { status: "success", message: "Swap berhasil!", dataVersion: newVer };
     } catch (error) {
@@ -1746,10 +1985,15 @@ const DB = {
   // grupnya ditukar, tanpa mengunduh ulang seluruh daftar.
   watchBand(key, onChange) {
     if (!key) return () => {};
-    const ref = database.ref('Hasil_Acak/' + key);
-    const handler = (snapshot) => { try { onChange(snapshot.val()); } catch (e) { console.error(e); } };
-    ref.on('value', handler);
-    return () => { try { ref.off('value', handler); } catch (e) { /* diabaikan */ } };
+    let lastJson = '';
+    return this._watchPoll(10000, async () => {
+      const row = await this._once('Hasil_Acak/' + key);
+      let json = '';
+      try { json = JSON.stringify(row); } catch (e) { json = ''; }
+      if (json === lastJson) return;
+      lastJson = json;
+      onChange(row);
+    });
   },
 
   // Rapikan key Hasil_Acak menjadi key gelang (B-05 / P-13) tanpa mengubah
@@ -1784,7 +2028,7 @@ const DB = {
       updates[this.VERSION_NODE] = newVer;
       const ckey = await this._configKey();
       if (ckey) updates[`Config/${ckey}/Data_Version`] = newVer;
-      await database.ref().update(updates);
+      await this._ref().update(updates);
 
       return {
         status: "success",
@@ -1838,26 +2082,25 @@ const DB = {
     }
   },
 
-  // Pantau perubahan versi secara realtime lewat WebSocket.
-  // Hanya node kecil Meta/Version yang diikuti, bukan seluruh Config.
-  // Mengembalikan fungsi untuk menghentikan listener.
+  // Pantau perubahan versi dengan polling ringan (satu node ±13 byte).
+  // Mengembalikan fungsi untuk menghentikan polling.
   watchDataVersion(onVersion) {
-    try {
-      const ref = this._ref(this.VERSION_NODE);
-      const handler = (snapshot) => {
-        const v = parseInt(snapshot.val(), 10);
-        if (v > 0) { onVersion(v); return; }
-        // Cadangan sekali: node versi ringan belum ada (data lama).
-        this._once('Config').then(val => {
-          const legacy = this._readConfigVersion(val);
-          if (legacy > 0) onVersion(legacy);
-        }).catch(() => {});
-      };
-      ref.on('value', handler, () => {});
-      return () => { try { ref.off('value', handler); } catch (e) { /* diabaikan */ } };
-    } catch (e) {
-      return null;
-    }
+    let last = 0;
+    let primed = false;
+    return this._watchPoll(20000, async () => {
+      const v = await this.getDataVersion();
+      if (!v) return;
+      if (!primed) {
+        // Pembacaan pertama hanya dijadikan patokan supaya pemuatan awal
+        // tidak terulang (fetchData sudah mengambil data terbaru).
+        primed = true;
+        last = v;
+        return;
+      }
+      if (v === last) return;
+      last = v;
+      onVersion(v);
+    });
   },
 
   // -------- MASAK: PEMBAGIAN MENU --------
@@ -1939,6 +2182,15 @@ const DB = {
 
   _parseMasakLive(raw) {
     const lRaw = raw || {};
+    const diperbarui = parseInt(lRaw.Diperbarui || 0, 10) || 0;
+    // Pengganti onDisconnect: bila perangkat admin hilang tanpa menutup
+    // spinner, status dianggap kedaluwarsa setelah 60 detik tanpa heartbeat.
+    if (diperbarui && (Date.now() - diperbarui) > 60000) {
+      return {
+        grup: '', status: '', menuId: '', menuNama: '',
+        urutan: 0, mulai: 0, pembuka: '', diperbarui: diperbarui, kedaluwarsa: true
+      };
+    }
     return {
       grup: lRaw.Grup || '',
       status: lRaw.Status || '',
@@ -1947,7 +2199,7 @@ const DB = {
       urutan: parseInt(lRaw.Urutan || 0, 10) || 0,
       mulai: parseInt(lRaw.Mulai || 0, 10) || 0,
       pembuka: lRaw.Pembuka || '',
-      diperbarui: parseInt(lRaw.Diperbarui || 0, 10) || 0
+      diperbarui: diperbarui
     };
   },
 
@@ -1998,40 +2250,39 @@ const DB = {
     return { picked, invalid };
   },
 
-  // Listener realtime khusus node Masak (tanpa mengunduh seluruh database).
+  // Polling khusus node Masak (tanpa mengunduh seluruh database).
   watchMasak(onChange) {
-    try {
-      const ref = this._ref(this.MASAK_NODE);
-      const handler = (snapshot) => {
-        try { onChange(this._parseMasak(snapshot.val())); } catch (e) { /* abaikan */ }
-      };
-      ref.on('value', handler, () => {});
-      return () => ref.off('value', handler);
-    } catch (e) {
-      return null;
-    }
+    let lastJson = '';
+    return this._watchPoll(15000, async () => {
+      const val = await this._once(this.MASAK_NODE);
+      const parsed = this._parseMasak(val);
+      let json = '';
+      try { json = JSON.stringify(parsed); } catch (e) { json = ''; }
+      if (json === lastJson) return;
+      lastJson = json;
+      onChange(parsed);
+    });
   },
 
-  // Listener khusus status spinner live. Dipisah dari watchMasak supaya
-  // papan dan HP peserta selalu menerima event spinner apa pun kondisinya.
+  // Polling khusus status spinner live. Node ini sangat kecil (±250 byte),
+  // jadi diperiksa lebih sering agar overlay spinner tidak terlambat.
   watchMasakLive(onChange) {
-    try {
-      const ref = this._ref(this.MASAK_NODE + '/Live');
-      const handler = (snapshot) => {
-        try { onChange(this._parseMasakLive(snapshot.val())); } catch (e) { /* abaikan */ }
-      };
-      ref.on('value', handler, () => {});
-      return () => ref.off('value', handler);
-    } catch (e) {
-      return null;
-    }
+    let lastJson = '';
+    return this._watchPoll(5000, async () => {
+      const val = await this._once(this.MASAK_NODE + '/Live');
+      const parsed = this._parseMasakLive(val);
+      let json = '';
+      try { json = JSON.stringify(parsed); } catch (e) { json = ''; }
+      if (json === lastJson) return;
+      lastJson = json;
+      onChange(parsed);
+    });
   },
 
   // Baca status Live sekali (dipakai polling cadangan di UI).
   async getMasakLive() {
     try {
-      const snapshot = await this._ref(this.MASAK_NODE + '/Live').once('value');
-      return this._parseMasakLive(snapshot.val());
+      return this._parseMasakLive(await this._once(this.MASAK_NODE + '/Live'));
     } catch (e) {
       return null;
     }
@@ -2049,6 +2300,31 @@ const DB = {
       return this._parseMasakLive(await res.json());
     } catch (e) {
       return null;
+    }
+  },
+
+  // Heartbeat status Live: pengganti onDisconnect().remove() dari SDK.
+  // Selama halaman admin terbuka, Diperbarui disegarkan tiap 15 detik.
+  _startLiveHeartbeat(pembuka) {
+    this._stopLiveHeartbeat();
+    const mine = String(pembuka || '');
+    this._liveHeartbeat = setInterval(async () => {
+      try {
+        const cur = await this._once(this.MASAK_NODE + '/Live');
+        if (!cur) return;
+        if (mine && cur.Pembuka && String(cur.Pembuka) !== mine) {
+          this._stopLiveHeartbeat();
+          return;
+        }
+        await this._ref(this.MASAK_NODE + '/Live/Diperbarui').set(Date.now());
+      } catch (e) { /* diabaikan */ }
+    }, 15000);
+  },
+
+  _stopLiveHeartbeat() {
+    if (this._liveHeartbeat) {
+      clearInterval(this._liveHeartbeat);
+      this._liveHeartbeat = null;
     }
   },
 
@@ -2072,8 +2348,9 @@ const DB = {
         Diperbarui: Date.now()
       });
       // Kalau perangkat ini terputus/tertutup, status live ikut dibersihkan
-      // supaya papan tidak tertahan di spinner.
-      try { this._ref(this.MASAK_NODE + '/Live').onDisconnect().remove(); } catch (e) { /* abaikan */ }
+      // supaya papan tidak tertahan di spinner. Tanpa WebSocket ini dilakukan
+      // lewat heartbeat: Diperbarui disegarkan selama halaman masih terbuka.
+      this._startLiveHeartbeat(p.pembuka);
       return { status: 'success' };
     } catch (error) {
       return { status: 'error', message: error.toString() };
@@ -2097,6 +2374,7 @@ const DB = {
         await ref.remove();
       }
       try { ref.onDisconnect().cancel(); } catch (e) { /* abaikan */ }
+      this._stopLiveHeartbeat();
       return { status: 'success' };
     } catch (error) {
       return { status: 'error', message: error.toString() };
@@ -2188,7 +2466,7 @@ const DB = {
       updates[node + '/Pemenang'] = resolved.picked.length ? pemenangUpdates : null;
       // Menu yang dihapus juga melepas pemetaan jurinya.
       for (const m of removed) updates[node + '/Juri/' + m.id] = null;
-      await database.ref().update(updates);
+      await this._ref().update(updates);
 
       const after = await this._ref(node).once('value');
       return { status: 'success', message: 'Pengaturan pembagian menu disimpan.', data: this._parseMasak(after.val()) };
@@ -2233,7 +2511,7 @@ const DB = {
       const updates = {};
       updates[node + '/Juri'] = Object.keys(byMenu).length ? byMenu : null;
       updates[node + '/Config/Diperbarui'] = Date.now();
-      await database.ref().update(updates);
+      await this._ref().update(updates);
 
       const after = await this._ref(node).once('value');
       return { status: 'success', message: 'Pemetaan juri per menu disimpan.', data: this._parseMasak(after.val()) };
@@ -2383,7 +2661,7 @@ const DB = {
       // Nilai juri ikut dihapus agar tidak salah alamat setelah grup pindah menu.
       if (clearScores) updates['Skor_Juri'] = null;
 
-      if (Object.keys(updates).length) await database.ref().update(updates);
+      if (Object.keys(updates).length) await this._ref().update(updates);
 
       const base = mode === 'all' ? 'Daftar pemenang dan pembagian menu direset.' : 'Pilihan menu dan hasil undian direset.';
       return { status: 'success', message: clearScores ? base + ' Nilai juri juga dihapus.' : base };
@@ -2404,7 +2682,7 @@ const DB = {
       }
     } catch (e) { /* diabaikan */ }
     try {
-      const snapshot = await database.ref('Config').once('value');
+      const snapshot = await this._ref('Config').once('value');
       const key = Object.keys(snapshot.val() || {})[0] || null;
       this._configKeyCache = key;
       try { if (key) localStorage.setItem('pat_config_key', key); } catch (e) { /* diabaikan */ }
@@ -2421,19 +2699,29 @@ const DB = {
     const configKey = await this._configKey();
     if (configKey) updates[`Config/${configKey}/Data_Version`] = ver; // cadangan klien lama
     try {
-      await database.ref().update(updates);
+      await this._ref().update(updates);
     } catch (e) {
       // Cadangan gagal (key Config berubah / tidak boleh ditulis):
       // versi utama tetap harus tersimpan.
       this._configKeyCache = null;
       try { localStorage.removeItem('pat_config_key'); } catch (e2) { /* diabaikan */ }
-      await database.ref(this.VERSION_NODE).set(ver);
+      await this._ref(this.VERSION_NODE).set(ver);
     }
     return ver;
   },
 
   _updateDataVersion() {
     this._updateDataVersionAndReturn().catch(() => {});
+  },
+
+  // Aksi sosial berfrekuensi tinggi (anon/kesan/auw/mantep) dibatasi maksimal
+  // sekali per 15 detik. Tanpa ini, tiap klik dari 300 perangkat memicu
+  // seluruh perangkat mengunduh ulang data (kuota unduhan bisa habis).
+  _updateDataVersionThrottled() {
+    const now = Date.now();
+    if (now - this._versionBumpAt < 15000) return;
+    this._versionBumpAt = now;
+    this._updateDataVersion();
   },
 
   _toNonNegativeInt(value, fallback) {

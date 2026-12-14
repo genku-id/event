@@ -48,11 +48,10 @@
         </script>
         <!-- Firebase SDK -->
         <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
-        <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
-        <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+                <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
         <!-- Firebase Config & DB Service -->
-        <script src="firebase-config.js?v=20261212c"></script>
-        <script src="firebase-db.js?v=20261214c"></script>
+        <script src="firebase-config.js?v=20261215a"></script>
+        <script src="firebase-db.js?v=20261215a"></script>
         <script src="firestore-anon.js?v=20261214a"></script>
         <script src="firestore-kesan.js?v=20261214a"></script>
         <script src="instant-config.js?v=20261212e"></script>
@@ -6574,8 +6573,9 @@
 
                         // Satu event Live hanya diputar sekali. Ini mencegah polling
                         // memutar ulang hasil yang sudah selesai ditampilkan.
+                        // Diperbarui tidak ikut: nilainya berubah tiap heartbeat.
                         const sig = [grup, live.status || '', live.mulai || 0,
-                            live.menuId || '', live.urutan || 0, live.diperbarui || 0].join('|');
+                            live.menuId || '', live.urutan || 0].join('|');
                         if (this._masakRemoteSig === sig && !this.masakRemote) return;
                         this._masakRemoteSig = sig;
 

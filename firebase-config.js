@@ -11,6 +11,8 @@ const firebaseConfig = {
 };
 
 // Initialize Firebase
+// Catatan: Firebase Database SDK sengaja TIDAK diinisialisasi. Semua akses
+// Realtime Database lewat REST (firebase-db.js) supaya 300 peserta tidak
+// memakai 300 koneksi WebSocket (batas Spark hanya 100 koneksi simultan).
 firebase.initializeApp(firebaseConfig);
-const database = firebase.database();
 const auth = firebase.auth();
