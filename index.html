@@ -1343,6 +1343,318 @@
             .mobile-container .text-xl { font-size: 22px !important; }
             .mobile-container .text-2xl { font-size: 26px !important; }
             .mobile-container .text-3xl { font-size: 32px !important; }
+
+            /* ---------- Tawaran pasang PWA ---------- */
+            .pwa-layer {
+                position: fixed;
+                inset: 0;
+                z-index: 72;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                padding: 22px;
+                background: radial-gradient(
+                    120% 75% at 50% 42%,
+                    rgba(24, 23, 27, 0.55),
+                    rgba(0, 0, 0, 0.82) 78%
+                );
+                -webkit-backdrop-filter: blur(12px) saturate(120%);
+                backdrop-filter: blur(12px) saturate(120%);
+                animation: pwa-fade 0.26s ease-out both;
+            }
+            .pwa-card {
+                position: relative;
+                isolation: isolate;
+                width: 100%;
+                max-width: 306px;
+                overflow: hidden;
+                padding: 22px 18px 15px;
+                border-radius: 26px;
+                border: 1px solid rgba(255, 255, 255, 0.13);
+                background:
+                    linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0) 32%),
+                    linear-gradient(158deg, #1c1b1e 0%, #121113 55%, #0b0b0c 100%);
+                box-shadow:
+                    0 34px 80px rgba(0, 0, 0, 0.72),
+                    0 1px 0 rgba(255, 255, 255, 0.06) inset,
+                    0 0 0 1px rgba(0, 0, 0, 0.35);
+                text-align: center;
+                animation: pwa-rise 0.48s cubic-bezier(0.18, 0.9, 0.22, 1) both;
+            }
+            .pwa-card::after {
+                content: "";
+                position: absolute;
+                inset: 0;
+                z-index: -1;
+                opacity: 0.17;
+                pointer-events: none;
+                background-image: radial-gradient(rgba(255, 255, 255, 0.4) 0.7px, transparent 0.7px);
+                background-size: 12px 12px;
+                -webkit-mask-image: radial-gradient(125% 85% at 50% 0%, #000 8%, transparent 72%);
+                mask-image: radial-gradient(125% 85% at 50% 0%, #000 8%, transparent 72%);
+            }
+            /* Garis aksen tipis di bibir kartu, seperti tepi tiket. */
+            .pwa-card::before {
+                content: "";
+                position: absolute;
+                top: 0;
+                left: 16%;
+                right: 16%;
+                height: 1px;
+                background: linear-gradient(
+                    90deg,
+                    transparent,
+                    rgba(var(--accent-rgb), 0.85),
+                    rgba(255, 255, 255, 0.6),
+                    rgba(219, 39, 119, 0.7),
+                    transparent
+                );
+                opacity: 0.75;
+                pointer-events: none;
+            }
+            /* Kilau diagonal yang bergerak pelan di dalam kartu. */
+            .pwa-sheen {
+                position: absolute;
+                inset: -45% -12%;
+                z-index: -1;
+                pointer-events: none;
+                background: linear-gradient(
+                    115deg,
+                    transparent 42%,
+                    rgba(255, 255, 255, 0.065) 50%,
+                    transparent 58%
+                );
+                animation: pwa-sheen 11s ease-in-out infinite;
+            }
+            @keyframes pwa-sheen {
+                0%, 18% { transform: translateX(-48%); }
+                62%, 100% { transform: translateX(48%); }
+            }
+            .pwa-aura {
+                position: absolute;
+                z-index: -1;
+                top: -86px;
+                left: 50%;
+                width: 236px;
+                height: 236px;
+                margin-left: -118px;
+                border-radius: 50%;
+                pointer-events: none;
+                background: conic-gradient(
+                    from 210deg,
+                    rgba(var(--accent-rgb), 0.6),
+                    rgba(255, 255, 255, 0) 28%,
+                    rgba(219, 39, 119, 0.4) 58%,
+                    rgba(255, 255, 255, 0) 78%,
+                    rgba(var(--accent-rgb), 0.55)
+                );
+                filter: blur(32px);
+                opacity: 0.55;
+                animation: pwa-spin 22s linear infinite;
+            }
+            .pwa-orbit {
+                position: relative;
+                display: grid;
+                place-items: center;
+                width: 92px;
+                height: 92px;
+                margin: 0 auto 10px;
+            }
+            .pwa-halo,
+            .pwa-arc {
+                position: absolute;
+                border-radius: 50%;
+            }
+            .pwa-halo {
+                width: 92px;
+                height: 92px;
+                border: 1px solid rgba(255, 255, 255, 0.09);
+            }
+            .pwa-arc {
+                width: 92px;
+                height: 92px;
+                border: 1.5px solid transparent;
+                border-top-color: rgba(255, 255, 255, 0.62);
+                border-right-color: rgba(var(--accent-rgb), 0.85);
+                animation: pwa-spin 9s linear infinite;
+            }
+            .pwa-arc.is-inner {
+                width: 72px;
+                height: 72px;
+                border-top-color: rgba(var(--accent-rgb), 0.55);
+                border-right-color: rgba(255, 255, 255, 0.18);
+                animation-duration: 6.5s;
+                animation-direction: reverse;
+            }
+            .pwa-icon {
+                position: relative;
+                z-index: 1;
+                width: 56px;
+                height: 56px;
+                overflow: hidden;
+                border-radius: 16px;
+                background: #0e0e10;
+                box-shadow:
+                    0 0 0 1px rgba(255, 255, 255, 0.2),
+                    0 12px 28px rgba(0, 0, 0, 0.6),
+                    0 0 36px rgba(var(--accent-rgb), 0.34);
+            }
+            .pwa-icon img {
+                display: block;
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+            }
+            .pwa-kicker {
+                margin: 0 0 7px;
+                font-size: 8.5px;
+                font-weight: 800;
+                letter-spacing: 0.24em;
+                text-transform: uppercase;
+                color: rgba(255, 255, 255, 0.42);
+            }
+            .pwa-kicker span { color: var(--accent-soft); }
+            .pwa-title {
+                margin: 0;
+                font-size: 20px;
+                line-height: 1.16;
+                font-weight: 900;
+                letter-spacing: -0.02em;
+                color: #f7f7f7;
+            }
+            .pwa-copy {
+                max-width: 228px;
+                margin: 7px auto 14px;
+                font-size: 11px;
+                line-height: 1.5;
+                color: #9d9d9f;
+            }
+            .pwa-cta {
+                display: flex;
+                width: 100%;
+                align-items: center;
+                justify-content: center;
+                gap: 8px;
+                padding: 12px 14px;
+                border: 0;
+                border-radius: 14px;
+                color: #fff;
+                font-family: inherit;
+                font-size: 12.5px;
+                font-weight: 800;
+                letter-spacing: 0.01em;
+                background: linear-gradient(
+                    135deg,
+                    rgb(var(--accent-rgb)) 0%,
+                    rgba(var(--accent-rgb), 0.86) 55%,
+                    rgba(219, 39, 119, 0.72) 130%
+                );
+                box-shadow:
+                    0 14px 28px rgba(var(--accent-rgb), 0.3),
+                    0 1px 0 rgba(255, 255, 255, 0.28) inset;
+                transition: transform 0.15s ease, box-shadow 0.15s ease;
+            }
+            .pwa-cta:active { transform: scale(0.985); }
+            .pwa-cta svg {
+                flex: 0 0 auto;
+                width: 15px;
+                height: 15px;
+            }
+            .pwa-skip {
+                margin-top: 9px;
+                padding: 4px 8px;
+                border: 0;
+                background: transparent;
+                color: #77777a;
+                font-family: inherit;
+                font-size: 10.5px;
+                font-weight: 700;
+                letter-spacing: 0.02em;
+            }
+            .pwa-skip:hover { color: #b9b9bc; }
+            .pwa-close {
+                position: absolute;
+                top: 10px;
+                right: 10px;
+                z-index: 3;
+                display: grid;
+                place-items: center;
+                width: 30px;
+                height: 30px;
+                border-radius: 999px;
+                border: 1px solid rgba(255, 255, 255, 0.1);
+                background: rgba(255, 255, 255, 0.055);
+                color: rgba(255, 255, 255, 0.62);
+            }
+            .pwa-close:active { background: rgba(255, 255, 255, 0.12); }
+            .pwa-close svg {
+                width: 14px;
+                height: 14px;
+            }
+            .pwa-hint {
+                margin: 10px 2px 0;
+                padding: 9px 11px;
+                border-radius: 12px;
+                border: 1px dashed rgba(var(--accent-rgb), 0.4);
+                background: rgba(var(--accent-rgb), 0.08);
+                color: #c9c9cc;
+                font-size: 10.5px;
+                line-height: 1.55;
+                text-align: left;
+            }
+            .pwa-foot {
+                margin: 11px 0 0;
+                font-size: 8.5px;
+                font-weight: 700;
+                letter-spacing: 0.17em;
+                text-transform: uppercase;
+                color: rgba(255, 255, 255, 0.28);
+            }
+            @keyframes pwa-fade {
+                from { opacity: 0; }
+                to { opacity: 1; }
+            }
+            @keyframes pwa-rise {
+                from { opacity: 0; transform: translateY(14px) scale(0.965); }
+                to { opacity: 1; transform: translateY(0) scale(1); }
+            }
+            @keyframes pwa-spin {
+                from { transform: rotate(0deg); }
+                to { transform: rotate(360deg); }
+            }
+            @media (max-height: 620px) {
+                .pwa-layer { padding: 14px; }
+                .pwa-card { padding: 18px 16px 12px; }
+                .pwa-orbit {
+                    width: 76px;
+                    height: 76px;
+                    margin-bottom: 6px;
+                }
+                .pwa-halo,
+                .pwa-arc {
+                    width: 76px;
+                    height: 76px;
+                }
+                .pwa-arc.is-inner {
+                    width: 60px;
+                    height: 60px;
+                }
+                .pwa-icon {
+                    width: 48px;
+                    height: 48px;
+                    border-radius: 14px;
+                }
+                .pwa-title { font-size: 18px; }
+                .pwa-copy { margin-bottom: 11px; }
+                .pwa-foot { display: none; }
+            }
+            @media (prefers-reduced-motion: reduce) {
+                .pwa-layer,
+                .pwa-card { animation-duration: 0.01ms; }
+                .pwa-aura,
+                .pwa-arc,
+                .pwa-sheen { animation: none; }
+            }
         </style>
     </head>
     <body class="bg-gray-100 antialiased">
@@ -3866,9 +4178,76 @@
                 aria-live="polite"
                 x-text="toastMsg"
             ></div>
+
+            <!-- Tawaran pasang PWA: sekali per muat halaman, muncul lagi setelah reload -->
+            <div
+                x-show="pwaInstallOpen"
+                x-cloak
+                class="pwa-layer"
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="pwa-install-title"
+                @click.self="closePwaPrompt()"
+                @keydown.escape.window="pwaInstallOpen && closePwaPrompt()"
+            >
+                <div class="pwa-card">
+                    <span class="pwa-aura" aria-hidden="true"></span>
+                    <span class="pwa-sheen" aria-hidden="true"></span>
+                    <button
+                        type="button"
+                        class="pwa-close"
+                        @click="closePwaPrompt()"
+                        aria-label="Tutup tawaran pasang aplikasi"
+                    >
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
+                            <path stroke-linecap="round" d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                    </button>
+
+                    <div class="pwa-orbit" aria-hidden="true">
+                        <span class="pwa-halo"></span>
+                        <span class="pwa-arc"></span>
+                        <span class="pwa-arc is-inner"></span>
+                        <span class="pwa-icon"><img src="/assets/icon-192.png" alt="" /></span>
+                    </div>
+
+                    <p class="pwa-kicker">PAT 2026 <span>·</span> APP</p>
+                    <h3 id="pwa-install-title" class="pwa-title">Bawa acaranya<br />di layar utama</h3>
+                    <p class="pwa-copy">Sekali pasang, info grup, kuis, dan galeri terbuka penuh tanpa address bar.</p>
+
+                    <button
+                        type="button"
+                        class="pwa-cta"
+                        x-ref="pwaInstallBtn"
+                        @click="installPwa()"
+                    >
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M12 3v11" />
+                            <path d="M8 10.5l4 4 4-4" />
+                            <path d="M5 20h14" />
+                        </svg>
+                        <span x-text="pwaPlatform === 'ios' ? 'Lihat cara pasang' : 'Pasang sekarang'"></span>
+                    </button>
+
+                    <div
+                        class="pwa-hint"
+                        x-show="pwaInstallHint"
+                        x-transition.opacity.duration.200ms
+                        x-text="pwaInstallHint"
+                    ></div>
+
+                    <button type="button" class="pwa-skip" @click="closePwaPrompt()">Nanti saja</button>
+                    <p class="pwa-foot">Tanpa toko aplikasi · ringan</p>
+                </div>
+            </div>
         </div>
 
         <script>
+            // Event beforeinstallprompt disimpan di luar state Alpine.
+            // Alpine memproksikan objek reaktif; memanggil prompt() lewat
+            // proksi bisa gagal "Illegal invocation".
+            let patPwaDeferred = null;
+
             function app() {
                 return {
                     isAdmin: false,
@@ -3883,6 +4262,15 @@
                     emailInput: "",
                     showLogin: false,
                     headerMenuOpen: false,
+                    // Tawaran pasang PWA: tampil sekali per muat halaman.
+                    pwaInstallOpen: false,
+                    pwaInstallReady: false,
+                    pwaPlatform: "other",
+                    pwaInstallHint: "",
+                    _pwaShown: false,
+                    _pwaRetryTimer: null,
+                    _pwaRetryCount: 0,
+                    _pwaInstallBound: false,
                     settingsReturnTab: "grup",
                     _lastTab: "grup",
                     // Toast ringan untuk petunjuk back.
@@ -4186,6 +4574,8 @@
                         this._bindBackGesture();
                         // Tombol back browser / gestur sistem juga diarahkan ke halaman sebelumnya.
                         this._bindHistoryBack();
+                        // Tawaran pasang PWA (sekali per muat halaman).
+                        this._setupPwaInstall();
 
                         // App Instan: dengarkan pesan "tutup" dari iframe.
                         if (this.instantUrl) {
@@ -4551,10 +4941,148 @@
                         }
                     },
 
+                    // ===== Tawaran pasang PWA =====
+                    // Tidak disimpan di localStorage: tujuannya memang muncul
+                    // lagi setiap halaman dimuat ulang, tapi tidak berulang
+                    // dalam satu sesi.
+                    _pwaStandalone() {
+                        try {
+                            return !!(
+                                (window.matchMedia &&
+                                    window.matchMedia("(display-mode: standalone)").matches) ||
+                                window.navigator.standalone === true
+                            );
+                        } catch (e) {
+                            return false;
+                        }
+                    },
+
+                    _pwaDetectPlatform() {
+                        const ua = String(navigator.userAgent || "");
+                        const ios = /iphone|ipad|ipod/i.test(ua) ||
+                            (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+                        if (ios) return "ios";
+                        if (/android/i.test(ua)) return "android";
+                        return "other";
+                    },
+
+                    // Browser dalam aplikasi (WhatsApp/Instagram) tidak bisa
+                    // memasang PWA. Jangan tampilkan tawaran yang buntu.
+                    _pwaInAppBrowser() {
+                        const ua = String(navigator.userAgent || "");
+                        return /(WhatsApp|Instagram|FBAN|FBAV|Line\/|Snapchat|Pinterest)/i.test(ua);
+                    },
+
+                    _setupPwaInstall() {
+                        if (this._pwaInstallBound || typeof window === "undefined") return;
+                        this._pwaInstallBound = true;
+                        this.pwaPlatform = this._pwaDetectPlatform();
+                        // Sudah terpasang atau dibuka dari browser dalam app:
+                        // jangan ditawari.
+                        if (this._pwaStandalone() || this._pwaInAppBrowser()) return;
+
+                        window.addEventListener("beforeinstallprompt", (event) => {
+                            event.preventDefault();
+                            patPwaDeferred = event;
+                            this.pwaInstallReady = true;
+                            this._schedulePwaPrompt(700);
+                        });
+                        window.addEventListener("appinstalled", () => {
+                            this.pwaInstallOpen = false;
+                            patPwaDeferred = null;
+                            this.pwaInstallReady = false;
+                            this._pwaShown = true;
+                            this.showToast("PAT 2026 terpasang. Sampai jumpa di layar utama.");
+                        });
+
+                        // iOS tidak punya beforeinstallprompt: tampilkan
+                        // petunjuk "Tambah ke Layar Utama".
+                        if (this.pwaPlatform === "ios") this.pwaInstallReady = true;
+                        this._schedulePwaPrompt(2800);
+
+                        // Gerbang gelang didahulukan. Setelah peserta masuk,
+                        // tawaran pasang baru muncul.
+                        try {
+                            this.$watch("bandGateActive", (aktif) => {
+                                if (!aktif) this._schedulePwaPrompt(1200);
+                            });
+                        } catch (e) { /* diabaikan */ }
+                    },
+
+                    _schedulePwaPrompt(delay) {
+                        if (this._pwaShown || this.pwaInstallOpen || this._pwaStandalone()) return;
+                        if (!this.pwaInstallReady) return;
+                        if (this._pwaRetryTimer) clearTimeout(this._pwaRetryTimer);
+                        this._pwaRetryTimer = setTimeout(() => {
+                            this._pwaRetryTimer = null;
+                            this._maybeShowPwaPrompt();
+                        }, delay);
+                    },
+
+                    _pwaLayerBusy() {
+                        return !!(
+                            this.bandGateActive ||
+                            this.showLogin ||
+                            this.headerMenuOpen ||
+                            this.quizOpen ||
+                            this.instantOpen ||
+                            this.denahOpen ||
+                            this.adminMenuOpen ||
+                            this.showMasakPage ||
+                            this.selectedGroupDialogName ||
+                            this.selectedAnonShare ||
+                            this.showAnonSuccess ||
+                            this.showKesanSuccess
+                        );
+                    },
+
+                    _maybeShowPwaPrompt() {
+                        if (this._pwaShown || this.pwaInstallOpen || !this.pwaInstallReady) return;
+                        if (this._pwaStandalone()) return;
+                        if (this._pwaLayerBusy()) {
+                            // Jangan menutupi gerbang/popup yang sedang dipakai.
+                            this._pwaRetryCount += 1;
+                            if (this._pwaRetryCount <= 40) this._schedulePwaPrompt(1500);
+                            return;
+                        }
+                        this._pwaShown = true;
+                        this.pwaInstallOpen = true;
+                        this.$nextTick(() => {
+                            try {
+                                const btn = this.$refs.pwaInstallBtn;
+                                if (btn) btn.focus({ preventScroll: true });
+                            } catch (e) { /* diabaikan */ }
+                        });
+                    },
+
+                    closePwaPrompt() {
+                        this.pwaInstallOpen = false;
+                    },
+
+                    async installPwa() {
+                        const prompt = patPwaDeferred;
+                        if (prompt && typeof prompt.prompt === "function") {
+                            patPwaDeferred = null;
+                            this.pwaInstallReady = false;
+                            try {
+                                await prompt.prompt();
+                                await prompt.userChoice;
+                            } catch (e) { /* prompt hanya bisa dipakai sekali */ }
+                            this.pwaInstallOpen = false;
+                            return;
+                        }
+                        if (this.pwaPlatform === "ios") {
+                            this.pwaInstallHint = "Di Safari: ketuk tombol Bagikan (kotak dengan panah ke atas), gulir, lalu pilih “Tambah ke Layar Utama”.";
+                            return;
+                        }
+                        this.pwaInstallHint = "Buka menu browser (⋮) lalu pilih “Instal aplikasi” atau “Tambahkan ke layar utama”.";
+                    },
+
                     // ===== Gestur kembali (swipe dari tepi kiri) =====
                     // Satu pintu untuk semua lapisan: overlay, popup, sub-halaman,
                     // lalu tab. Mengembalikan true bila ada yang ditutup.
                     _back() {
+                        if (this.pwaInstallOpen) { this.closePwaPrompt(); return true; }
                         if (this.headerMenuOpen) { this.headerMenuOpen = false; return true; }
                         if (this.quizOpen) { this.closeQuiz(); return true; }
                         if (this.instantOpen) { this.closeInstant(); return true; }
