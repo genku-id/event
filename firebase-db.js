@@ -225,7 +225,10 @@ const DB = {
   // ulangi dengan nilai terbaru. Ini yang menjaga hitungan tidak hilang.
   async _transaction(path, compute) {
     const url = this._url(path);
-    for (let attempt = 0; attempt < 6; attempt++) {
+    // 40 percobaan: tahan terhadap puluhan perangkat yang menekan tombol
+    // yang sama hampir bersamaan. Jeda makin panjang agar tidak saling
+    // menabrak terus (thundering herd).
+    for (let attempt = 0; attempt < 40; attempt++) {
       const meta = await this._getWithEtag(path);
       const next = compute(meta.data);
       if (next === undefined) {
@@ -240,7 +243,7 @@ const DB = {
         body: JSON.stringify(next === undefined ? null : next)
       });
       if (res.status === 412 || res.status === 409) {
-        await this._sleep(40 + Math.floor(Math.random() * 120));
+        await this._sleep(20 + attempt * 10 + Math.floor(Math.random() * 90));
         continue;
       }
       if (!res.ok) {
