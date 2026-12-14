@@ -3154,7 +3154,7 @@
                             title="Kuis PAT 2026"
                             allow="fullscreen; clipboard-write"
                             referrerpolicy="origin"
-                            @load="$el.closest('.quiz-shell').classList.add('quiz-ready')"
+                            @load="_onQuizFrameLoad($el)"
                         ></iframe>
                     </div>
                 </div>
@@ -3731,7 +3731,7 @@
                                 <h2 class="text-base sm:text-lg font-black text-white truncate" x-text="masak.config.judul || 'Pembagian Menu Masak'"></h2>
                             </div>
                         </div>
-                        <span class="text-[9px] font-black text-gray-600 shrink-0 select-none" title="Versi tampilan">v53</span>
+                        <span class="text-[9px] font-black text-gray-600 shrink-0 select-none" title="Versi tampilan">v54</span>
                     </div>
 
                     <!-- Belum ada menu -->
@@ -4170,6 +4170,8 @@
                         // Pindah tampilan di dalam tab Info (Beranda <-> Rundown)
                         // juga harus mulai dari atas.
                         try { this.$watch("infoView", () => this._restoreTabScroll()); } catch (e) { /* diabaikan */ }
+                        // Status admin PAT ikut dikirim ke app Kuis saat berubah.
+                        try { this.$watch("isAdmin", () => this._sendQuizAdminState()); } catch (e) { /* diabaikan */ }
                         // Kuota Firestore habis di tengah acara: kembali ke RTDB tanpa memblokir peserta.
                         try {
                             if (typeof FSAnon !== "undefined" && FSAnon) {
@@ -7566,6 +7568,25 @@
                     },
 
                     // ---------- App Kuis (Quizzly, iframe terpisah) ----------
+                    _onQuizFrameLoad(frameEl) {
+                        try { frameEl.closest('.quiz-shell').classList.add('quiz-ready'); } catch (e) { /* abaikan */ }
+                        // Login admin PAT = admin Kuis. Dikirim setelah iframe siap.
+                        this._sendQuizAdminState();
+                    },
+
+                    // Beri tahu app Kuis (iframe Quizzly) status admin PAT.
+                    // Tanpa kata sandi: app Kuis hanya perlu tahu boleh/tidak.
+                    _sendQuizAdminState() {
+                        if (!this.quizOpen || !this.quizUrl) return;
+                        const frame = this.$refs.quizFrame;
+                        if (!frame || !frame.contentWindow) return;
+                        let origin = "";
+                        try { origin = new URL(this.quizUrl).origin; } catch (e) { return; }
+                        try {
+                            frame.contentWindow.postMessage({ type: "pat-quiz:admin", admin: !!this.isAdmin }, origin);
+                        } catch (e) { /* iframe sudah tertutup */ }
+                    },
+
                     openQuiz() {
                         if (!this.quizUrl) return;
                         // Nama peserta = nama grup dari gelang; PIN dibawa dari QR
@@ -7619,6 +7640,8 @@
                         const data = event.data;
                         if (!data || typeof data !== "object") return;
                         if (data.type === "pat-quiz:close") { this.closeQuiz(); return; }
+                        // App Kuis minta status admin (mis. tepat setelah dimuat).
+                        if (data.type === "pat-quiz:need-admin") { this._sendQuizAdminState(); return; }
                         // Hasil podium dari app Kuis (iframe): simpan langsung.
                         if (data.type === "pat-quiz:podium") { this._applyLiveQuizPodium(data); return; }
                     },
