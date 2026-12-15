@@ -1118,8 +1118,8 @@
                 position: absolute;
                 left: 50%;
                 top: 50%;
-                width: 22%;
-                height: 22%;
+                width: 19%;
+                height: 19%;
                 transform: translate(-50%, -50%);
                 border-radius: 50%;
                 background: #0b0b0b;
@@ -1130,34 +1130,48 @@
                 z-index: 2;
                 box-shadow: 0 0 20px rgba(0, 0, 0, 0.8);
             }
+            /* Pin penunjuk di kanan: saat roda berhenti, teks menu di posisi
+               ini mendatar kiri→kanan dari tengah menuju tepi lingkaran. */
             .masak-pointer {
                 position: absolute;
-                left: 50%;
-                top: -4px;
-                transform: translateX(-50%);
+                right: -12px;
+                top: 50%;
+                transform: translateY(-50%);
                 z-index: 3;
                 width: 0;
                 height: 0;
-                border-left: 12px solid transparent;
-                border-right: 12px solid transparent;
-                border-top: 20px solid #f5f5f5;
+                border-top: 12px solid transparent;
+                border-bottom: 12px solid transparent;
+                border-right: 20px solid #f5f5f5;
                 filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.6));
             }
+            .masak-wheel-spoke {
+                position: absolute;
+                inset: 0;
+                pointer-events: none;
+            }
+            /* Teks utuh tanpa elipsis: membentang dari dekat pusat ke tepi. */
             .masak-wheel-label {
-                display: inline-block;
-                max-width: 92px;
-                padding: 2px 7px;
-                border-radius: 999px;
-                background: rgba(0, 0, 0, 0.72);
-                border: 1px solid rgba(255, 255, 255, 0.3);
+                position: absolute;
+                left: 60.5%;
+                right: 4%;
+                top: 50%;
+                transform: translateY(-50%);
+                display: block;
                 font-size: 12px;
-                line-height: 1.25;
+                line-height: 1.08;
                 font-weight: 800;
                 color: #fff;
-                white-space: nowrap;
-                overflow: hidden;
-                text-overflow: ellipsis;
-                text-align: center;
+                text-align: left;
+                white-space: normal;
+                overflow-wrap: break-word;
+                text-shadow:
+                    0 1px 2px rgba(0, 0, 0, 0.9),
+                    0 0 5px rgba(0, 0, 0, 0.55);
+            }
+            .masak-wheel-label.is-full {
+                color: rgba(255, 255, 255, 0.38);
+                text-shadow: none;
             }
             .masak-result {
                 border: 1px solid rgba(52, 211, 153, 0.35);
@@ -4279,7 +4293,7 @@
                                 <h2 class="text-base sm:text-lg font-black text-white truncate" x-text="masak.config.judul || 'Pembagian Menu Masak'"></h2>
                             </div>
                         </div>
-                        <span class="text-[9px] font-black text-gray-600 shrink-0 select-none" title="Versi tampilan">v55</span>
+                        <span class="text-[9px] font-black text-gray-600 shrink-0 select-none" title="Versi tampilan">v56</span>
                     </div>
 
                     <!-- Belum ada menu -->
@@ -4358,13 +4372,11 @@
                                 </div>
 
                                 <div class="masak-wheel-wrap">
-                                    <div class="masak-pointer"></div>
+                                    <div class="masak-pointer" aria-hidden="true"></div>
                                     <div class="masak-wheel" :style="masakWheelStyle + ' transform: rotate(' + masakWheelRotation + 'deg); transition: ' + masakWheelTransition">
                                         <template x-for="(menu, i) in masakWheelMenus" :key="'wl-' + menu.key">
-                                            <div class="absolute inset-0 pointer-events-none" :style="'transform: rotate(' + masakWheelLabelAngle(i) + 'deg)'">
-                                                <div class="absolute left-1/2 top-[8%] -translate-x-1/2">
-                                                    <span class="masak-wheel-label" :style="masakWheelLabelStyle(i)" x-text="menu.nama"></span>
-                                                </div>
+                                            <div class="masak-wheel-spoke" :style="'transform: rotate(' + masakWheelLabelAngle(i) + 'deg)'">
+                                                <span class="masak-wheel-label" :class="masakUsed(menu.id) >= menu.kuota ? 'is-full' : ''" :style="masakWheelLabelStyle(i)" x-text="menu.nama"></span>
                                             </div>
                                         </template>
                                     </div>
@@ -6657,7 +6669,8 @@
                             const color = this.masakUsed(menu.id) >= menu.kuota ? '#262424' : this.masakWheelColor(i);
                             return color + ' ' + (i * seg) + 'deg ' + ((i + 1) * seg) + 'deg';
                         });
-                        return 'background: conic-gradient(' + stops.join(',') + ');';
+                        // Mulai dari jam 3 (kanan) agar segmen sejajar dengan pin kanan.
+                        return 'background: conic-gradient(from 90deg,' + stops.join(',') + ');';
                     },
 
                     masakWheelColor(i) {
@@ -6667,12 +6680,16 @@
                         const n = Math.max(1, (this.masak.menus || []).length);
                         return (i + 0.5) * (360 / n);
                     },
-                    // Label nama menu tetap mendatar: putaran wadah dibatalkan
-                    // oleh putaran balik sebesar sudut segmen + rotasi roda.
+                    // Label ikut berputar bersama roda dan memanjang dari dekat
+                    // pusat ke tepi. Ukuran huruf menyesuaikan panjang nama agar
+                    // teks tampil penuh tanpa terpotong elipsis.
                     masakWheelLabelStyle(i) {
-                        const n = Math.max(1, (this.masak.menus || []).length);
-                        const counter = -((i + 0.5) * (360 / n) + this.masakWheelRotation);
-                        return 'transform: rotate(' + counter + 'deg); transition: ' + this.masakWheelTransition;
+                        const menus = this.masak.menus || [];
+                        const menu = menus[i] || {};
+                        const len = String(menu.nama || '').trim().length;
+                        let fs = len <= 9 ? 13 : len <= 13 ? 12 : len <= 18 ? 11 : len <= 26 ? 10 : 9;
+                        if (menus.length >= 10) fs = Math.max(8, fs - 1);
+                        return 'font-size:' + fs + 'px;';
                     },
 
                     groupRank(name) {
@@ -7572,6 +7589,18 @@
                         this.masakSpinResult = null;
                         this.masakWheelTransition = 'none';
 
+                        const finish = () => {
+                            this._masakWheelRaf = null;
+                            this.masakSpinResult = this._masakRemoteResultLive || { menuId: '', menuNama: '', urutan: 0 };
+                            this.masakSpinning = false;
+                            this.masakRemoteDone = true;
+                            if (this.masakRemoteHideTimer) clearTimeout(this.masakRemoteHideTimer);
+                            this.masakRemoteHideTimer = setTimeout(() => {
+                                this.masakRemoteHideTimer = null;
+                                this._hideRemoteMasak();
+                            }, 2000);
+                        };
+
                         const tick = (now) => {
                             if (!this.masakRemote || this.masakRemoteMulai !== mulai) return;
                             const elapsed = now - startedAt;
@@ -7582,11 +7611,15 @@
                                     this._masakWheelRaf = requestAnimationFrame(tick);
                                     return;
                                 }
+                                const idx = menus.findIndex(m => m.id === liveResult.menuId);
+                                if (idx < 0) {
+                                    // Data roda belum sinkron: jangan mendarat di segmen
+                                    // sembarang (bisa jadi menu penuh), cukup tampilkan hasil.
+                                    finish();
+                                    return;
+                                }
                                 const angle0 = base + fastSpeed * (elapsed / 1000);
-                                let idx = menus.findIndex(m => m.id === liveResult.menuId);
-                                if (idx < 0) idx = 0;
-                                const jitter = (Math.random() * 0.5 - 0.25) * seg;
-                                const desired = ((-(idx * seg + seg / 2) + jitter) % 360 + 360) % 360;
+                                const desired = ((-(idx * seg + seg / 2)) % 360 + 360) % 360;
                                 let distance = ((desired - angle0) % 360 + 360) % 360;
                                 while (distance < 200) distance += 360;
                                 brake = {
@@ -7604,15 +7637,7 @@
                                 return;
                             }
                             this.masakWheelRotation = brake.angle0 + brake.distance;
-                            this._masakWheelRaf = null;
-                            this.masakSpinResult = this._masakRemoteResultLive || { menuId: '', menuNama: '', urutan: 0 };
-                            this.masakSpinning = false;
-                            this.masakRemoteDone = true;
-                            if (this.masakRemoteHideTimer) clearTimeout(this.masakRemoteHideTimer);
-                            this.masakRemoteHideTimer = setTimeout(() => {
-                                this.masakRemoteHideTimer = null;
-                                this._hideRemoteMasak();
-                            }, 2000);
+                            finish();
                         };
                         this._masakWheelRaf = requestAnimationFrame(tick);
                     },
@@ -8100,6 +8125,10 @@
                     },
                     async runMasakSpin() {
                         if (this.masakSpinning || !this.masakSpinnerGroup || this.masakSpinResult) return;
+                        if (!this.masakWheelAvailable) {
+                            this.masakSpinError = 'Semua menu sudah penuh. Tidak ada menu yang bisa diundi.';
+                            return;
+                        }
                         const group = this.masakSpinnerGroup;
                         const menus = this.masak.menus || [];
                         const n = Math.max(1, menus.length);
@@ -8172,10 +8201,18 @@
                                     // Sudut saat ini (akhir fase cepat) dan sudut tujuan agar
                                     // pointer berhenti di tengah segmen menu hasil undian.
                                     const angle0 = base + fastSpeed * (elapsed / 1000);
-                                    let idx = menus.findIndex(m => m.id === serverResult.menuId);
-                                    if (idx < 0) idx = 0;
-                                    const jitter = (Math.random() * 0.5 - 0.25) * seg;
-                                    const desired = ((-(idx * seg + seg / 2) + jitter) % 360 + 360) % 360;
+                                    const idx = menus.findIndex(m => m.id === serverResult.menuId);
+                                    if (idx < 0) {
+                                        // Jangan pernah mendarat di segmen lain (bisa jadi menu penuh).
+                                        this._masakWheelRaf = null;
+                                        this.masakSpinning = false;
+                                        this.masakLoading = false;
+                                        this.masakSpinError = 'Data menu belum sinkron. Muat ulang lalu coba lagi.';
+                                        this._scheduleClearMasakLive(0);
+                                        resolve();
+                                        return;
+                                    }
+                                    const desired = ((-(idx * seg + seg / 2)) % 360 + 360) % 360;
                                     let distance = ((desired - angle0) % 360 + 360) % 360;
                                     while (distance < 200) distance += 360;
                                     brake = {
