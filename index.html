@@ -60,7 +60,7 @@
                 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
         <!-- Firebase Config & DB Service -->
         <script src="firebase-config.js?v=20261215a"></script>
-        <script src="firebase-db.js?v=20261215c"></script>
+        <script src="firebase-db.js?v=20261215d"></script>
         <script src="firestore-anon.js?v=20261214a"></script>
         <script src="firestore-kesan.js?v=20261214a"></script>
         <script src="instant-config.js?v=20261212e"></script>
@@ -4533,7 +4533,7 @@
                     // Sub-halaman tab Info: "main" (hero + grup) atau "rundown"
                     infoView: "main",
                     // Papan pengumuman: teks disimpan di localStorage; versi
-                    // kecil dicek berkala, teks lengkap hanya diunduh saat berubah.
+                    // kecil dicek saat app/tab aktif, teks lengkap hanya saat berubah.
                     infoText: "",
                     infoVersi: 0,
                     infoDiperbarui: "",
@@ -4541,10 +4541,8 @@
                     infoEditing: false,
                     editInfoText: "",
                     infoSaving: false,
-                    infoUnsubscribe: null,
+                    infoWatcher: null,
                     _infoBound: false,
-                    _infoChecking: false,
-                    _infoLastCheckAt: 0,
                     // App Instan: Worker Cloudflare terpisah, dimuat lewat iframe.
                     // URL dev lokal bisa dipaksa dengan ?instan=http://127.0.0.1:8787
                     instantUrl: (() => {
@@ -7117,29 +7115,17 @@
                             this.infoOleh = cached.oleh;
                         }
                         if (typeof DB === "undefined" || !DB.watchInfo) return;
-                        this.infoUnsubscribe = DB.watchInfo(
-                            cached ? cached.versi : 0,
+                        this.infoWatcher = DB.watchInfo(
+                            () => this.infoVersi,
                             (info) => this._applyInfo(info)
                         );
                     },
 
-                    // Cek sekali saat tab Info dibuka. Dibatasi 5 detik supaya
-                    // tidak menumpuk permintaan saat pengguna berpindah-pindah.
-                    async _checkInfoNow() {
-                        if (this._infoChecking || typeof DB === "undefined" || !DB.getInfoVersion) return;
-                        const now = Date.now();
-                        if (now - this._infoLastCheckAt < 5000) return;
-                        this._infoLastCheckAt = now;
-                        this._infoChecking = true;
-                        try {
-                            const versi = await DB.getInfoVersion();
-                            if (versi === this.infoVersi) return;
-                            const result = await DB.getInfo();
-                            if (result.status === "success") this._applyInfo(result.info);
-                        } catch (e) {
-                            /* jaringan sedang buruk: pakai cache */
-                        } finally {
-                            this._infoChecking = false;
+                    // Cek saat tab Info dibuka. Tidak ada timer berkala; cek
+                    // juga dipicu saat app kembali terlihat/fokus/online.
+                    _checkInfoNow() {
+                        if (this.infoWatcher && typeof this.infoWatcher.check === "function") {
+                            this.infoWatcher.check();
                         }
                     },
 
@@ -7170,10 +7156,9 @@
                             const result = await DB.saveInfoOnly(this.editInfoText, this.userEmail, this.userPassword);
                             if (result.status === "success") {
                                 this._applyInfo(result.info);
-                                this._infoLastCheckAt = Date.now();
                                 this.infoEditing = false;
                                 this.editInfoText = "";
-                                this.showToast("Info diposting. Peserta menerimanya otomatis.");
+                                this.showToast("Info diposting. Peserta menerimanya saat membuka app atau tab Info.");
                             } else if (result.message === "Unauthorized") {
                                 appDialog.alert("Sesi admin tidak valid. Silakan masuk ulang.");
                             } else {

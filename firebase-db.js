@@ -2139,7 +2139,8 @@ const DB = {
     }
   },
 
-  // Cek versi saja: node ±10 byte. Ini yang dipanggil peserta tiap 20 detik.
+  // Cek versi saja: node ±10 byte. Tidak ada timer; dipanggil hanya saat
+  // app dibuka, kembali aktif, atau tab Info dibuka.
   async getInfoVersion() {
     try {
       return parseInt(await this._once(this.INFO_NODE + '/Versi'), 10) || 0;
@@ -2173,24 +2174,64 @@ const DB = {
     }
   },
 
-  // Polling versi ringan. `knownVersion` adalah versi cache lokal; bila sama,
+  // Tanpa timer: tidak ada permintaan berkala saat peserta diam di layar Info.
+  // Cek versi hanya saat app dibuka, kembali terlihat/fokus, online lagi, atau
+  // saat tab Info dibuka (lewat check()). Bila versi sama dengan cache lokal,
   // teks lengkap tidak diunduh sama sekali.
   watchInfo(knownVersion, onChange) {
-    let last = parseInt(knownVersion, 10) || 0;
-    let primed = false;
-    return this._watchPoll(20000, async () => {
-      const versi = await this.getInfoVersion();
-      if (!primed) {
-        primed = true;
-        if (versi === last) return;
-      } else if (versi === last) {
-        return;
+    const readKnown = typeof knownVersion === 'function'
+      ? knownVersion
+      : () => parseInt(knownVersion, 10) || 0;
+    let stopped = false;
+    let busy = false;
+
+    const check = async () => {
+      if (stopped || busy) return;
+      if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
+      busy = true;
+      try {
+        const known = parseInt(readKnown(), 10) || 0;
+        const versi = await this.getInfoVersion();
+        if (versi === known) return;
+        const result = await this.getInfo();
+        if (result.status !== 'success') return;
+        onChange(result.info);
+      } catch (e) {
+        /* jaringan sedang buruk: pakai cache lokal */
+      } finally {
+        busy = false;
       }
-      const result = await this.getInfo();
-      if (result.status !== 'success') return;
-      last = result.info.versi;
-      onChange(result.info);
-    });
+    };
+
+    const onVisible = () => {
+      if (typeof document !== 'undefined' && document.visibilityState !== 'hidden') check();
+    };
+    const onWake = () => check();
+
+    check();
+    try {
+      if (typeof document !== 'undefined') document.addEventListener('visibilitychange', onVisible);
+      if (typeof window !== 'undefined') {
+        window.addEventListener('focus', onWake);
+        window.addEventListener('pageshow', onWake);
+        window.addEventListener('online', onWake);
+      }
+    } catch (e) { /* diabaikan */ }
+
+    return {
+      check,
+      stop() {
+        stopped = true;
+        try {
+          if (typeof document !== 'undefined') document.removeEventListener('visibilitychange', onVisible);
+          if (typeof window !== 'undefined') {
+            window.removeEventListener('focus', onWake);
+            window.removeEventListener('pageshow', onWake);
+            window.removeEventListener('online', onWake);
+          }
+        } catch (e) { /* diabaikan */ }
+      }
+    };
   },
 
   // -------- MASAK: PEMBAGIAN MENU --------
