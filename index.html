@@ -60,7 +60,7 @@
                 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
         <!-- Firebase Config & DB Service -->
         <script src="firebase-config.js?v=20261215a"></script>
-        <script src="firebase-db.js?v=20261215b"></script>
+        <script src="firebase-db.js?v=20261215c"></script>
         <script src="firestore-anon.js?v=20261214a"></script>
         <script src="firestore-kesan.js?v=20261214a"></script>
         <script src="instant-config.js?v=20261212e"></script>
@@ -632,6 +632,167 @@
             .group-card:hover {
                 border-color: #3a3a3a !important;
             }
+            /* ---------- Papan pengumuman (tab Info) ---------- */
+            .papan-info {
+                position: relative;
+                overflow: hidden;
+                padding: 14px 14px 12px;
+                border-radius: 16px;
+                border: 1px solid var(--border);
+                background:
+                    radial-gradient(130% 160% at 0% 0%, rgba(var(--accent-rgb), 0.14), rgba(var(--accent-rgb), 0) 56%),
+                    rgba(14, 14, 14, 0.72);
+                -webkit-backdrop-filter: blur(6px) saturate(120%);
+                backdrop-filter: blur(6px) saturate(120%);
+                box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
+            }
+            /* Tekstur titik halus, seperti papan pin, memudar ke bawah. */
+            .papan-info::before {
+                content: "";
+                position: absolute;
+                inset: 0;
+                pointer-events: none;
+                opacity: 0.14;
+                background-image: radial-gradient(rgba(255, 255, 255, 0.5) 0.6px, transparent 0.6px);
+                background-size: 14px 14px;
+                -webkit-mask-image: linear-gradient(180deg, #000, transparent 78%);
+                mask-image: linear-gradient(180deg, #000, transparent 78%);
+            }
+            /* Spina aksen di tepi kiri. */
+            .papan-info::after {
+                content: "";
+                position: absolute;
+                left: 0;
+                top: 14px;
+                bottom: 14px;
+                width: 2px;
+                border-radius: 999px;
+                background: linear-gradient(180deg, rgba(var(--accent-rgb), 0.95), rgba(var(--accent-rgb), 0.12));
+                opacity: 0.9;
+            }
+            .papan-info-head {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 8px;
+                margin-bottom: 8px;
+            }
+            .papan-info-label {
+                display: inline-flex;
+                align-items: center;
+                gap: 6px;
+                font-size: 8.5px;
+                font-weight: 800;
+                letter-spacing: 0.2em;
+                text-transform: uppercase;
+                color: rgba(255, 255, 255, 0.5);
+            }
+            .papan-info-dot {
+                width: 5px;
+                height: 5px;
+                border-radius: 999px;
+                background: rgb(var(--accent-rgb));
+                box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.14);
+            }
+            .papan-info-edit {
+                display: inline-flex;
+                align-items: center;
+                gap: 5px;
+                padding: 4px 8px;
+                border-radius: 999px;
+                border: 1px solid rgba(255, 255, 255, 0.12);
+                background: rgba(255, 255, 255, 0.05);
+                color: #cfcfd2;
+                font-family: inherit;
+                font-size: 9px;
+                font-weight: 700;
+                letter-spacing: 0.02em;
+            }
+            .papan-info-edit:active { background: rgba(255, 255, 255, 0.12); }
+            .papan-info-edit svg {
+                width: 11px;
+                height: 11px;
+            }
+            .papan-info-text {
+                margin: 0;
+                font-size: 12.5px;
+                line-height: 1.6;
+                color: #e3e3e5;
+                white-space: pre-wrap;
+                overflow-wrap: anywhere;
+            }
+            .papan-info-empty {
+                margin: 2px 0 1px;
+                font-size: 10.5px;
+                font-weight: 500;
+                letter-spacing: 0.01em;
+                color: rgba(255, 255, 255, 0.34);
+            }
+            .papan-info-foot {
+                display: flex;
+                align-items: center;
+                flex-wrap: wrap;
+                gap: 6px;
+                margin-top: 9px;
+                padding-top: 8px;
+                border-top: 1px solid rgba(255, 255, 255, 0.07);
+                font-size: 8.5px;
+                font-weight: 700;
+                letter-spacing: 0.08em;
+                text-transform: uppercase;
+                color: rgba(255, 255, 255, 0.3);
+            }
+            .papan-info-foot span + span::before {
+                content: "·";
+                margin-right: 6px;
+                color: rgba(255, 255, 255, 0.22);
+            }
+            .papan-info-input {
+                width: 100%;
+                min-height: 84px;
+                resize: vertical;
+                padding: 9px 10px;
+                border-radius: 11px;
+                border: 1px solid rgba(255, 255, 255, 0.16);
+                background: rgba(0, 0, 0, 0.28);
+                color: #f2f2f3;
+                font-family: inherit;
+                font-size: 12px;
+                line-height: 1.55;
+            }
+            .papan-info-input::placeholder { color: rgba(255, 255, 255, 0.3); }
+            .papan-info-input:focus {
+                outline: none;
+                border-color: rgba(var(--accent-rgb), 0.6);
+                box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.12);
+            }
+            .papan-info-actions {
+                display: flex;
+                justify-content: flex-end;
+                gap: 6px;
+                margin-top: 8px;
+            }
+            .papan-info-cancel,
+            .papan-info-post {
+                padding: 7px 11px;
+                border-radius: 9px;
+                font-family: inherit;
+                font-size: 10px;
+                font-weight: 800;
+                letter-spacing: 0.02em;
+            }
+            .papan-info-cancel {
+                border: 1px solid rgba(255, 255, 255, 0.12);
+                background: rgba(255, 255, 255, 0.05);
+                color: #cfcfd2;
+            }
+            .papan-info-post {
+                border: 1px solid rgba(var(--accent-rgb), 0.55);
+                background: rgba(var(--accent-rgb), 0.9);
+                color: #fff;
+                box-shadow: 0 6px 16px rgba(var(--accent-rgb), 0.22);
+            }
+            .papan-info-post:disabled { opacity: 0.55; }
             /* Kartu pintu masuk denah (peserta) */
             .denah-entry {
                 display: flex;
@@ -1785,6 +1946,67 @@
                             </div>
                         </template>
                     </div>
+
+                    <!-- ===== Papan Pengumuman ===== -->
+                    <section class="papan-info" aria-labelledby="papan-info-title">
+                        <div class="papan-info-head">
+                            <span class="papan-info-label" id="papan-info-title">
+                                <span class="papan-info-dot" aria-hidden="true"></span>
+                                Papan Pengumuman
+                            </span>
+                            <button
+                                type="button"
+                                x-show="isAdmin && !infoEditing"
+                                @click="startEditInfo()"
+                                class="papan-info-edit"
+                                :aria-label="infoText ? 'Edit pengumuman' : 'Tulis pengumuman'"
+                            >
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+                                </svg>
+                                <span x-text="infoText ? 'Edit' : 'Tulis'"></span>
+                            </button>
+                        </div>
+
+                        <template x-if="!infoEditing">
+                            <div>
+                                <template x-if="infoText">
+                                    <p class="papan-info-text" x-text="infoText"></p>
+                                </template>
+                                <template x-if="!infoText">
+                                    <p class="papan-info-empty">Belum ada info dari panitia.</p>
+                                </template>
+                            </div>
+                        </template>
+
+                        <template x-if="infoEditing">
+                            <div>
+                                <textarea
+                                    class="papan-info-input"
+                                    rows="5"
+                                    maxlength="4000"
+                                    x-model="editInfoText"
+                                    placeholder="Tulis pengumuman untuk peserta…"
+                                    aria-label="Teks pengumuman"
+                                ></textarea>
+                                <div class="papan-info-actions">
+                                    <button type="button" class="papan-info-cancel" @click="cancelEditInfo()">Batal</button>
+                                    <button
+                                        type="button"
+                                        class="papan-info-post"
+                                        @click="saveInfo()"
+                                        :disabled="infoSaving"
+                                        x-text="infoSaving ? 'Memposting…' : 'Posting'"
+                                    ></button>
+                                </div>
+                            </div>
+                        </template>
+
+                        <div class="papan-info-foot" x-show="!infoEditing && infoText && infoUpdatedLabel">
+                            <span x-text="infoOleh ? ('Oleh ' + infoOleh) : 'Panitia'"></span>
+                            <span x-text="infoUpdatedLabel"></span>
+                        </div>
+                    </section>
 
                     <!-- Identitas gelang menyatu dengan kartu grup peserta -->
 
@@ -4310,6 +4532,19 @@
                     currentTab: "grup",
                     // Sub-halaman tab Info: "main" (hero + grup) atau "rundown"
                     infoView: "main",
+                    // Papan pengumuman: teks disimpan di localStorage; versi
+                    // kecil dicek berkala, teks lengkap hanya diunduh saat berubah.
+                    infoText: "",
+                    infoVersi: 0,
+                    infoDiperbarui: "",
+                    infoOleh: "",
+                    infoEditing: false,
+                    editInfoText: "",
+                    infoSaving: false,
+                    infoUnsubscribe: null,
+                    _infoBound: false,
+                    _infoChecking: false,
+                    _infoLastCheckAt: 0,
                     // App Instan: Worker Cloudflare terpisah, dimuat lewat iframe.
                     // URL dev lokal bisa dipaksa dengan ?instan=http://127.0.0.1:8787
                     instantUrl: (() => {
@@ -4549,13 +4784,19 @@
                         } catch (e) { /* data lama rusak: abaikan */ }
                         this.fetchData();
                         this.startVersionPolling();
+                        this._setupInfo();
                         this.startMasakListener();
                         this._startRundownClock();
                         // Pesan anonim memakai Firestore (bila aktif) hanya saat tabnya dibuka.
                         try { this.$watch("currentTab", (tab) => this._onTabChange(tab)); } catch (e) { /* diabaikan */ }
                         // Pindah tampilan di dalam tab Info (Beranda <-> Rundown)
-                        // juga harus mulai dari atas.
-                        try { this.$watch("infoView", () => this._restoreTabScroll()); } catch (e) { /* diabaikan */ }
+                        // juga harus mulai dari atas; cek info saat kembali ke beranda.
+                        try {
+                            this.$watch("infoView", () => {
+                                this._restoreTabScroll();
+                                if (this.infoView === "main") this._checkInfoNow();
+                            });
+                        } catch (e) { /* diabaikan */ }
                         // Status admin PAT ikut dikirim ke app Kuis saat berubah.
                         try { this.$watch("isAdmin", () => this._sendQuizAdminState()); } catch (e) { /* diabaikan */ }
                         // Kuota Firestore habis di tengah acara: kembali ke RTDB tanpa memblokir peserta.
@@ -4875,6 +5116,8 @@
                             this.selectedPeople = []; this.currentTab = "grup";
                             this.ovtAdminSubTab = "bank"; this.showPanelConfig = false;
                             this.headerMenuOpen = false;
+                            this.infoEditing = false;
+                            this.editInfoText = "";
                             this.settingsReturnTab = "grup";
                             this._lastTab = "grup";
                             localStorage.removeItem("app_session_email");
@@ -4925,6 +5168,8 @@
                             this.settingsReturnTab = this._lastTab;
                         }
                         this._lastTab = tab;
+                        // Tab Info: cek pengumuman sekali (hemat, dibatasi 5 dtk).
+                        if (tab === "grup") this._checkInfoNow();
                         // Tab Kuis: tampilkan podium terakhir untuk semua peserta.
                         if (tab === "kuis" && this.quizUrl) this.fetchQuizResult();
                         if (tab === "anon") { this._startFirestoreAnon(); }
@@ -6809,6 +7054,136 @@
                             if (this.localVersion && version === this.localVersion) return;
                             this.refreshFromServer(true);
                         });
+                    },
+
+                    // ===== PAPAN PENGUMUMAN =====
+                    get infoUpdatedLabel() {
+                        if (!this.infoDiperbarui) return "";
+                        const t = Date.parse(this.infoDiperbarui);
+                        if (!isFinite(t)) return "";
+                        const d = new Date(t);
+                        const bulan = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
+                        const jam = String(d.getHours()).padStart(2, "0");
+                        const menit = String(d.getMinutes()).padStart(2, "0");
+                        return d.getDate() + " " + bulan[d.getMonth()] + " · " + jam + ":" + menit;
+                    },
+
+                    _infoCacheKey() {
+                        const node = (typeof DB !== "undefined" && DB.INFO_NODE) || "Info";
+                        return node === "Info_DEV" ? "pat_info_dev_v1" : "pat_info_v1";
+                    },
+
+                    _loadInfoCache() {
+                        try {
+                            const raw = localStorage.getItem(this._infoCacheKey());
+                            if (!raw) return null;
+                            const c = JSON.parse(raw);
+                            if (!c || typeof c !== "object") return null;
+                            return {
+                                teks: typeof c.teks === "string" ? c.teks : "",
+                                versi: parseInt(c.versi, 10) || 0,
+                                diperbarui: typeof c.diperbarui === "string" ? c.diperbarui : "",
+                                oleh: typeof c.oleh === "string" ? c.oleh : ""
+                            };
+                        } catch (e) {
+                            return null;
+                        }
+                    },
+
+                    _applyInfo(info) {
+                        if (!info) return;
+                        this.infoText = typeof info.teks === "string" ? info.teks : "";
+                        this.infoVersi = parseInt(info.versi, 10) || 0;
+                        this.infoDiperbarui = info.diperbarui || "";
+                        this.infoOleh = info.oleh || "";
+                        try {
+                            localStorage.setItem(this._infoCacheKey(), JSON.stringify({
+                                teks: this.infoText,
+                                versi: this.infoVersi,
+                                diperbarui: this.infoDiperbarui,
+                                oleh: this.infoOleh
+                            }));
+                        } catch (e) { /* penyimpanan penuh: abaikan */ }
+                    },
+
+                    _setupInfo() {
+                        if (this._infoBound) return;
+                        this._infoBound = true;
+                        const cached = this._loadInfoCache();
+                        if (cached) {
+                            this.infoText = cached.teks;
+                            this.infoVersi = cached.versi;
+                            this.infoDiperbarui = cached.diperbarui;
+                            this.infoOleh = cached.oleh;
+                        }
+                        if (typeof DB === "undefined" || !DB.watchInfo) return;
+                        this.infoUnsubscribe = DB.watchInfo(
+                            cached ? cached.versi : 0,
+                            (info) => this._applyInfo(info)
+                        );
+                    },
+
+                    // Cek sekali saat tab Info dibuka. Dibatasi 5 detik supaya
+                    // tidak menumpuk permintaan saat pengguna berpindah-pindah.
+                    async _checkInfoNow() {
+                        if (this._infoChecking || typeof DB === "undefined" || !DB.getInfoVersion) return;
+                        const now = Date.now();
+                        if (now - this._infoLastCheckAt < 5000) return;
+                        this._infoLastCheckAt = now;
+                        this._infoChecking = true;
+                        try {
+                            const versi = await DB.getInfoVersion();
+                            if (versi === this.infoVersi) return;
+                            const result = await DB.getInfo();
+                            if (result.status === "success") this._applyInfo(result.info);
+                        } catch (e) {
+                            /* jaringan sedang buruk: pakai cache */
+                        } finally {
+                            this._infoChecking = false;
+                        }
+                    },
+
+                    startEditInfo() {
+                        if (!this.isAdmin) return;
+                        this.editInfoText = this.infoText || "";
+                        this.infoEditing = true;
+                        this.$nextTick(() => {
+                            try {
+                                const el = document.querySelector(".papan-info-input");
+                                if (el) {
+                                    el.focus({ preventScroll: true });
+                                    el.setSelectionRange(el.value.length, el.value.length);
+                                }
+                            } catch (e) { /* diabaikan */ }
+                        });
+                    },
+
+                    cancelEditInfo() {
+                        this.infoEditing = false;
+                        this.editInfoText = "";
+                    },
+
+                    async saveInfo() {
+                        if (!this.isAdmin || this.infoSaving) return;
+                        this.infoSaving = true;
+                        try {
+                            const result = await DB.saveInfoOnly(this.editInfoText, this.userEmail, this.userPassword);
+                            if (result.status === "success") {
+                                this._applyInfo(result.info);
+                                this._infoLastCheckAt = Date.now();
+                                this.infoEditing = false;
+                                this.editInfoText = "";
+                                this.showToast("Info diposting. Peserta menerimanya otomatis.");
+                            } else if (result.message === "Unauthorized") {
+                                appDialog.alert("Sesi admin tidak valid. Silakan masuk ulang.");
+                            } else {
+                                appDialog.alert("Gagal memposting info: " + (result.message || "Unknown error"));
+                            }
+                        } catch (e) {
+                            appDialog.alert("Gagal memposting info.");
+                        } finally {
+                            this.infoSaving = false;
+                        }
                     },
 
                     // Listener realtime khusus node pembagian menu.

@@ -31,13 +31,22 @@ const DB = {
   // Node penyimpanan pembagian menu. Saat dibuka lewat localhost / IP LAN,
   // memakai node DEV supaya uji coba tidak mengubah data produksi.
   get MASAK_NODE() {
+    return this._isLocalHost() ? 'Masak_DEV' : 'Masak';
+  },
+
+  // Papan pengumuman admin. Node DEV dipakai saat uji lokal, supaya
+  // pengumuman produksi tidak tertimpa.
+  get INFO_NODE() {
+    return this._isLocalHost() ? 'Info_DEV' : 'Info';
+  },
+
+  _isLocalHost() {
     try {
       const h = ((typeof window !== 'undefined' && window.location && window.location.hostname) || '').toLowerCase();
-      const isLocal = !h || h === 'localhost' || h === '127.0.0.1' || h === '::1' ||
+      return !h || h === 'localhost' || h === '127.0.0.1' || h === '::1' ||
         /^192\.168\./.test(h) || /^10\./.test(h) || /^172\.(1[6-9]|2\d|3[01])\./.test(h);
-      return isLocal ? 'Masak_DEV' : 'Masak';
     } catch (e) {
-      return 'Masak';
+      return false;
     }
   },
 
@@ -2103,6 +2112,84 @@ const DB = {
       if (v === last) return;
       last = v;
       onVersion(v);
+    });
+  },
+
+  // -------- INFO / PAPAN PENGUMUMAN --------
+  // Hanya satu teks kecil. Peserta menyimpan salinannya di localStorage dan
+  // mengunduh ulang HANYA saat Versi berubah, supaya kuota Spark tetap hemat.
+  _parseInfo(val) {
+    if (!val || typeof val !== 'object') {
+      return { teks: '', versi: 0, diperbarui: '', oleh: '' };
+    }
+    return {
+      teks: typeof val.Teks === 'string' ? val.Teks : '',
+      versi: parseInt(val.Versi, 10) || 0,
+      diperbarui: typeof val.Diperbarui === 'string' ? val.Diperbarui : '',
+      oleh: typeof val.Oleh === 'string' ? val.Oleh : ''
+    };
+  },
+
+  async getInfo() {
+    try {
+      const val = await this._once(this.INFO_NODE);
+      return { status: 'success', info: this._parseInfo(val) };
+    } catch (error) {
+      return { status: 'error', message: error.toString() };
+    }
+  },
+
+  // Cek versi saja: node ±10 byte. Ini yang dipanggil peserta tiap 20 detik.
+  async getInfoVersion() {
+    try {
+      return parseInt(await this._once(this.INFO_NODE + '/Versi'), 10) || 0;
+    } catch (e) {
+      return 0;
+    }
+  },
+
+  async saveInfoOnly(text, email, password) {
+    try {
+      const user = await this._verifyCredentials(email, password);
+      if (!user || user.Role !== 'admin') {
+        return { status: 'error', message: 'Unauthorized' };
+      }
+      const teks = String(text == null ? '' : text).slice(0, 4000).trim();
+      const info = {
+        teks: teks,
+        versi: Date.now(),
+        diperbarui: this._timestamp(),
+        oleh: String(user.Nama || user.Email || 'Panitia')
+      };
+      await this._set(this.INFO_NODE, {
+        Teks: info.teks,
+        Versi: info.versi,
+        Diperbarui: info.diperbarui,
+        Oleh: info.oleh
+      });
+      return { status: 'success', info: info };
+    } catch (error) {
+      return { status: 'error', message: error.toString() };
+    }
+  },
+
+  // Polling versi ringan. `knownVersion` adalah versi cache lokal; bila sama,
+  // teks lengkap tidak diunduh sama sekali.
+  watchInfo(knownVersion, onChange) {
+    let last = parseInt(knownVersion, 10) || 0;
+    let primed = false;
+    return this._watchPoll(20000, async () => {
+      const versi = await this.getInfoVersion();
+      if (!primed) {
+        primed = true;
+        if (versi === last) return;
+      } else if (versi === last) {
+        return;
+      }
+      const result = await this.getInfo();
+      if (result.status !== 'success') return;
+      last = result.info.versi;
+      onChange(result.info);
     });
   },
 
