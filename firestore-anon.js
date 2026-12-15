@@ -23,11 +23,16 @@ const FSAnon = {
   INITIAL_LIMIT: 60,
   PAGE_SIZE: 60,
   READY_KEY: 'pat_fs_anon_ready',
+  // Log kecil berisi ID pesan yang sudah dihapus fisik, supaya perangkat
+  // lain yang sedang membuka tab Anon ikut menghapusnya dari layar.
+  DELETE_LOG_ID: 'anon_delete_log_v1',
+  DELETE_LOG_TTL_MS: 24 * 60 * 60 * 1000,
 
   db: null,
   active: false,
   hasOlder: false,
   onDisable: null,
+  _clearSeen: 0,
 
   _initPromise: null,
   _scriptPromise: null,
@@ -160,27 +165,67 @@ const FSAnon = {
   },
 
   // -------- SINKRONISASI --------
+  // Hanya pesan terbaru yang diunduh. Sisanya lewat tombol "muat lebih lama".
+  async _reloadLatest() {
+    const snap = await this.db.collection(this.COL)
+      .orderBy('timestamp', 'desc')
+      .limit(this.INITIAL_LIMIT)
+      .get();
+    this._items = new Map();
+    this._pollCount = 0;
+    this._sinceTs = 0;
+    this._sinceEdit = Date.now();
+    this._oldestTs = 0;
+    this.hasOlder = snap.size >= this.INITIAL_LIMIT;
+    snap.forEach(doc => this._applyDoc(doc));
+    this._loaded = true;
+    this._refreshOldest();
+    this._emit();
+  },
+
+  async _readDeleteLogBaseline() {
+    try {
+      const snap = await this.db.collection(this.SENDER_COL).doc(this.DELETE_LOG_ID).get();
+      if (!snap.exists) return;
+      const clearAt = parseInt((snap.data() || {}).clearAt || 0, 10) || 0;
+      if (clearAt > this._clearSeen) this._clearSeen = clearAt;
+    } catch (e) { /* log hanya untuk sinkron penghapusan; abaikan */ }
+  },
+
+  // Baca log hapus: buang ID yang sudah dihapus dari daftar lokal; kalau
+  // admin menekan "hapus semua", muat ulang daftar terbaru.
+  async _syncDeleteLog() {
+    try {
+      const snap = await this.db.collection(this.SENDER_COL).doc(this.DELETE_LOG_ID).get();
+      if (!snap.exists) return false;
+      const data = snap.data() || {};
+      const clearAt = parseInt(data.clearAt || 0, 10) || 0;
+      if (clearAt > this._clearSeen) {
+        this._clearSeen = clearAt;
+        await this._reloadLatest();
+        return false;
+      }
+      const ids = data.ids && typeof data.ids === 'object' ? data.ids : {};
+      let changed = false;
+      for (const id of Object.keys(ids)) {
+        if (this._items.delete(id)) changed = true;
+      }
+      if (changed) this._refreshOldest();
+      return changed;
+    } catch (e) {
+      if (this._isFatal(e)) this._disable(e);
+      return false;
+    }
+  },
+
   async startSync(onUpdate) {
     this._onUpdate = onUpdate;
     const ok = await this.init();
     if (!ok) return false;
     if (!this._loaded) {
       try {
-        // Hanya pesan terbaru yang diunduh. Sisanya lewat tombol "muat lebih lama".
-        const snap = await this.db.collection(this.COL)
-          .orderBy('timestamp', 'desc')
-          .limit(this.INITIAL_LIMIT)
-          .get();
-        this._items = new Map();
-        this._pollCount = 0;
-        this._sinceTs = 0;
-        this._sinceEdit = Date.now();
-        this._oldestTs = 0;
-        this.hasOlder = snap.size >= this.INITIAL_LIMIT;
-        snap.forEach(doc => this._applyDoc(doc));
-        this._loaded = true;
-        this._refreshOldest();
-        this._emit();
+        await this._readDeleteLogBaseline();
+        await this._reloadLatest();
       } catch (e) {
         console.warn('[FSAnon] gagal memuat pesan:', e && e.message);
         if (this._isFatal(e)) { this._disable(e); return false; }
@@ -252,8 +297,9 @@ const FSAnon = {
         if (fresh.size < 100) break;
       }
 
-      // Pesan lama yang diubah (disembunyikan, diedit, dihapus, auw berubah).
-      // Tidak perlu secepat pesan baru: cukup tiap dua putaran.
+      // Pesan lama yang diubah (disembunyikan, diedit, auw berubah) dan
+      // pesan yang sudah dihapus fisik. Tidak perlu sesering pesan baru:
+      // cukup tiap dua putaran.
       this._pollCount += 1;
       if (force || this._pollCount % this.EDIT_POLL_EVERY === 0) {
         const edited = await this.db.collection(this.COL)
@@ -261,6 +307,7 @@ const FSAnon = {
           .limit(100)
           .get();
         edited.forEach(doc => { if (this._applyDoc(doc)) changed = true; });
+        if (await this._syncDeleteLog()) changed = true;
       }
     } catch (e) {
       if (this._isFatal(e)) this._disable(e);
@@ -422,6 +469,41 @@ const FSAnon = {
     this._sinceEdit = Math.max(this._sinceEdit, now);
   },
 
+  // Catat ID yang dihapus fisik ke log kecil (best-effort) agar perangkat
+  // lain ikut menghapusnya dari daftar tanpa menyimpan isi pesan.
+  async _recordDeletion(messageIds, clearAll) {
+    try {
+      const now = Date.now();
+      const logRef = this.db.collection(this.SENDER_COL).doc(this.DELETE_LOG_ID);
+      await this.db.runTransaction(async (tx) => {
+        const snap = await tx.get(logRef);
+        const data = snap.exists ? (snap.data() || {}) : {};
+        if (clearAll) {
+          tx.set(logRef, { clearAt: now, ids: {}, updatedAt: now });
+          return;
+        }
+        const prev = data.ids && typeof data.ids === 'object' ? data.ids : {};
+        const cutoff = now - this.DELETE_LOG_TTL_MS;
+        const ids = {};
+        for (const id of Object.keys(prev)) {
+          const at = parseInt(prev[id], 10) || 0;
+          if (at >= cutoff) ids[id] = at;
+        }
+        for (const id of messageIds || []) {
+          if (id) ids[id] = now;
+        }
+        tx.set(logRef, {
+          clearAt: parseInt(data.clearAt || 0, 10) || 0,
+          ids: ids,
+          updatedAt: now
+        });
+      });
+    } catch (e) {
+      // Pesan sudah terhapus; gagal mencatat log tidak membatalkan hapus.
+      console.info('[FSAnon] gagal mencatat log hapus:', e && e.message);
+    }
+  },
+
   async hideAnonMessage(messageId, email, password) {
     try {
       if (!this.active) return { status: 'error', message: 'Firestore belum aktif.' };
@@ -467,9 +549,16 @@ const FSAnon = {
       if (!this.active) return { status: 'error', message: 'Firestore belum aktif.' };
       if (!(await this._requireAdmin(email, password))) return { status: 'error', message: 'Unauthorized' };
       if (!messageId) return { status: 'error', message: 'ID pesan kosong.' };
-      await this._patch(messageId, { deleted: true });
+      // Hapus fisik dokumen pesan dari Firestore.
+      await this.db.collection(this.COL).doc(messageId).delete();
+      await this._recordDeletion([messageId], false);
+      if (this._items.delete(messageId)) {
+        this._refreshOldest();
+        this._emit();
+      }
       return { status: 'success', message: 'Pesan berhasil dihapus.' };
     } catch (e) {
+      if (this._isFatal(e)) this._disable(e);
       return { status: 'error', message: e.message || 'Gagal menghapus pesan.' };
     }
   },
@@ -479,30 +568,31 @@ const FSAnon = {
       if (!this.active) return { status: 'error', message: 'Firestore belum aktif.' };
       if (!(await this._requireAdmin(email, password))) return { status: 'error', message: 'Unauthorized' };
 
-      // Ditandai terhapus (bukan dihapus fisik) supaya perangkat lain ikut
-      // menyembunyikannya lewat polling perubahan, tanpa mengunduh ulang data.
+      // Hapus fisik semua dokumen pesan, bukan sekadar ditandai terhapus.
       let total = 0;
-      for (let round = 0; round < 10; round++) {
+      for (let round = 0; round < 25; round++) {
         const snap = await this.db.collection(this.COL).limit(400).get();
         if (snap.empty) break;
-        const now = Date.now();
         const batch = this.db.batch();
         let touched = 0;
         snap.forEach(doc => {
-          const d = doc.data() || {};
-          if (d.deleted === true) return;
-          batch.set(doc.ref, { deleted: true, editedAt: now }, { merge: true });
+          batch.delete(doc.ref);
           touched++;
         });
         if (!touched) break;
         await batch.commit();
         total += touched;
       }
+      await this._recordDeletion([], true);
       this._items.clear();
+      this._sinceTs = 0;
+      this._oldestTs = 0;
+      this.hasOlder = false;
       this._sinceEdit = Date.now();
       this._emit();
       return { status: 'success', message: 'Semua pesan anon berhasil dihapus! (' + total + ' pesan)' };
     } catch (e) {
+      if (this._isFatal(e)) this._disable(e);
       return { status: 'error', message: e.message || 'Gagal menghapus semua pesan.' };
     }
   },
