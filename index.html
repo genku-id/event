@@ -60,7 +60,7 @@
                 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
         <!-- Firebase Config & DB Service -->
         <script src="firebase-config.js?v=20261215a"></script>
-        <script src="firebase-db.js?v=20261215d"></script>
+        <script src="firebase-db.js?v=20261215e"></script>
         <script src="firestore-anon.js?v=20261214a"></script>
         <script src="firestore-kesan.js?v=20261214a"></script>
         <script src="instant-config.js?v=20261212e"></script>
@@ -3420,7 +3420,7 @@
                         <div class="flex items-start justify-between gap-3">
                             <div>
                                 <h2 class="text-base font-bold text-gray-800">Pembagian Menu Masak</h2>
-                                <p class="text-[11px] text-gray-500">Atur menu, kuota, dan nomor grup pemenang. Pemenang memilih menu lewat popup grup di tab Info.</p>
+                                <p class="text-[11px] text-gray-500">Atur menu, kuota, dan nomor grup pemenang. Admin atau anggota grup pemenang bisa memilih menu lewat popup grup di tab Info.</p>
                             </div>
                             <button @click="openMasakPage()" class="masak-btn masak-btn-ghost shrink-0 !px-3 !py-2">Buka Papan</button>
                         </div>
@@ -3513,7 +3513,7 @@
                             <div class="space-y-1.5 border-t border-gray-200 pt-3">
                                 <label class="masak-label">Nomor Grup Pemenang</label>
                                 <input type="text" x-model="masakEdit.pemenangText" class="masak-input" placeholder="Contoh: 1, 4, 10, 12" />
-                                <p class="text-[10px] text-gray-400">Pisahkan dengan koma. Grup pemenang tidak ikut spinner; pilih menunya lewat popup grup pada tab Info.</p>
+                                <p class="text-[10px] text-gray-400">Pisahkan dengan koma. Grup pemenang tidak ikut spinner; admin atau anggota grup pemenang memilih menunya lewat popup grup pada tab Info (sekali pilih, final untuk grup).</p>
                                 <p class="text-[10px] font-bold" :class="masakEditCapacityGap > 0 ? 'text-red-500' : 'text-gray-500'" x-text="'Total grup: ' + masakTotalGroups + ' • Kapasitas menu: ' + masakEditCapacity + (masakEditCapacityGap > 0 ? ' — kurang ' + masakEditCapacityGap + ' slot, fitur belum bisa diaktifkan' : '')"></p>
                             </div>
 
@@ -4104,9 +4104,10 @@
 
                     <!-- DETAIL VIEW -->
                     <div x-show="dialogView === 'detail'" class="space-y-4">
-                    <!-- Admin: pilih menu untuk grup pemenang -->
+                    <!-- Admin atau anggota grup pemenang: pilih menu untuk grup -->
                     <div x-show="masakPickVisible(selectedGroupDialogName)" class="rounded-2xl border border-white/10 bg-white/[0.03] px-3 py-3 space-y-2">
                         <p class="text-[9px] uppercase tracking-[0.18em] text-[#9a9a9a] font-semibold">Pilih Menu Pemenang</p>
+                        <p class="text-[10px] font-semibold text-[#9a9a9a] leading-snug">Pilihan pertama langsung final untuk seluruh grup dan tidak bisa diganti.</p>
                         <div class="grid grid-cols-2 gap-2">
                             <template x-for="menu in masak.menus" :key="'dlg-' + menu.key">
                                 <button
@@ -4293,7 +4294,7 @@
                                 <h2 class="text-base sm:text-lg font-black text-white truncate" x-text="masak.config.judul || 'Pembagian Menu Masak'"></h2>
                             </div>
                         </div>
-                        <span class="text-[9px] font-black text-gray-600 shrink-0 select-none" title="Versi tampilan">v56</span>
+                        <span class="text-[9px] font-black text-gray-600 shrink-0 select-none" title="Versi tampilan">v57</span>
                     </div>
 
                     <!-- Belum ada menu -->
@@ -7418,10 +7419,17 @@
                         }
                         this.openGroupDialog(name);
                     },
-                    // Tombol pilihan menu muncul di popup grup untuk admin saat grup pemenang belum memilih.
+                    // Apakah grup ini adalah grup peserta yang sedang login (gelang).
+                    masakIsMyGroup(name) {
+                        return !!(name && this.myBand && this.myBand.group === name);
+                    },
+                    // Tombol pilihan menu muncul di popup grup untuk admin dan
+                    // anggota grup pemenang itu sendiri, selama belum ada yang memilih.
                     masakPickVisible(name) {
-                        return !!name && this.isAdmin && !!(this.masak && this.masak.config && this.masak.config.aktif) &&
-                            (this.masak.menus || []).length > 0 && this.masakIsPemenang(name) && !this.masakGroupMenu(name);
+                        if (!name || !(this.masak && this.masak.config && this.masak.config.aktif)) return false;
+                        if (!(this.masak.menus || []).length || !this.masakIsPemenang(name) || this.masakGroupMenu(name)) return false;
+                        if (this.isAdmin) return true;
+                        return this.masakIsMyGroup(name);
                     },
 
                     // ========== PEMBAGIAN MENU MASAK ==========
@@ -8101,13 +8109,24 @@
                         if (!groupName || !menu) return;
                         if (!this.masakIsPemenang(groupName)) { appDialog.alert('Grup ini bukan pemenang.'); return; }
                         if (this.masakUsed(menu.id) >= menu.kuota) { appDialog.alert('Menu ini sudah penuh.'); return; }
-                        if (this.masakGroupMenu(groupName)) { appDialog.alert('Pemenang ini sudah memilih menu.'); return; }
-                        if (!await appDialog.confirm('Pilih "' + menu.nama + '" untuk ' + groupName + '?\nPilihan langsung final.')) return;
+                        if (this.masakGroupMenu(groupName)) { appDialog.alert('Grup ini sudah memilih menu.'); return; }
+                        const viaAdmin = this.isAdmin;
+                        const band = !viaAdmin && this.myBand
+                            ? { color: this.myBand.color, num: this.myBand.num }
+                            : null;
+                        if (!viaAdmin && !(band && this.masakIsMyGroup(groupName))) {
+                            appDialog.alert('Hanya anggota grup pemenang ini yang bisa memilih menu.');
+                            return;
+                        }
+                        if (!await appDialog.confirm('Pilih "' + menu.nama + '" untuk ' + groupName + '?\nPilihan pertama langsung final untuk seluruh grup dan tidak bisa diganti.')) return;
                         this.masakLoading = true;
                         try {
-                            const result = await DB.assignMasakPemenang(groupName, menu.id, this.userEmail, this.userPassword);
+                            const result = viaAdmin
+                                ? await DB.assignMasakPemenang(groupName, menu.id, this.userEmail, this.userPassword)
+                                : await DB.assignMasakPemenangByBand(groupName, menu.id, band.color, band.num);
+                            await this.fetchData();
                             if (result.status === 'success') {
-                                await this.fetchData();
+                                this.showToast(result.message || 'Pilihan menu tersimpan.');
                             } else {
                                 appDialog.alert(result.message);
                             }

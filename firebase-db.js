@@ -2651,23 +2651,23 @@ const DB = {
     }
   },
 
-  // Pemenang memilih menu (final, tidak bisa diganti).
-  async assignMasakPemenang(groupName, menuId, email, password) {
+  // Inti pemilihan menu pemenang (final, tidak bisa diganti). Satu pilihan
+  // mengikat seluruh grup. Dipakai admin dan anggota grup pemenang (gelang).
+  async _assignMasakPemenangCore(groupName, menuId) {
     try {
-      const user = await this._verifyCredentials(email, password);
-      if (!user || user.Role !== 'admin') {
-        return { status: 'error', message: 'Unauthorized' };
-      }
-
       const node = this.MASAK_NODE;
       // Panaskan cache dulu supaya transaksi pertama tidak melihat data kosong.
       await this._ref(node).once('value');
       let outcome = { status: 'error', message: 'Gagal menyimpan pilihan menu.' };
       const tx = await this._ref(node).transaction((cur) => {
         const parsed = this._parseMasak(cur);
+        if (!parsed.config.aktif) {
+          outcome = { status: 'error', message: 'Fitur pembagian menu belum diaktifkan admin.' };
+          return;
+        }
         const pemenang = parsed.pemenang.find(p => p.grup === groupName);
         if (!pemenang) { outcome = { status: 'error', message: 'Grup ini bukan pemenang.' }; return; }
-        if (pemenang.menuId) { outcome = { status: 'error', message: 'Pemenang ini sudah memilih menu (final).' }; return; }
+        if (pemenang.menuId) { outcome = { status: 'error', message: 'Grup ini sudah memilih menu (final).' }; return; }
         const menu = parsed.menus.find(m => m.id === menuId);
         if (!menu) { outcome = { status: 'error', message: 'Menu tidak ditemukan.' }; return; }
         if (this._masakUsed(parsed, menuId) >= menu.kuota) {
@@ -2684,6 +2684,41 @@ const DB = {
 
       if (!tx.committed) return outcome.status === 'error' ? outcome : { status: 'error', message: 'Gagal menyimpan pilihan menu.' };
       return outcome;
+    } catch (error) {
+      return { status: 'error', message: error.toString() };
+    }
+  },
+
+  // Pemenang memilih menu (final, tidak bisa diganti).
+  async assignMasakPemenang(groupName, menuId, email, password) {
+    try {
+      const user = await this._verifyCredentials(email, password);
+      if (!user || user.Role !== 'admin') {
+        return { status: 'error', message: 'Unauthorized' };
+      }
+      return await this._assignMasakPemenangCore(groupName, menuId);
+    } catch (error) {
+      return { status: 'error', message: error.toString() };
+    }
+  },
+
+  // Anggota grup pemenang memilih menu lewat gelangnya masing-masing. Pilihan
+  // tetap satu per grup: anggota pertama yang memilih mengunci pilihan untuk
+  // seluruh grup, walaupun ia bukan yang ikut kuis.
+  async assignMasakPemenangByBand(groupName, menuId, warna, num) {
+    try {
+      const band = await this.getBand(warna, num);
+      if (band.status !== 'success') {
+        return { status: 'error', message: band.message || 'Gelang tidak ditemukan.' };
+      }
+      if (band.data.panitia) {
+        return { status: 'error', message: 'Gelang panitia tidak bisa memilih menu.' };
+      }
+      const target = String(groupName || '').trim();
+      if (!target || String(band.data.group || '') !== target) {
+        return { status: 'error', message: 'Gelang ini bukan anggota grup tersebut.' };
+      }
+      return await this._assignMasakPemenangCore(target, menuId);
     } catch (error) {
       return { status: 'error', message: error.toString() };
     }
