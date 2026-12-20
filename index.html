@@ -1363,6 +1363,23 @@
                 margin: 0 auto;
                 background: #000;
             }
+            /* Desktop: overlay Kuis memakai lebar penuh viewport dengan
+               batas wajar, editor tidak lagi "kepotong" di layar besar. */
+            @media (min-width: 768px) {
+                .quiz-overlay {
+                    padding: 16px;
+                    background: #050505;
+                }
+                .quiz-shell {
+                    max-width: 1180px;
+                    height: calc(100vh - 32px);
+                    height: calc(100dvh - 32px);
+                    border: 1px solid #2a2a2e;
+                    border-radius: 20px;
+                    overflow: hidden;
+                    box-shadow: 0 24px 70px rgba(0, 0, 0, 0.65);
+                }
+            }
             .quiz-frame {
                 position: relative;
                 z-index: 1;
