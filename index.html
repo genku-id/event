@@ -1985,6 +1985,107 @@
                 line-height: 1;
                 text-shadow: 0 1px 6px rgba(0, 0, 0, 0.85);
             }
+            /* ---------- Desktop (laptop): satu gaya dengan mobile ---------- */
+            @media (min-width: 1024px) {
+                body { background-color: #0b0b0b !important; }
+                .mobile-container {
+                    max-width: 1280px;
+                    border-left: 0;
+                    border-right: 0;
+                }
+                .app-bg {
+                    max-width: 1280px;
+                    background-size: 100% 100%, 150% auto;
+                }
+                .app-header {
+                    max-width: 1280px;
+                    justify-content: flex-start;
+                    padding: calc(10px + env(safe-area-inset-top, 0px)) 32px 0 !important;
+                }
+                .header-island { padding: 6px 10px; }
+                .header-logo { height: 24px; }
+                .header-menu-card {
+                    left: max(32px, calc(50% - 640px + 32px));
+                    transform: none;
+                }
+                @keyframes header-menu-in {
+                    from { opacity: 0; transform: translateY(-6px); }
+                    to { opacity: 1; transform: translateY(0); }
+                }
+                .top-guard { height: calc(var(--header-h, 44px) + 72px); }
+                .mobile-container > main {
+                    padding-left: 32px !important;
+                    padding-right: 32px !important;
+                }
+                .mobile-container > main.pb-tail { padding-bottom: 48px !important; }
+                .mobile-container > main > * {
+                    width: 100%;
+                    max-width: 1180px;
+                    margin-left: auto;
+                    margin-right: auto;
+                }
+                /* Kartu hero */
+                .hero-card { padding: 28px 32px !important; }
+                .hero-title { font-size: 40px !important; }
+                .hero-stats { min-width: 200px; padding-left: 24px !important; }
+                /* Daftar grup: grid multi-kolom */
+                .mobile-container .space-y-2:has(> .group-card) {
+                    display: grid;
+                    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+                    gap: 16px;
+                }
+                .mobile-container .space-y-2:has(> .group-card) > * { margin-top: 0 !important; }
+                /* Rundown: kartu dua kolom tanpa sumbu timeline */
+                .mobile-container .space-y-3:has(> div[class*="grid-cols-"]) {
+                    display: grid;
+                    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+                    gap: 16px;
+                }
+                .mobile-container .space-y-3:has(> div[class*="grid-cols-"]) > * { margin-top: 0 !important; }
+                .mobile-container div[class*="grid-cols-[18px_1fr]"] { grid-template-columns: 1fr !important; }
+                .mobile-container div[class*="grid-cols-[18px_1fr]"] > div:first-child { display: none; }
+                /* Navigasi atas melayang (tetap 1 gaya dengan dock mobile) */
+                .app-nav {
+                    bottom: auto !important;
+                    top: calc(var(--header-h, 44px) + 8px) !important;
+                    width: calc(100% - 64px) !important;
+                    max-width: 680px !important;
+                    padding: 8px !important;
+                    -webkit-mask-image: none;
+                    mask-image: none;
+                }
+                .app-nav .nav-group > button {
+                    flex-direction: row;
+                    gap: 8px;
+                    padding: 8px 16px;
+                }
+                .app-nav .nav-group > button span { font-size: 12px; }
+                .app-nav .nav-group > button:hover { background: rgba(255, 255, 255, 0.06); }
+                .app-nav .nav-group > button[class*="text-[#5f5f5f]"] { background: rgba(255, 255, 255, 0.08); }
+                .nav-gap { flex-basis: 184px; width: 184px; }
+                .nav-instan-wrap {
+                    bottom: auto !important;
+                    top: calc(var(--header-h, 44px) + 8px) !important;
+                    max-width: 1280px !important;
+                }
+                .nav-instan {
+                    flex-direction: row;
+                    align-items: center;
+                    justify-content: center;
+                    gap: 10px;
+                    margin-bottom: 0;
+                    padding: 8px 20px 8px 8px;
+                    background: rgba(18, 17, 17, 0.72);
+                    -webkit-backdrop-filter: blur(18px) saturate(150%);
+                    backdrop-filter: blur(18px) saturate(150%);
+                    border: 1px solid rgba(255, 255, 255, 0.09);
+                    border-radius: 999px;
+                    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+                }
+                .nav-instan-circle { width: 36px; height: 36px; }
+                .nav-instan svg { width: 18px; height: 18px; }
+                .nav-instan-label { font-size: 12px; text-shadow: none; }
+            }
             .instant-overlay {
                 position: fixed;
                 inset: 0;
@@ -5048,7 +5149,7 @@
                                 </svg>
                                 <span>Timer</span>
                             </button>
-                            <span class="text-[9px] font-black text-gray-600 shrink-0 select-none" title="Versi tampilan">v68</span>
+                            <span class="text-[9px] font-black text-gray-600 shrink-0 select-none" title="Versi tampilan">v69</span>
                         </div>
                     </div>
 
@@ -5205,7 +5306,7 @@
                                 </svg>
                                 <span x-text="masakTimerFullscreen ? 'Keluar Layar Penuh' : 'Layar Penuh'"></span>
                             </button>
-                            <span class="masak-timer-ver" title="Versi tampilan">v68</span>
+                            <span class="masak-timer-ver" title="Versi tampilan">v69</span>
                         </div>
                     </div>
 
