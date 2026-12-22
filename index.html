@@ -2906,7 +2906,7 @@
                     <!-- Identitas gelang menyatu dengan kartu grup peserta -->
 
                     <!-- Pencil toggle + Acak + X (simpan & tutup) -->
-                    <div x-show="isAdmin" class="flex items-center justify-end gap-2">
+                    <div x-show="isAdmin" class="relative flex items-center justify-end gap-2">
                         <!-- Menu titik 3 di tepi kiri: Denah Lokasi, dst. -->
                         <div class="relative mr-auto" @click.outside="adminMenuOpen = false">
                             <button
@@ -2944,6 +2944,44 @@
                                     </button>
                                 </div>
                             </template>
+                        </div>
+                        <!-- Cari nomor gelang (admin): di tengah toolbar -->
+                        <div class="flex-1 flex justify-center min-w-0" x-show="isAdmin">
+                            <div class="flex items-center gap-1.5 w-full max-w-[230px]">
+                                <input
+                                    id="gelang-search"
+                                    type="text"
+                                    inputmode="numeric"
+                                    autocomplete="off"
+                                    class="flex-1 min-w-0 w-full rounded-lg border border-white/25 bg-white/[0.06] px-2.5 py-1.5 text-[12px] font-bold tabular-nums text-white placeholder:text-white/40"
+                                    placeholder="Cari gelang… mis. 47"
+                                    aria-label="Cari nomor gelang"
+                                    :value="gelangSearchQ"
+                                    @input="gelangSearchQ = ($event.target.value || '').replace(/[^0-9]/g, '').slice(0, 3)"
+                                    @keydown.escape="gelangSearchQ = ''"
+                                />
+                                <button type="button" x-show="gelangSearchQ" x-cloak @click="gelangSearchQ = ''" class="shrink-0 rounded-lg bg-white/10 px-2 py-1 text-[11px] font-bold text-white/70" title="Bersihkan" aria-label="Bersihkan pencarian gelang">×</button>
+                            </div>
+                        </div>
+                        <div x-show="gelangSearchQ" class="absolute left-1/2 top-full mt-2 w-[min(330px,calc(100vw-32px))] -translate-x-1/2 z-40">
+                            <div class="rounded-2xl border border-white/15 bg-[#141313] p-2 space-y-1.5 shadow-2xl text-left">
+                                <template x-if="gelangSearchResults().total === 0">
+                                    <p class="px-1.5 py-1 text-[11px] text-gray-400">Tidak ditemukan.</p>
+                                </template>
+                                <template x-if="gelangSearchResults().total > 0">
+                                    <div class="space-y-1.5">
+                                        <template x-for="p in gelangSearchResults().items" :key="(p.key || p.id) + '-' + p.type">
+                                            <button type="button" @click="openGelangSearchResult(p)" class="w-full flex items-center gap-2 rounded-lg border border-white/10 bg-white/[0.06] px-2.5 py-1.5 text-left text-xs text-gray-100">
+                                                <span class="min-w-[36px] text-center rounded-md px-1.5 py-0.5 text-[11px] font-black tabular-nums text-white" :class="p.type === 'Pink' ? 'bg-[#db2777]' : 'bg-[#2563eb]'" x-text="p.num"></span>
+                                                <span class="text-gray-400" x-text="p.type"></span>
+                                                <span class="ml-auto font-bold" x-text="p.group"></span>
+                                            </button>
+                                        </template>
+                                        <p x-show="gelangSearchResults().total > gelangSearchResults().items.length" class="px-1 text-[10px] text-gray-500" x-text="('+' + (gelangSearchResults().total - gelangSearchResults().items.length) + ' lainnya — ketik lebih spesifik')"></p>
+                                        <p class="px-1 text-[10px] text-gray-500">Ketuk hasil untuk membuka grupnya.</p>
+                                    </div>
+                                </template>
+                            </div>
                         </div>
                         <button @click="generateGroups()" :disabled="isLoading" class="px-3 py-1.5 bg-blue-600 text-white rounded-lg font-bold text-[10px] shadow-sm hover:bg-blue-700 transition-colors disabled:opacity-50">Acak & Simpan Baru</button>
                         <template x-if="!editingConfig">
@@ -3976,43 +4014,6 @@
                         <div class="min-w-0">
                             <p class="text-[9px] font-bold uppercase tracking-[0.18em] text-gray-400">Admin</p>
                             <h1 class="truncate text-lg font-black tracking-tight text-gray-800">Pengaturan</h1>
-                        </div>
-                    </div>
-
-                    <!-- Cari nomor gelang (admin) -->
-                    <div class="bg-gray-50 border border-gray-200 rounded-2xl p-3 space-y-2">
-                        <div class="flex items-center gap-2">
-                            <label for="gelang-search" class="text-[11px] font-bold uppercase tracking-wider text-gray-500 shrink-0">Cari gelang</label>
-                            <input
-                                id="gelang-search"
-                                type="text"
-                                inputmode="numeric"
-                                autocomplete="off"
-                                class="flex-1 min-w-0 max-w-[220px] rounded-lg border border-gray-200 px-2.5 py-1.5 text-sm font-bold tabular-nums"
-                                placeholder="No. gelang, mis. 47"
-                                :value="gelangSearchQ"
-                                @input="gelangSearchQ = ($event.target.value || '').replace(/[^0-9]/g, '').slice(0, 3)"
-                                @keydown.escape="gelangSearchQ = ''"
-                            />
-                            <button type="button" x-show="gelangSearchQ" x-cloak @click="gelangSearchQ = ''" class="shrink-0 rounded-lg bg-white/10 px-2 py-1 text-[11px] font-bold text-gray-500" title="Bersihkan" aria-label="Bersihkan pencarian gelang">×</button>
-                        </div>
-                        <div x-show="gelangSearchQ">
-                            <template x-if="gelangSearchResults().total === 0">
-                                <p class="text-[11px] text-gray-500">Tidak ditemukan.</p>
-                            </template>
-                            <template x-if="gelangSearchResults().total > 0">
-                                <div class="space-y-1.5">
-                                    <template x-for="p in gelangSearchResults().items" :key="(p.key || p.id) + '-' + p.type">
-                                        <button type="button" @click="openGelangSearchResult(p)" class="w-full flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-2.5 py-1.5 text-left text-xs text-gray-700">
-                                            <span class="min-w-[36px] text-center rounded-md px-1.5 py-0.5 text-[11px] font-black tabular-nums text-white" :class="p.type === 'Pink' ? 'bg-[#db2777]' : 'bg-[#2563eb]'" x-text="p.num"></span>
-                                            <span class="text-gray-500" x-text="p.type"></span>
-                                            <span class="ml-auto font-bold" x-text="p.group"></span>
-                                        </button>
-                                    </template>
-                                    <p x-show="gelangSearchResults().total > gelangSearchResults().items.length" class="text-[10px] text-gray-400" x-text="('+' + (gelangSearchResults().total - gelangSearchResults().items.length) + ' lainnya — ketik lebih spesifik')"></p>
-                                    <p class="text-[10px] text-gray-400">Ketuk hasil untuk membuka grupnya.</p>
-                                </div>
-                            </template>
                         </div>
                     </div>
 
@@ -5288,7 +5289,7 @@
                                 </svg>
                                 <span>Timer</span>
                             </button>
-                            <span class="text-[9px] font-black text-gray-600 shrink-0 select-none" title="Versi tampilan">v73</span>
+                            <span class="text-[9px] font-black text-gray-600 shrink-0 select-none" title="Versi tampilan">v74</span>
                         </div>
                     </div>
 
@@ -5445,7 +5446,7 @@
                                 </svg>
                                 <span x-text="masakTimerFullscreen ? 'Keluar Layar Penuh' : 'Layar Penuh'"></span>
                             </button>
-                            <span class="masak-timer-ver" title="Versi tampilan">v73</span>
+                            <span class="masak-timer-ver" title="Versi tampilan">v74</span>
                         </div>
                     </div>
 
