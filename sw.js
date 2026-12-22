@@ -7,7 +7,7 @@
  *   lewat apa adanya — data harus selalu segar.
  */
 
-const CACHE = "pat2026-v63";
+const CACHE = "pat2026-v64";
 const SHELL = [
     "/",
     "/index.html",
@@ -16,6 +16,10 @@ const SHELL = [
     "/assets/icon-512.png",
     "/assets/icon-maskable-512.png",
     "/assets/bg-hands.avif",
+    "/assets/timer-chef.webp",
+    "/assets/timer-trophy.webp",
+    "/assets/timer-chef-whisk.webp",
+    "/assets/timer-logo.png",
 ];
 
 self.addEventListener("install", (event) => {

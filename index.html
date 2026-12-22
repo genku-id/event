@@ -1239,6 +1239,635 @@
                 }
             }
 
+            /* ---------- Tombol pintu masuk Timer di papan gelap ---------- */
+            .masak-timer-entry {
+                display: inline-flex;
+                align-items: center;
+                gap: 6px;
+                height: 30px;
+                padding: 0 11px;
+                border-radius: 999px;
+                border: 1px solid #343434;
+                background: rgba(255, 255, 255, 0.06);
+                color: #f0f0f0;
+                font-family: inherit;
+                font-size: 12.5px;
+                font-weight: 800;
+                cursor: pointer;
+                white-space: nowrap;
+                transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+            }
+            .masak-timer-entry:hover {
+                background: #f5f5f5;
+                border-color: #f5f5f5;
+                color: #0b0b0b;
+            }
+            .masak-timer-entry svg { width: 13px; height: 13px; }
+
+            /* ---------- Timer Pembagian Menu (tema terang khusus proyektor) ---------- */
+            .masak-page.is-timer {
+                background: #f6f5f1;
+                overflow: hidden;
+            }
+            .masak-timer {
+                --tp-paper: #f6f5f1;
+                --tp-pure: #ffffff;
+                --tp-ink: #111110;
+                --tp-soft-ink: #33312d;
+                --tp-muted: #726f68;
+                --tp-line: rgba(17, 17, 16, 0.12);
+                --tp-line-strong: rgba(17, 17, 16, 0.24);
+                --tp-soft: #eae8e2;
+                --tp-signal: #d92d20;
+                position: absolute;
+                inset: 0;
+                z-index: 4;
+                overflow-y: auto;
+                overflow-x: hidden;
+                background: var(--tp-paper);
+                color: var(--tp-ink);
+                font-family: "Raleway", ui-sans-serif, system-ui, sans-serif;
+                -webkit-tap-highlight-color: transparent;
+                isolation: isolate;
+            }
+            .masak-timer::before {
+                content: "";
+                position: absolute;
+                inset: 0;
+                z-index: -1;
+                pointer-events: none;
+                background-image: radial-gradient(rgba(17, 17, 16, 0.13) 1px, transparent 1.3px);
+                background-size: 22px 22px;
+                -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.8), transparent 46%);
+                mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.8), transparent 46%);
+                opacity: 0.55;
+            }
+            .masak-timer::-webkit-scrollbar { display: none; }
+            .masak-timer { scrollbar-width: none; }
+
+            .masak-timer-top {
+                position: relative;
+                z-index: 6;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 12px;
+                padding: calc(16px + env(safe-area-inset-top, 0px)) clamp(16px, 3vw, 36px) 10px;
+            }
+            .masak-timer-top-left {
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                min-width: 0;
+            }
+            .masak-timer-back {
+                width: 42px;
+                height: 42px;
+                flex: 0 0 auto;
+                display: grid;
+                place-items: center;
+                border-radius: 999px;
+                border: 1px solid var(--tp-line-strong);
+                background: var(--tp-pure);
+                color: var(--tp-ink);
+                cursor: pointer;
+                transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease, transform 0.16s ease;
+            }
+            .masak-timer-back:hover { background: var(--tp-ink); color: #fff; border-color: var(--tp-ink); }
+            .masak-timer-back:active { transform: scale(0.95); }
+            .masak-timer-back svg { width: 18px; height: 18px; }
+            .masak-timer-brand {
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                min-width: 0;
+            }
+            .masak-timer-logo {
+                height: 28px;
+                width: auto;
+                display: block;
+                flex: 0 0 auto;
+                filter: brightness(0);
+            }
+            .masak-timer-divider {
+                width: 1px;
+                height: 28px;
+                background: var(--tp-line-strong);
+                flex: 0 0 auto;
+            }
+            .masak-timer-heading { min-width: 0; }
+            .masak-timer-eyebrow {
+                margin: 0;
+                font-size: 11px;
+                font-weight: 800;
+                line-height: 1.2;
+                letter-spacing: 0.16em;
+                text-transform: uppercase;
+                color: var(--tp-muted);
+            }
+            .masak-timer-title {
+                margin: 2px 0 0;
+                font-size: 15px;
+                font-weight: 900;
+                line-height: 1.15;
+                color: var(--tp-ink);
+                white-space: nowrap;
+            }
+            .masak-timer-top-right {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                flex: 0 0 auto;
+            }
+            .masak-timer-ghost {
+                display: inline-flex;
+                align-items: center;
+                gap: 6px;
+                padding: 8px 13px;
+                border-radius: 999px;
+                border: 1px solid var(--tp-line-strong);
+                background: var(--tp-pure);
+                color: var(--tp-ink);
+                font-family: inherit;
+                font-size: 12.5px;
+                font-weight: 800;
+                cursor: pointer;
+                white-space: nowrap;
+                transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+            }
+            .masak-timer-ghost:hover { background: var(--tp-ink); color: #fff; border-color: var(--tp-ink); }
+            .masak-timer-ghost svg { width: 14px; height: 14px; }
+            .masak-timer-ver {
+                font-size: 11px;
+                font-weight: 900;
+                color: #a6a39b;
+                user-select: none;
+            }
+            .masak-timer-back:focus-visible,
+            .masak-timer-ghost:focus-visible,
+            .masak-timer-preset:focus-visible,
+            .masak-timer-start:focus-visible,
+            .masak-timer-stop:focus-visible,
+            .masak-timer-entry:focus-visible {
+                outline: 2px solid var(--tp-ink);
+                outline-offset: 3px;
+            }
+            .masak-timer-entry:focus-visible { outline-color: #f5f5f5; }
+
+            /* Pengaturan sebelum mulai */
+            .masak-timer-setup {
+                position: relative;
+                z-index: 2;
+                width: 100%;
+                max-width: 1320px;
+                margin: 0 auto;
+                padding: clamp(8px, 1.6vw, 22px) clamp(16px, 3.4vw, 44px) clamp(26px, 4vh, 46px);
+                display: grid;
+                grid-template-columns: minmax(0, 1.1fr) minmax(330px, 430px);
+                gap: clamp(22px, 4vw, 64px);
+                align-items: center;
+            }
+            .masak-timer-hero {
+                position: relative;
+                min-width: 0;
+                display: flex;
+                align-items: flex-end;
+                justify-content: space-between;
+                gap: 12px;
+            }
+            .masak-timer-hero-copy {
+                flex: 1 1 300px;
+                min-width: 0;
+                align-self: center;
+                padding: 6px 0 14px;
+            }
+            .masak-timer-kicker {
+                display: inline-flex;
+                align-items: center;
+                gap: 9px;
+                margin: 0 0 14px;
+                font-size: 11.5px;
+                font-weight: 800;
+                letter-spacing: 0.18em;
+                text-transform: uppercase;
+                color: var(--tp-muted);
+            }
+            .masak-timer-kicker::before {
+                content: "";
+                width: 26px;
+                height: 2px;
+                border-radius: 2px;
+                background: var(--tp-signal);
+            }
+            .masak-timer-h1 {
+                margin: 0;
+                font-size: clamp(42px, 5vw, 76px);
+                font-weight: 900;
+                line-height: 0.95;
+                letter-spacing: -0.035em;
+                color: var(--tp-ink);
+            }
+            .masak-timer-h1-dot { color: var(--tp-signal); }
+            .masak-timer-lede {
+                margin: 18px 0 0;
+                max-width: 450px;
+                font-size: clamp(14px, 1.15vw, 16px);
+                line-height: 1.55;
+                font-weight: 600;
+                color: var(--tp-soft-ink);
+            }
+            .masak-timer-lede strong { font-weight: 900; color: var(--tp-ink); }
+            .masak-timer-rules {
+                list-style: none;
+                margin: 18px 0 0;
+                padding: 0;
+                display: grid;
+                gap: 9px;
+                max-width: 450px;
+            }
+            .masak-timer-rules li {
+                position: relative;
+                padding-left: 20px;
+                font-size: 13.5px;
+                line-height: 1.45;
+                font-weight: 600;
+                color: var(--tp-muted);
+            }
+            .masak-timer-rules li::before {
+                content: "";
+                position: absolute;
+                left: 1px;
+                top: 0.46em;
+                width: 8px;
+                height: 8px;
+                border-radius: 999px;
+                background: var(--tp-signal);
+            }
+            .masak-timer-hero-art {
+                flex: 0 0 auto;
+                align-self: flex-end;
+                height: clamp(230px, 38vh, 380px);
+                margin-bottom: -34px;
+                pointer-events: none;
+                user-select: none;
+            }
+            .masak-timer-hero-art img {
+                height: 100%;
+                width: auto;
+                display: block;
+                filter: grayscale(1) contrast(1.02);
+            }
+
+            .masak-timer-card {
+                position: relative;
+                z-index: 3;
+                width: 100%;
+                align-self: center;
+                background: var(--tp-pure);
+                border: 1px solid var(--tp-line);
+                border-radius: 26px;
+                padding: clamp(20px, 2.2vw, 28px);
+                box-shadow: 0 24px 60px -30px rgba(17, 17, 16, 0.28);
+            }
+            .masak-timer-card-head {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 10px;
+            }
+            .masak-timer-caption {
+                display: inline-flex;
+                align-items: center;
+                height: 24px;
+                padding: 0 10px;
+                border-radius: 999px;
+                background: var(--tp-soft);
+                font-size: 11.5px;
+                font-weight: 800;
+                color: var(--tp-soft-ink);
+                white-space: nowrap;
+            }
+            .masak-timer-preview {
+                margin: 14px 0 4px;
+                text-align: center;
+                font-size: clamp(64px, 7vw, 92px);
+                font-weight: 900;
+                line-height: 1;
+                letter-spacing: -0.04em;
+                font-variant-numeric: tabular-nums;
+                color: var(--tp-ink);
+            }
+            .masak-timer-fields {
+                display: grid;
+                grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+                gap: 10px;
+                align-items: end;
+                margin-top: 14px;
+            }
+            .masak-timer-field {
+                display: flex;
+                flex-direction: column;
+                gap: 6px;
+                min-width: 0;
+            }
+            .masak-timer-field span {
+                font-size: 11px;
+                font-weight: 800;
+                letter-spacing: 0.14em;
+                text-transform: uppercase;
+                color: var(--tp-muted);
+            }
+            .masak-timer-field input {
+                width: 100%;
+                height: 54px;
+                padding: 0 8px;
+                border-radius: 14px;
+                border: 1px solid var(--tp-line-strong);
+                background: var(--tp-paper);
+                color: var(--tp-ink);
+                font-family: inherit;
+                font-size: 26px;
+                font-weight: 900;
+                font-variant-numeric: tabular-nums;
+                text-align: center;
+                outline: none;
+                -moz-appearance: textfield;
+                appearance: textfield;
+                transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+            }
+            .masak-timer-field input::-webkit-outer-spin-button,
+            .masak-timer-field input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+            .masak-timer-field input:focus {
+                border-color: var(--tp-ink);
+                background: var(--tp-pure);
+                box-shadow: 0 0 0 3px rgba(17, 17, 16, 0.08);
+            }
+            /* Timpa aturan field gelap global (.mobile-container input:not(...) !important);
+               selector :not() disamakan supaya spesifisitasnya lebih tinggi. */
+            .mobile-container .masak-timer-field input:not([type="checkbox"]):not([type="radio"]):not([type="range"]) {
+                background-color: var(--tp-paper) !important;
+                color: var(--tp-ink) !important;
+                border-color: var(--tp-line-strong) !important;
+            }
+            .mobile-container .masak-timer-field input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):focus {
+                background-color: var(--tp-pure) !important;
+                border-color: var(--tp-ink) !important;
+            }
+            .masak-timer-colon {
+                padding-bottom: 11px;
+                font-size: 26px;
+                font-weight: 900;
+                line-height: 1;
+                color: var(--tp-muted);
+            }
+            .masak-timer-presets {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 8px;
+                margin-top: 14px;
+            }
+            .masak-timer-preset {
+                flex: 1 1 0;
+                min-width: 64px;
+                height: 38px;
+                border-radius: 999px;
+                border: 1px solid var(--tp-line-strong);
+                background: var(--tp-pure);
+                color: var(--tp-soft-ink);
+                font-family: inherit;
+                font-size: 13.5px;
+                font-weight: 800;
+                font-variant-numeric: tabular-nums;
+                cursor: pointer;
+                transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+            }
+            .masak-timer-preset:hover { border-color: var(--tp-ink); color: var(--tp-ink); }
+            .masak-timer-preset.is-active { background: var(--tp-ink); border-color: var(--tp-ink); color: #fff; }
+            .masak-timer-start {
+                width: 100%;
+                height: 56px;
+                margin-top: 16px;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                gap: 10px;
+                border: 0;
+                border-radius: 16px;
+                background: var(--tp-ink);
+                color: #fff;
+                font-family: inherit;
+                font-size: 17px;
+                font-weight: 900;
+                letter-spacing: 0.01em;
+                cursor: pointer;
+                box-shadow: 0 14px 26px -16px rgba(17, 17, 16, 0.7);
+                transition: background-color 0.16s ease, transform 0.16s ease, opacity 0.16s ease;
+            }
+            .masak-timer-start:hover { background: #000; }
+            .masak-timer-start:active { transform: scale(0.985); }
+            .masak-timer-start:disabled { opacity: 0.35; cursor: not-allowed; box-shadow: none; }
+            .masak-timer-start svg { width: 16px; height: 16px; }
+            .masak-timer-note {
+                margin: 12px 0 0;
+                text-align: center;
+                font-size: 12px;
+                font-weight: 600;
+                line-height: 1.4;
+                color: var(--tp-muted);
+            }
+
+            /* Tampilan berjalan (proyektor) */
+            .masak-timer-run {
+                position: relative;
+                z-index: 2;
+                /* Tinggi penuh dikurangi bar atas (68px + safe-area) supaya tombol Selesai tidak terpotong. */
+                min-height: calc(100% - 68px - env(safe-area-inset-top, 0px));
+                display: flex;
+                flex-direction: column;
+                padding: 0 clamp(16px, 3vw, 40px) calc(22px + env(safe-area-inset-bottom, 0px));
+            }
+            .masak-timer-run-meta {
+                position: relative;
+                z-index: 4;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                flex-wrap: wrap;
+                gap: 10px 16px;
+                padding: 6px 0 2px;
+            }
+            .masak-timer-status {
+                display: inline-flex;
+                align-items: center;
+                gap: 8px;
+                height: 34px;
+                padding: 0 14px;
+                border-radius: 999px;
+                border: 1px solid var(--tp-line-strong);
+                background: var(--tp-pure);
+                font-size: 12.5px;
+                font-weight: 800;
+                letter-spacing: 0.08em;
+                text-transform: uppercase;
+                color: var(--tp-ink);
+                transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+            }
+            .masak-timer-status-dot {
+                width: 9px;
+                height: 9px;
+                border-radius: 999px;
+                background: var(--tp-ink);
+            }
+            .masak-timer-status.is-whistle {
+                background: var(--tp-signal);
+                border-color: var(--tp-signal);
+                color: #fff;
+            }
+            .masak-timer-status.is-whistle .masak-timer-status-dot {
+                background: #fff;
+                animation: tp-blink 0.55s steps(2, start) infinite;
+            }
+            .masak-timer-limit {
+                font-size: 12.5px;
+                font-weight: 700;
+                letter-spacing: 0.02em;
+                color: var(--tp-muted);
+            }
+            .masak-timer-stage {
+                position: relative;
+                z-index: 3;
+                flex: 1 1 auto;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                min-height: 0;
+                padding: clamp(10px, 3vh, 36px) 0 clamp(14px, 3vh, 30px);
+            }
+            .masak-timer-digits {
+                font-size: clamp(84px, 23vw, 420px);
+                font-weight: 900;
+                line-height: 0.88;
+                letter-spacing: -0.055em;
+                font-variant-numeric: tabular-nums;
+                color: var(--tp-ink);
+                text-align: center;
+                white-space: nowrap;
+                transition: color 0.18s ease;
+                text-shadow: 0 18px 40px rgba(17, 17, 16, 0.08);
+            }
+            .masak-timer.is-whistle .masak-timer-digits {
+                color: var(--tp-signal);
+                animation: tp-pulse 0.6s ease-in-out infinite alternate;
+            }
+            .masak-timer-progress {
+                width: min(720px, 86%);
+                height: 10px;
+                margin-top: clamp(16px, 3.6vh, 34px);
+                border-radius: 999px;
+                background: var(--tp-soft);
+                border: 1px solid var(--tp-line);
+                overflow: hidden;
+            }
+            .masak-timer-progress-fill {
+                display: block;
+                height: 100%;
+                width: 0;
+                border-radius: inherit;
+                background: var(--tp-ink);
+                transition: width 0.12s linear, background-color 0.18s ease;
+            }
+            .masak-timer.is-whistle .masak-timer-progress-fill { background: var(--tp-signal); }
+            .masak-timer-run-foot {
+                position: relative;
+                z-index: 5;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                padding-top: 4px;
+            }
+            .masak-timer-stop {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                gap: 9px;
+                height: 48px;
+                padding: 0 26px;
+                border-radius: 999px;
+                border: 1px solid var(--tp-ink);
+                background: var(--tp-pure);
+                color: var(--tp-ink);
+                font-family: inherit;
+                font-size: 15px;
+                font-weight: 900;
+                letter-spacing: 0.02em;
+                cursor: pointer;
+                box-shadow: 0 10px 24px -16px rgba(17, 17, 16, 0.5);
+                transition: background-color 0.16s ease, color 0.16s ease, transform 0.16s ease;
+            }
+            .masak-timer-stop:hover { background: var(--tp-ink); color: #fff; }
+            .masak-timer-stop:active { transform: scale(0.97); }
+            .masak-timer-stop svg { width: 14px; height: 14px; }
+            .masak-timer-run-art {
+                position: absolute;
+                z-index: 1;
+                bottom: 0;
+                pointer-events: none;
+                user-select: none;
+            }
+            .masak-timer-run-art img {
+                display: block;
+                height: 100%;
+                width: auto;
+                filter: grayscale(1) contrast(1.02);
+            }
+            .masak-timer-run-art-left {
+                left: clamp(-10px, 1vw, 24px);
+                height: min(46vh, 24vw, 460px);
+            }
+            .masak-timer-run-art-right {
+                right: clamp(-6px, 1.2vw, 28px);
+                height: min(40vh, 20vw, 380px);
+            }
+            @keyframes tp-pulse {
+                from { transform: scale(1); }
+                to { transform: scale(1.015); }
+            }
+            @keyframes tp-blink {
+                0%, 100% { opacity: 1; }
+                50% { opacity: 0.25; }
+            }
+            @media (prefers-reduced-motion: reduce) {
+                .masak-timer.is-whistle .masak-timer-digits,
+                .masak-timer-status.is-whistle .masak-timer-status-dot { animation: none; }
+            }
+            @media (max-width: 1120px) {
+                .masak-timer-hero-art { height: clamp(200px, 30vh, 300px); }
+            }
+            @media (max-width: 980px) {
+                .masak-timer-setup {
+                    grid-template-columns: minmax(0, 1fr);
+                    gap: 22px;
+                    align-items: start;
+                }
+                .masak-timer-hero { display: block; }
+                .masak-timer-hero-art { display: none; }
+                .masak-timer-hero-copy { max-width: 560px; padding-bottom: 0; }
+                .masak-timer-h1 { font-size: clamp(34px, 8vw, 54px); }
+                .masak-timer-card { max-width: 520px; margin: 0 auto; }
+                .masak-timer-run-art-left { height: min(38vh, 20vw, 320px); }
+                .masak-timer-run-art-right { height: min(32vh, 16vw, 260px); }
+            }
+            @media (max-width: 760px), (max-height: 460px) {
+                .masak-timer-run-art { display: none; }
+            }
+            @media (max-width: 640px) {
+                .masak-timer-logo,
+                .masak-timer-divider { display: none; }
+                .masak-timer-title { font-size: 14px; }
+                .masak-timer-ghost { padding: 8px 11px; }
+            }
+
             /* ---------- Tombol & overlay app Instan ---------- */
             /* Tombol tengah ala QRIS: duduk di cekungan nav, sedikit menonjol */
             .nav-instan-wrap {
@@ -4341,8 +4970,9 @@
                 x-show="showMasakPage || masakRemote"
                 x-cloak
                 class="masak-page papan"
+                :class="masakTimerOpen ? 'is-timer' : ''"
             >
-                <div class="masak-shell">
+                <div class="masak-shell" x-show="!masakTimerOpen">
                     <!-- Bar atas -->
                     <div class="flex items-center justify-between gap-3 mb-4">
                         <div class="flex items-center gap-2 min-w-0">
@@ -4356,7 +4986,24 @@
                                 <h2 class="text-base sm:text-lg font-black text-white truncate" x-text="masak.config.judul || 'Pembagian Menu Masak'"></h2>
                             </div>
                         </div>
-                        <span class="text-[9px] font-black text-gray-600 shrink-0 select-none" title="Versi tampilan">v63</span>
+                        <div class="flex items-center gap-2.5 shrink-0">
+                            <button
+                                type="button"
+                                x-show="isAdmin && !masakRemote && !masakSpinnerGroup"
+                                @click="openMasakTimer()"
+                                class="masak-timer-entry"
+                                title="Buka Timer Pembagian Menu untuk proyektor"
+                            >
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <circle cx="12" cy="13" r="8" />
+                                    <path d="M12 9v4l2.4 1.6" />
+                                    <path d="M9 2h6" />
+                                    <path d="M12 2v3" />
+                                </svg>
+                                <span>Timer</span>
+                            </button>
+                            <span class="text-[9px] font-black text-gray-600 shrink-0 select-none" title="Versi tampilan">v64</span>
+                        </div>
                     </div>
 
                     <!-- Belum ada menu -->
@@ -4478,6 +5125,176 @@
 
                     <p class="text-center text-[9px] font-bold text-gray-700 pt-4 select-none"
                         x-text="masakLiveSeen ? 'sinkron live aktif' : 'menunggu sinkron live'"></p>
+                </div>
+
+                <!-- ============ TIMER PEMBAGIAN MENU (PROYEKTOR) ============ -->
+                <div
+                    x-show="masakTimerOpen"
+                    x-cloak
+                    class="masak-timer"
+                    :class="masakTimerWhistle ? 'is-whistle' : ''"
+                    x-ref="masakTimerPage"
+                    role="dialog"
+                    aria-modal="true"
+                    aria-label="Timer Pembagian Menu"
+                >
+                    <!-- Bar atas -->
+                    <div class="masak-timer-top">
+                        <div class="masak-timer-top-left">
+                            <button type="button" @click="closeMasakTimer()" class="masak-timer-back" title="Kembali ke papan" aria-label="Kembali ke papan">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M15 19l-7-7 7-7" />
+                                </svg>
+                            </button>
+                            <div class="masak-timer-brand">
+                                <img src="assets/timer-logo.png" alt="GenAwards" class="masak-timer-logo" width="1400" height="334" />
+                                <span class="masak-timer-divider" aria-hidden="true"></span>
+                                <div class="masak-timer-heading">
+                                    <p class="masak-timer-eyebrow">Pembagian Menu</p>
+                                    <p class="masak-timer-title">Timer Proyektor</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="masak-timer-top-right">
+                            <button
+                                type="button"
+                                x-show="masakTimerFullscreenSupported"
+                                @click="toggleMasakTimerFullscreen()"
+                                class="masak-timer-ghost"
+                                :title="masakTimerFullscreen ? 'Keluar layar penuh' : 'Layar penuh'"
+                                :aria-pressed="masakTimerFullscreen ? 'true' : 'false'"
+                            >
+                                <svg x-show="!masakTimerFullscreen" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />
+                                </svg>
+                                <svg x-show="masakTimerFullscreen" x-cloak xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" />
+                                </svg>
+                                <span x-text="masakTimerFullscreen ? 'Keluar Layar Penuh' : 'Layar Penuh'"></span>
+                            </button>
+                            <span class="masak-timer-ver" title="Versi tampilan">v64</span>
+                        </div>
+                    </div>
+
+                    <!-- Pengaturan sebelum mulai -->
+                    <div x-show="!masakTimerRunning" class="masak-timer-setup">
+                        <div class="masak-timer-hero">
+                            <div class="masak-timer-hero-copy">
+                                <p class="masak-timer-kicker">Timer Proyektor</p>
+                                <h1 class="masak-timer-h1">Timer Pembagian Menu<span class="masak-timer-h1-dot">.</span></h1>
+                                <p class="masak-timer-lede">Hitung maju sampai batas waktu, lalu <strong>peluit berbunyi otomatis</strong> dan hitungan berulang terus sampai kamu menekan Selesai.</p>
+                                <ul class="masak-timer-rules">
+                                    <li>Angka berjalan maju dari 0:01 sampai batas waktu.</li>
+                                    <li>Peluit 3 detik berbunyi mulai 2:59, melewati 3:00, sampai 0:01 siklus berikutnya.</li>
+                                    <li>Setelah peluit, hitungan langsung mengulang dari awal.</li>
+                                    <li>Timer berjalan di perangkat ini saja, tanpa sinkron ke perangkat lain.</li>
+                                </ul>
+                            </div>
+                            <div class="masak-timer-hero-art" aria-hidden="true">
+                                <img src="assets/timer-chef.webp" alt="" width="1023" height="1100" />
+                            </div>
+                        </div>
+
+                        <div class="masak-timer-card">
+                            <div class="masak-timer-card-head">
+                                <span class="masak-timer-caption">Durasi satu siklus</span>
+                                <span class="masak-timer-ver" x-text="'Siklus ' + masakTimerLimitLabel"></span>
+                            </div>
+                            <p class="masak-timer-preview" x-text="masakTimerPreview" aria-hidden="true"></p>
+                            <div class="masak-timer-fields">
+                                <label class="masak-timer-field">
+                                    <span>Menit</span>
+                                    <input
+                                        type="number"
+                                        inputmode="numeric"
+                                        min="0"
+                                        max="99"
+                                        step="1"
+                                        autocomplete="off"
+                                        :value="masakTimerMenit"
+                                        @input="masakTimerMenit = normalizeMasakTimerInput($event.target.value, 99)"
+                                        @blur="masakTimerMenit = normalizeMasakTimerInput($event.target.value, 99, true)"
+                                        @keydown.enter.prevent="startMasakTimer()"
+                                    />
+                                </label>
+                                <span class="masak-timer-colon" aria-hidden="true">:</span>
+                                <label class="masak-timer-field">
+                                    <span>Detik</span>
+                                    <input
+                                        type="number"
+                                        inputmode="numeric"
+                                        min="0"
+                                        max="59"
+                                        step="1"
+                                        autocomplete="off"
+                                        :value="masakTimerDetik"
+                                        @input="masakTimerDetik = normalizeMasakTimerInput($event.target.value, 59)"
+                                        @blur="masakTimerDetik = normalizeMasakTimerInput($event.target.value, 59, true)"
+                                        @keydown.enter.prevent="startMasakTimer()"
+                                    />
+                                </label>
+                            </div>
+                            <div class="masak-timer-presets" role="group" aria-label="Preset durasi">
+                                <template x-for="p in masakTimerPresets" :key="'tp-' + p.sec">
+                                    <button
+                                        type="button"
+                                        class="masak-timer-preset"
+                                        :class="masakTimerTotalSec === p.sec ? 'is-active' : ''"
+                                        @click="applyMasakTimerPreset(p)"
+                                        x-text="p.label"
+                                    ></button>
+                                </template>
+                            </div>
+                            <button type="button" class="masak-timer-start" :disabled="!masakTimerTotalSec" @click="startMasakTimer()">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                    <path d="M8 5v14l11-7z" />
+                                </svg>
+                                <span>Mulai Timer</span>
+                            </button>
+                            <p class="masak-timer-note">Peluit berbunyi 3 detik. Pastikan volume perangkat cukup.</p>
+                        </div>
+                    </div>
+
+                    <!-- Tampilan berjalan -->
+                    <div x-show="masakTimerRunning" class="masak-timer-run">
+                        <div class="masak-timer-run-art masak-timer-run-art-left" aria-hidden="true">
+                            <img src="assets/timer-chef-whisk.webp" alt="" width="686" height="1200" />
+                        </div>
+                        <div class="masak-timer-run-art masak-timer-run-art-right" aria-hidden="true">
+                            <img src="assets/timer-trophy.webp" alt="" width="747" height="1000" />
+                        </div>
+
+                        <div class="masak-timer-run-meta">
+                            <span class="masak-timer-status" :class="masakTimerWhistle ? 'is-whistle' : ''" aria-live="polite">
+                                <span class="masak-timer-status-dot" aria-hidden="true"></span>
+                                <span x-text="masakTimerWhistle ? 'Peluit berbunyi' : 'Timer berjalan'"></span>
+                            </span>
+                            <span class="masak-timer-limit" x-text="'Batas ' + masakTimerLimitLabel + ' · berulang otomatis'"></span>
+                        </div>
+
+                        <div class="masak-timer-stage">
+                            <div class="masak-timer-digits" role="timer" x-text="masakTimerDisplay"></div>
+                            <div
+                                class="masak-timer-progress"
+                                role="progressbar"
+                                aria-label="Kemajuan siklus"
+                                aria-valuemin="0"
+                                aria-valuemax="100"
+                                :aria-valuenow="Math.round(masakTimerCyclePct)"
+                            >
+                                <span class="masak-timer-progress-fill" :style="'width:' + masakTimerCyclePct + '%'"></span>
+                            </div>
+                        </div>
+
+                        <div class="masak-timer-run-foot">
+                            <button type="button" class="masak-timer-stop" @click="stopMasakTimer()">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                    <rect x="7" y="7" width="10" height="10" rx="2" />
+                                </svg>
+                                <span>Selesai</span>
+                            </button>
+                        </div>
+                    </div>
                 </div>
             </div>
 
@@ -4765,6 +5582,31 @@
                     masakLiveId: "live-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8),
                     masakWheelColors: ["#2563eb", "#db2777", "#f59e0b", "#10b981", "#8b5cf6", "#ef4444", "#06b6d4", "#f97316", "#84cc16", "#eab308"],
 
+                    // ===== Timer pembagian menu (lokal, khusus layar proyektor) =====
+                    masakTimerOpen: false,
+                    masakTimerRunning: false,
+                    masakTimerMenit: 3,
+                    masakTimerDetik: 0,
+                    masakTimerDisplay: "3:00",
+                    masakTimerWhistle: false,
+                    masakTimerCyclePct: 0,
+                    masakTimerFullscreen: false,
+                    masakTimerFullscreenSupported: false,
+                    masakTimerPresets: [
+                        { label: "1:00", sec: 60, menit: 1, detik: 0 },
+                        { label: "2:00", sec: 120, menit: 2, detik: 0 },
+                        { label: "3:00", sec: 180, menit: 3, detik: 0 },
+                        { label: "5:00", sec: 300, menit: 5, detik: 0 },
+                    ],
+                    _masakTimerStart: 0,
+                    _masakTimerLimitSec: 0,
+                    _masakTimerInterval: null,
+                    _masakTimerAudioCtx: null,
+                    _masakTimerAudioBuffer: null,
+                    _masakTimerWhistleSrc: null,
+                    _masakTimerWhistleGain: null,
+                    _masakTimerWakeLock: null,
+
                     config: {
                         title: "Memuat Judul...",
                         subtitle: "Live System",
@@ -4862,6 +5704,27 @@
                         this.loadAnonCieCooldown();
                         this.loadAnonDraft();
                         this.loadKesanDraft();
+                        // Preferensi & dukungan layar penuh untuk Timer Pembagian Menu.
+                        this._initMasakTimerPrefs();
+                        this.masakTimerFullscreenSupported = !!(typeof document !== "undefined" && (document.fullscreenEnabled || document.webkitFullscreenEnabled));
+                        try {
+                            document.addEventListener("fullscreenchange", () => {
+                                const el = this.$refs.masakTimerPage;
+                                this.masakTimerFullscreen = !!(document.fullscreenElement && el && document.fullscreenElement === el);
+                            });
+                            document.addEventListener("webkitfullscreenchange", () => {
+                                const el = this.$refs.masakTimerPage;
+                                this.masakTimerFullscreen = !!(document.webkitFullscreenElement && el && document.webkitFullscreenElement === el);
+                            });
+                        } catch (e) { /* diabaikan */ }
+                        try {
+                            document.addEventListener("visibilitychange", () => {
+                                if (document.visibilityState !== "visible" || !this.masakTimerRunning) return;
+                                // Segarkan tampilan & kunci layar begitu kembali dari tab lain/layar mati.
+                                this._tickMasakTimer();
+                                this._requestMasakTimerWakeLock();
+                            });
+                        } catch (e) { /* diabaikan */ }
                         // Gelang yang pernah dimasukkan langsung dipakai lagi
                         // supaya peserta tidak melihat layar masuk setiap membuka app.
                         try {
@@ -5428,6 +6291,7 @@
                         if (this.quizOpen) { this.closeQuiz(); return true; }
                         if (this.instantOpen) { this.closeInstant(); return true; }
                         if (this.denahOpen) { this.closeDenah(); return true; }
+                        if (this.masakTimerOpen) { this.closeMasakTimer(); return true; }
                         if (this.showMasakPage) { this.closeMasakPage(); return true; }
                         if (this.selectedGroupDialogName) {
                             this.selectedGroupDialogName = "";
@@ -7766,8 +8630,309 @@
                         return slots;
                     },
 
+                    // ========== TIMER PEMBAGIAN MENU (PROYEKTOR) ==========
+                    get masakTimerTotalSec() {
+                        const m = Math.max(0, Math.min(99, Math.floor(Number(this.masakTimerMenit) || 0)));
+                        const s = Math.max(0, Math.min(59, Math.floor(Number(this.masakTimerDetik) || 0)));
+                        return m * 60 + s;
+                    },
+                    get masakTimerPreview() {
+                        return this._formatMasakTimer(this.masakTimerTotalSec, true);
+                    },
+                    get masakTimerLimitLabel() {
+                        const sec = this._masakTimerLimitSec || this.masakTimerTotalSec || 0;
+                        return this._formatMasakTimer(sec, true);
+                    },
+                    // pad = true -> "mm:ss" (kartu pengaturan); false -> "m:ss" (angka berjalan).
+                    _formatMasakTimer(sec, pad = false) {
+                        const s = Math.max(0, Math.floor(Number(sec) || 0));
+                        const m = Math.floor(s / 60);
+                        const r = s % 60;
+                        const mm = (pad && m < 10) ? '0' + m : String(m);
+                        return mm + ':' + String(r).padStart(2, '0');
+                    },
+                    _initMasakTimerPrefs() {
+                        let menit = 3;
+                        let detik = 0;
+                        try {
+                            const sm = localStorage.getItem("pat_timer_menit");
+                            const sd = localStorage.getItem("pat_timer_detik");
+                            if (sm !== null) menit = this.normalizeMasakTimerInput(sm, 99, true);
+                            if (sd !== null) detik = this.normalizeMasakTimerInput(sd, 59, true);
+                        } catch (e) { /* penyimpanan diblokir: pakai bawaan 3:00 */ }
+                        this.masakTimerMenit = menit;
+                        this.masakTimerDetik = detik;
+                        this.masakTimerDisplay = this._formatMasakTimer(menit * 60 + detik);
+                    },
+                    normalizeMasakTimerInput(value, max, force = false) {
+                        const raw = (value === null || typeof value === "undefined") ? "" : String(value).trim();
+                        if (raw === "") return force ? 0 : "";
+                        const n = Math.floor(Number(raw));
+                        if (!Number.isFinite(n)) return force ? 0 : "";
+                        return Math.min(Math.max(n, 0), max);
+                    },
+                    applyMasakTimerPreset(p) {
+                        if (this.masakTimerRunning || !p) return;
+                        this.masakTimerMenit = Math.max(0, Math.min(99, Math.floor(Number(p.menit) || 0)));
+                        this.masakTimerDetik = Math.max(0, Math.min(59, Math.floor(Number(p.detik) || 0)));
+                        this.masakTimerDisplay = this._formatMasakTimer(this.masakTimerTotalSec);
+                    },
+                    openMasakTimer() {
+                        if (!this.isAdmin || this.masakRemote) return;
+                        this.stopMasakTimer();
+                        this.masakTimerOpen = true;
+                        this.masakTimerDisplay = this._formatMasakTimer(this.masakTimerTotalSec);
+                        this.$nextTick(() => {
+                            try {
+                                if (this.$refs.masakTimerPage) this.$refs.masakTimerPage.scrollTop = 0;
+                            } catch (e) { /* diabaikan */ }
+                        });
+                    },
+                    closeMasakTimer() {
+                        this.stopMasakTimer();
+                        this._exitMasakTimerFullscreen();
+                        this.masakTimerOpen = false;
+                    },
+                    async toggleMasakTimerFullscreen() {
+                        const el = (this.$refs && this.$refs.masakTimerPage) || document.querySelector(".masak-timer");
+                        if (!el) return;
+                        try {
+                            if (document.fullscreenElement || document.webkitFullscreenElement) {
+                                this._exitMasakTimerFullscreen();
+                                return;
+                            }
+                            const req = el.requestFullscreen || el.webkitRequestFullscreen;
+                            if (!req) return;
+                            const res = req.call(el);
+                            if (res && typeof res.then === "function") await res;
+                            this.masakTimerFullscreen = true;
+                        } catch (e) { /* ditolak browser: biarkan jendela biasa */ }
+                    },
+                    _exitMasakTimerFullscreen() {
+                        try {
+                            if (typeof document !== "undefined" && document.fullscreenElement) {
+                                const p = document.exitFullscreen && document.exitFullscreen();
+                                if (p && typeof p.catch === "function") p.catch(() => {});
+                            } else if (typeof document !== "undefined" && document.webkitFullscreenElement) {
+                                if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+                            }
+                        } catch (e) { /* diabaikan */ }
+                        this.masakTimerFullscreen = false;
+                    },
+                    startMasakTimer() {
+                        if (this.masakTimerRunning) return;
+                        const menit = Math.max(0, Math.min(99, Math.floor(Number(this.masakTimerMenit) || 0)));
+                        const detik = Math.max(0, Math.min(59, Math.floor(Number(this.masakTimerDetik) || 0)));
+                        const limitSec = menit * 60 + detik;
+                        if (limitSec <= 0) return;
+                        this.masakTimerMenit = menit;
+                        this.masakTimerDetik = detik;
+                        try {
+                            localStorage.setItem("pat_timer_menit", String(menit));
+                            localStorage.setItem("pat_timer_detik", String(detik));
+                        } catch (e) { /* penyimpanan penuh/diblokir: abaikan */ }
+                        // Audio disiapkan di dalam gestur klik Mulai supaya tidak diblokir browser.
+                        try { this._ensureMasakTimerAudio(); } catch (e) { /* audio opsional */ }
+                        this._stopMasakTimerInterval();
+                        this._masakTimerLimitSec = limitSec;
+                        this._masakTimerStart = performance.now();
+                        this.masakTimerRunning = true;
+                        this.masakTimerWhistle = false;
+                        this.masakTimerCyclePct = 0;
+                        this.masakTimerDisplay = this._formatMasakTimer(1);
+                        this._requestMasakTimerWakeLock();
+                        this._masakTimerInterval = setInterval(() => this._tickMasakTimer(), 80);
+                        this._tickMasakTimer();
+                    },
+                    stopMasakTimer() {
+                        const hadLimit = this._masakTimerLimitSec || this.masakTimerTotalSec || 0;
+                        this.masakTimerRunning = false;
+                        this._stopMasakTimerInterval();
+                        this._stopMasakTimerWhistle();
+                        this._releaseMasakTimerWakeLock();
+                        this.masakTimerWhistle = false;
+                        this.masakTimerCyclePct = 0;
+                        this._masakTimerStart = 0;
+                        this._masakTimerLimitSec = 0;
+                        this.masakTimerDisplay = this._formatMasakTimer(hadLimit);
+                    },
+                    _stopMasakTimerInterval() {
+                        if (this._masakTimerInterval) {
+                            clearInterval(this._masakTimerInterval);
+                            this._masakTimerInterval = null;
+                        }
+                    },
+                    _tickMasakTimer() {
+                        if (!this.masakTimerRunning) return;
+                        const limitSec = this._masakTimerLimitSec;
+                        const cycleMs = limitSec * 1000;
+                        if (!(cycleMs > 0)) { this.stopMasakTimer(); return; }
+                        const elapsed = Math.max(0, performance.now() - this._masakTimerStart);
+                        const displaySec = (Math.floor(elapsed / 1000) % limitSec) + 1;
+                        this.masakTimerDisplay = this._formatMasakTimer(displaySec);
+                        this.masakTimerCyclePct = Math.min(100, Math.max(0, ((elapsed % cycleMs) / cycleMs) * 100));
+                        const whistle = this._masakTimerWhistleAt(elapsed, cycleMs);
+                        if (whistle) {
+                            if (!this.masakTimerWhistle) this.masakTimerWhistle = true;
+                            this._playMasakTimerWhistle();
+                        } else if (this.masakTimerWhistle) {
+                            this.masakTimerWhistle = false;
+                            this._stopMasakTimerWhistle();
+                        }
+                    },
+                    // Jendela peluit 3 detik: 2 detik sebelum pergantian siklus + 1 detik sesudahnya.
+                    // Untuk batas L detik: elapsed di [k*L*1000 - 2000, k*L*1000 + 1000), k >= 1.
+                    _masakTimerWhistleAt(elapsedMs, cycleMs) {
+                        if (!(cycleMs > 0) || !(elapsedMs >= 0)) return false;
+                        const e = Number(elapsedMs);
+                        const k = Math.floor(e / cycleMs);
+                        // Ekor jendela setelah batas siklus ke-k (1 detik pertama siklus baru).
+                        if (k >= 1 && e < k * cycleMs + 1000) return true;
+                        // Awal jendela 2 detik sebelum batas siklus berikutnya (k + 1).
+                        const nextBoundary = (k + 1) * cycleMs;
+                        return e >= nextBoundary - 2000;
+                    },
+                    _ensureMasakTimerAudio() {
+                        const Ctx = typeof window !== "undefined" && (window.AudioContext || window.webkitAudioContext);
+                        if (!Ctx) return false;
+                        if (!this._masakTimerAudioCtx) {
+                            this._masakTimerAudioCtx = new Ctx();
+                        }
+                        const ctx = this._masakTimerAudioCtx;
+                        if (!this._masakTimerAudioBuffer) {
+                            this._masakTimerAudioBuffer = this._buildMasakTimerWhistleBuffer(ctx);
+                        }
+                        if (ctx.state === "suspended" && typeof ctx.resume === "function") {
+                            try {
+                                const p = ctx.resume();
+                                if (p && typeof p.catch === "function") p.catch(() => {});
+                            } catch (e) { /* diabaikan */ }
+                        }
+                        return true;
+                    },
+                    // Peluit wasit 3 detik: carrier ~2850 Hz dengan trill 38 Hz + harmonik + noise,
+                    // dinormalisasi ke puncak 0.85 lalu diputar pada gain 0.55.
+                    _buildMasakTimerWhistleBuffer(ctx) {
+                        const sr = ctx.sampleRate || 44100;
+                        const durationSec = 3;
+                        const frames = Math.max(1, Math.floor(sr * durationSec));
+                        const buffer = ctx.createBuffer(1, frames, sr);
+                        const data = buffer.getChannelData(0);
+                        let phase = 0;
+                        let seed = 0x1a2b3c4d;
+                        let peak = 0;
+                        for (let i = 0; i < frames; i++) {
+                            const t = i / sr;
+                            const trill = 0.5 + 0.5 * Math.sin(2 * Math.PI * 38 * t);
+                            const freq = 2850 + 95 * trill;
+                            phase += (2 * Math.PI * freq) / sr;
+                            const carrier = Math.sin(phase) + 0.34 * Math.sin(2 * phase) + 0.15 * Math.sin(3 * phase);
+                            seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+                            const noise = (seed / 4294967296) * 2 - 1;
+                            const flutter = 0.8 + 0.2 * Math.sin(2 * Math.PI * 38 * t + 0.6);
+                            const attack = 0.012;
+                            const release = 0.035;
+                            let env = 1;
+                            if (t < attack) env = t / attack;
+                            const remain = durationSec - t;
+                            if (remain < release) env = Math.max(0, remain / release);
+                            const sample = (0.74 * carrier + 0.11 * noise) * flutter * env;
+                            data[i] = sample;
+                            const abs = Math.abs(sample);
+                            if (abs > peak) peak = abs;
+                        }
+                        if (peak > 0) {
+                            const scale = 0.85 / peak;
+                            for (let i = 0; i < frames; i++) data[i] *= scale;
+                        }
+                        return buffer;
+                    },
+                    _playMasakTimerWhistle() {
+                        const ctx = this._masakTimerAudioCtx;
+                        if (!ctx) return;
+                        if (this._masakTimerWhistleSrc) return;
+                        if (ctx.state === "suspended" && typeof ctx.resume === "function") {
+                            try {
+                                const p = ctx.resume();
+                                if (p && typeof p.catch === "function") p.catch(() => {});
+                            } catch (e) { /* diabaikan */ }
+                        }
+                        if (!this._masakTimerAudioBuffer) {
+                            try { this._masakTimerAudioBuffer = this._buildMasakTimerWhistleBuffer(ctx); } catch (e) { return; }
+                        }
+                        try {
+                            const src = ctx.createBufferSource();
+                            src.buffer = this._masakTimerAudioBuffer;
+                            src.loop = true; // jaga suara tetap tersambung sampai jendela peluit ditutup fade
+                            const gain = ctx.createGain();
+                            const now = ctx.currentTime;
+                            gain.gain.setValueAtTime(0.0001, now);
+                            gain.gain.linearRampToValueAtTime(0.55, now + 0.03);
+                            src.connect(gain);
+                            gain.connect(ctx.destination);
+                            src.start();
+                            this._masakTimerWhistleSrc = src;
+                            this._masakTimerWhistleGain = gain;
+                        } catch (e) {
+                            this._masakTimerWhistleSrc = null;
+                            this._masakTimerWhistleGain = null;
+                        }
+                    },
+                    _stopMasakTimerWhistle() {
+                        const src = this._masakTimerWhistleSrc;
+                        const gain = this._masakTimerWhistleGain;
+                        this._masakTimerWhistleSrc = null;
+                        this._masakTimerWhistleGain = null;
+                        if (!src) return;
+                        const ctx = this._masakTimerAudioCtx;
+                        try {
+                            if (ctx && gain) {
+                                const now = ctx.currentTime;
+                                try { gain.gain.cancelScheduledValues(now); } catch (e) {}
+                                try { gain.gain.setValueAtTime(0.55, now); } catch (e) {}
+                                try { gain.gain.linearRampToValueAtTime(0.0001, now + 0.03); } catch (e) {}
+                                try { src.stop(now + 0.035); } catch (e) { try { src.stop(); } catch (e2) {} }
+                            } else {
+                                try { src.stop(); } catch (e) {}
+                            }
+                        } catch (e) { /* diabaikan */ }
+                        try {
+                            src.onended = () => {
+                                try { src.disconnect(); } catch (e) {}
+                                try { if (gain) gain.disconnect(); } catch (e) {}
+                            };
+                        } catch (e) { /* diabaikan */ }
+                    },
+                    async _requestMasakTimerWakeLock() {
+                        try {
+                            if (typeof navigator === "undefined" || !navigator.wakeLock || typeof navigator.wakeLock.request !== "function") return;
+                            if (this._masakTimerWakeLock) return;
+                            const lock = await navigator.wakeLock.request("screen");
+                            if (!this.masakTimerRunning) {
+                                try { lock.release(); } catch (e) { /* diabaikan */ }
+                                return;
+                            }
+                            this._masakTimerWakeLock = lock;
+                            try {
+                                lock.addEventListener("release", () => {
+                                    if (this._masakTimerWakeLock === lock) this._masakTimerWakeLock = null;
+                                });
+                            } catch (e) { /* diabaikan */ }
+                        } catch (e) { /* tidak didukung/ditolak: abaikan */ }
+                    },
+                    _releaseMasakTimerWakeLock() {
+                        const lock = this._masakTimerWakeLock;
+                        this._masakTimerWakeLock = null;
+                        if (!lock) return;
+                        try {
+                            const p = lock.release();
+                            if (p && typeof p.catch === "function") p.catch(() => {});
+                        } catch (e) { /* diabaikan */ }
+                    },
+
                     openMasakPage() {
                         if (!this.isAdmin) return;
+                        if (this.masakTimerOpen) this.closeMasakTimer();
                         this.showMasakPage = true;
                         this.masakSpinnerGroup = '';
                         this.masakSpinResult = null;
@@ -7795,6 +8960,7 @@
                     },
                     closeMasakPage() {
                         if (this.masakSpinning) return;
+                        if (this.masakTimerOpen) this.closeMasakTimer();
                         if (this.masakSpinnerGroup) {
                             this._scheduleClearMasakLive(this.masakSpinResult ? 3000 : 0);
                         }
