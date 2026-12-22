@@ -1735,14 +1735,6 @@
                 background: #fff;
                 animation: tp-blink 0.55s steps(2, start) infinite;
             }
-            .masak-timer-limit {
-                font-size: 11px;
-                font-weight: 800;
-                letter-spacing: 0.14em;
-                text-transform: uppercase;
-                font-variant-numeric: tabular-nums;
-                color: var(--tp-muted);
-            }
             .masak-timer-stage {
                 position: relative;
                 z-index: 3;
@@ -1877,7 +1869,6 @@
                 white-space: nowrap;
             }
             .masak-timer-frame .fl-l { left: 12px; }
-            .masak-timer-frame .fl-r { right: 12px; }
             @keyframes tp-pulse {
                 from { transform: scale(1); }
                 to { transform: scale(1.015); }
@@ -5057,7 +5048,7 @@
                                 </svg>
                                 <span>Timer</span>
                             </button>
-                            <span class="text-[9px] font-black text-gray-600 shrink-0 select-none" title="Versi tampilan">v67</span>
+                            <span class="text-[9px] font-black text-gray-600 shrink-0 select-none" title="Versi tampilan">v68</span>
                         </div>
                     </div>
 
@@ -5214,7 +5205,7 @@
                                 </svg>
                                 <span x-text="masakTimerFullscreen ? 'Keluar Layar Penuh' : 'Layar Penuh'"></span>
                             </button>
-                            <span class="masak-timer-ver" title="Versi tampilan">v67</span>
+                            <span class="masak-timer-ver" title="Versi tampilan">v68</span>
                         </div>
                     </div>
 
@@ -5311,7 +5302,6 @@
                             <span class="fc fc-bl"></span>
                             <span class="fc fc-br"></span>
                             <span class="fl fl-l">GenAwards · Timer Masak</span>
-                            <span class="fl fl-r">Loop tanpa henti</span>
                         </div>
 
                         <div class="masak-timer-run-meta">
@@ -5319,7 +5309,6 @@
                                 <span class="masak-timer-status-dot" aria-hidden="true"></span>
                                 <span x-text="masakTimerWhistle ? 'Peluit berbunyi' : 'Timer berjalan'"></span>
                             </span>
-                            <span class="masak-timer-limit" x-text="'Batas ' + masakTimerLimitLabel + ' · berulang otomatis'"></span>
                         </div>
 
                         <div class="masak-timer-stage">
