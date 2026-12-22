@@ -3864,21 +3864,24 @@
                     <section class="hero-card overflow-hidden p-4">
                         <p class="text-[10px] font-bold uppercase tracking-wide text-white/60">Tab Kuis</p>
                         <h2 class="mt-1 text-xl font-black tracking-tight text-white">Kuis PAT 2026</h2>
-                        <p class="mt-1 text-xs font-medium leading-relaxed text-white/70">
-                            Uji pemahamanmu soal materi Pengajian Akhir Tahun. Kuis terbuka layar penuh dan bisa ditutup kapan saja.
+                        <p class="mt-1 max-w-xl text-xs font-medium leading-relaxed text-white/70">
+                            Uji pemahamanmu soal materi Pengajian Akhir Tahun.
                         </p>
+                        <div class="mt-3 flex flex-wrap items-center gap-2">
+                            <button
+                                type="button"
+                                @click="openQuiz()"
+                                class="inline-flex shrink-0 items-center justify-center gap-2 rounded-[14px] px-4 py-2 text-xs font-extrabold uppercase tracking-wide text-white transition-all hover:opacity-90 active:scale-[0.99]"
+                                style="background: linear-gradient(135deg, rgba(var(--accent-rgb), 0.98), rgba(var(--accent-rgb), 0.74)); box-shadow: 0 6px 16px rgba(var(--accent-rgb), 0.22);"
+                            >
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                    <path d="M8 5.14v13.72a1 1 0 001.53.85l10.29-6.86a1 1 0 000-1.7L9.53 4.29A1 1 0 008 5.14z" />
+                                </svg>
+                                Mulai Kuis
+                            </button>
+                            <span class="text-[11px] font-medium text-white/55">Layar penuh · bisa ditutup kapan saja</span>
+                        </div>
                     </section>
-
-                    <button
-                        @click="openQuiz()"
-                        class="flex w-full items-center justify-center gap-2 rounded-2xl py-3 text-[13px] font-black uppercase tracking-wide text-white transition-transform active:scale-[0.99]"
-                        style="background: linear-gradient(135deg, rgba(var(--accent-rgb), 0.98), rgba(var(--accent-rgb), 0.74)); box-shadow: 0 10px 22px rgba(var(--accent-rgb), 0.24);"
-                    >
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                            <path d="M8 5.14v13.72a1 1 0 001.53.85l10.29-6.86a1 1 0 000-1.7L9.53 4.29A1 1 0 008 5.14z" />
-                        </svg>
-                        Mulai Kuis
-                    </button>
 
                     <!-- Kartu podium: hasil kuis terakhir + menu yang dipilih pemenang -->
                     <section class="hero-card overflow-hidden p-4">
@@ -3973,6 +3976,43 @@
                         <div class="min-w-0">
                             <p class="text-[9px] font-bold uppercase tracking-[0.18em] text-gray-400">Admin</p>
                             <h1 class="truncate text-lg font-black tracking-tight text-gray-800">Pengaturan</h1>
+                        </div>
+                    </div>
+
+                    <!-- Cari nomor gelang (admin) -->
+                    <div class="bg-gray-50 border border-gray-200 rounded-2xl p-3 space-y-2">
+                        <div class="flex items-center gap-2">
+                            <label for="gelang-search" class="text-[11px] font-bold uppercase tracking-wider text-gray-500 shrink-0">Cari gelang</label>
+                            <input
+                                id="gelang-search"
+                                type="text"
+                                inputmode="numeric"
+                                autocomplete="off"
+                                class="flex-1 min-w-0 max-w-[220px] rounded-lg border border-gray-200 px-2.5 py-1.5 text-sm font-bold tabular-nums"
+                                placeholder="No. gelang, mis. 47"
+                                :value="gelangSearchQ"
+                                @input="gelangSearchQ = ($event.target.value || '').replace(/[^0-9]/g, '').slice(0, 3)"
+                                @keydown.escape="gelangSearchQ = ''"
+                            />
+                            <button type="button" x-show="gelangSearchQ" x-cloak @click="gelangSearchQ = ''" class="shrink-0 rounded-lg bg-white/10 px-2 py-1 text-[11px] font-bold text-gray-500" title="Bersihkan" aria-label="Bersihkan pencarian gelang">×</button>
+                        </div>
+                        <div x-show="gelangSearchQ">
+                            <template x-if="gelangSearchResults().total === 0">
+                                <p class="text-[11px] text-gray-500">Tidak ditemukan.</p>
+                            </template>
+                            <template x-if="gelangSearchResults().total > 0">
+                                <div class="space-y-1.5">
+                                    <template x-for="p in gelangSearchResults().items" :key="(p.key || p.id) + '-' + p.type">
+                                        <button type="button" @click="openGelangSearchResult(p)" class="w-full flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-2.5 py-1.5 text-left text-xs text-gray-700">
+                                            <span class="min-w-[36px] text-center rounded-md px-1.5 py-0.5 text-[11px] font-black tabular-nums text-white" :class="p.type === 'Pink' ? 'bg-[#db2777]' : 'bg-[#2563eb]'" x-text="p.num"></span>
+                                            <span class="text-gray-500" x-text="p.type"></span>
+                                            <span class="ml-auto font-bold" x-text="p.group"></span>
+                                        </button>
+                                    </template>
+                                    <p x-show="gelangSearchResults().total > gelangSearchResults().items.length" class="text-[10px] text-gray-400" x-text="('+' + (gelangSearchResults().total - gelangSearchResults().items.length) + ' lainnya — ketik lebih spesifik')"></p>
+                                    <p class="text-[10px] text-gray-400">Ketuk hasil untuk membuka grupnya.</p>
+                                </div>
+                            </template>
                         </div>
                     </div>
 
@@ -5248,7 +5288,7 @@
                                 </svg>
                                 <span>Timer</span>
                             </button>
-                            <span class="text-[9px] font-black text-gray-600 shrink-0 select-none" title="Versi tampilan">v70</span>
+                            <span class="text-[9px] font-black text-gray-600 shrink-0 select-none" title="Versi tampilan">v73</span>
                         </div>
                     </div>
 
@@ -5405,7 +5445,7 @@
                                 </svg>
                                 <span x-text="masakTimerFullscreen ? 'Keluar Layar Penuh' : 'Layar Penuh'"></span>
                             </button>
-                            <span class="masak-timer-ver" title="Versi tampilan">v70</span>
+                            <span class="masak-timer-ver" title="Versi tampilan">v73</span>
                         </div>
                     </div>
 
@@ -5730,6 +5770,8 @@
                     // Identitas gelang peserta (fitur opsional, diatur admin).
                     myBand: null,
                     bandForm: { color: "Biru", num: "" },
+                    // Pencarian nomor gelang (admin, kotak kecil di Pengaturan).
+                    gelangSearchQ: "",
                     bandError: "",
                     bandLoading: false,
                     bandNotice: "",
@@ -7565,6 +7607,29 @@
                         return this.participants.find(p =>
                             String(p.type || "").toLowerCase() === color && String(p.num) === num
                         ) || null;
+                    },
+
+                    // Pencarian nomor gelang khusus admin: awalan angka, hasil persis di urutan depan.
+                    gelangSearchResults() {
+                        const q = String(this.gelangSearchQ || "").replace(/[^0-9]/g, "");
+                        if (!q) return { total: 0, items: [] };
+                        const hits = (this.participants || []).filter(p => p && p.num && String(p.num).startsWith(q));
+                        hits.sort((a, b) => {
+                            const na = parseInt(a.num, 10) || 0;
+                            const nb = parseInt(b.num, 10) || 0;
+                            if (na !== nb) return na - nb;
+                            return String(a.type || "").localeCompare(String(b.type || ""));
+                        });
+                        return { total: hits.length, items: hits.slice(0, 8) };
+                    },
+                    openGelangSearchResult(p) {
+                        if (!p || !p.group) return;
+                        this.gelangSearchQ = "";
+                        if (p.group === 'PANITIA') {
+                            this.showToast('Gelang ' + p.type + ' ' + p.num + ' terdaftar sebagai panitia.');
+                            return;
+                        }
+                        this.openGroupDialog(p.group);
                     },
 
                     _syncMyBandFromParticipants() {
