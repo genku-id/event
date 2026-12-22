@@ -1264,7 +1264,7 @@
             }
             .masak-timer-entry svg { width: 13px; height: 13px; }
 
-            /* ---------- Timer Pembagian Menu (tema terang khusus proyektor) ---------- */
+            /* ---------- Timer Masak (tema terang khusus proyektor) ---------- */
             .masak-page.is-timer {
                 background: #f6f5f1;
                 overflow: hidden;
@@ -4992,7 +4992,7 @@
                                 x-show="isAdmin && !masakRemote && !masakSpinnerGroup"
                                 @click="openMasakTimer()"
                                 class="masak-timer-entry"
-                                title="Buka Timer Pembagian Menu untuk proyektor"
+                                title="Buka Timer Masak untuk proyektor"
                             >
                                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                     <circle cx="12" cy="13" r="8" />
@@ -5002,7 +5002,7 @@
                                 </svg>
                                 <span>Timer</span>
                             </button>
-                            <span class="text-[9px] font-black text-gray-600 shrink-0 select-none" title="Versi tampilan">v65</span>
+                            <span class="text-[9px] font-black text-gray-600 shrink-0 select-none" title="Versi tampilan">v66</span>
                         </div>
                     </div>
 
@@ -5114,7 +5114,7 @@
                     </div>
                 </div>
 
-                <!-- ============ TIMER PEMBAGIAN MENU (PROYEKTOR) ============ -->
+                <!-- ============ TIMER MASAK (PROYEKTOR) ============ -->
                 <div
                     x-show="masakTimerOpen"
                     x-cloak
@@ -5123,7 +5123,7 @@
                     x-ref="masakTimerPage"
                     role="dialog"
                     aria-modal="true"
-                    aria-label="Timer Pembagian Menu"
+                    aria-label="Timer Masak"
                 >
                     <!-- Bar atas -->
                     <div class="masak-timer-top">
@@ -5138,7 +5138,7 @@
                                 <span class="masak-timer-divider" aria-hidden="true"></span>
                                 <div class="masak-timer-heading">
                                     <p class="masak-timer-eyebrow">Pembagian Menu</p>
-                                    <p class="masak-timer-title">Timer Proyektor</p>
+                                    <p class="masak-timer-title">Timer Masak</p>
                                 </div>
                             </div>
                         </div>
@@ -5159,7 +5159,7 @@
                                 </svg>
                                 <span x-text="masakTimerFullscreen ? 'Keluar Layar Penuh' : 'Layar Penuh'"></span>
                             </button>
-                            <span class="masak-timer-ver" title="Versi tampilan">v65</span>
+                            <span class="masak-timer-ver" title="Versi tampilan">v66</span>
                         </div>
                     </div>
 
@@ -5167,8 +5167,8 @@
                     <div x-show="!masakTimerRunning" class="masak-timer-setup">
                         <div class="masak-timer-hero">
                             <div class="masak-timer-hero-copy">
-                                <p class="masak-timer-kicker">Timer Proyektor</p>
-                                <h1 class="masak-timer-h1">Timer Pembagian Menu<span class="masak-timer-h1-dot">.</span></h1>
+                                <p class="masak-timer-kicker">Timer Masak</p>
+                                <h1 class="masak-timer-h1">Timer Masak<span class="masak-timer-h1-dot">.</span></h1>
                                 <p class="masak-timer-lede">Hitung maju sampai batas waktu, lalu <strong>peluit berbunyi otomatis</strong> dan hitungan berulang terus sampai kamu menekan Selesai.</p>
                                 <ul class="masak-timer-rules">
                                     <li>Angka berjalan maju dari 0:01 sampai batas waktu.</li>
@@ -5569,7 +5569,7 @@
                     masakLiveId: "live-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8),
                     masakWheelColors: ["#2563eb", "#db2777", "#f59e0b", "#10b981", "#8b5cf6", "#ef4444", "#06b6d4", "#f97316", "#84cc16", "#eab308"],
 
-                    // ===== Timer pembagian menu (lokal, khusus layar proyektor) =====
+                    // ===== Timer masak (lokal, khusus layar proyektor) =====
                     masakTimerOpen: false,
                     masakTimerRunning: false,
                     masakTimerMenit: 3,
@@ -5691,7 +5691,7 @@
                         this.loadAnonCieCooldown();
                         this.loadAnonDraft();
                         this.loadKesanDraft();
-                        // Preferensi & dukungan layar penuh untuk Timer Pembagian Menu.
+                        // Preferensi & dukungan layar penuh untuk Timer Masak.
                         this._initMasakTimerPrefs();
                         this.masakTimerFullscreenSupported = !!(typeof document !== "undefined" && (document.fullscreenEnabled || document.webkitFullscreenEnabled));
                         try {
@@ -8617,7 +8617,7 @@
                         return slots;
                     },
 
-                    // ========== TIMER PEMBAGIAN MENU (PROYEKTOR) ==========
+                    // ========== TIMER MASAK (PROYEKTOR) ==========
                     get masakTimerTotalSec() {
                         const m = Math.max(0, Math.min(99, Math.floor(Number(this.masakTimerMenit) || 0)));
                         const s = Math.max(0, Math.min(59, Math.floor(Number(this.masakTimerDetik) || 0)));
