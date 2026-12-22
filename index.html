@@ -5002,7 +5002,7 @@
                                 </svg>
                                 <span>Timer</span>
                             </button>
-                            <span class="text-[9px] font-black text-gray-600 shrink-0 select-none" title="Versi tampilan">v64</span>
+                            <span class="text-[9px] font-black text-gray-600 shrink-0 select-none" title="Versi tampilan">v65</span>
                         </div>
                     </div>
 
@@ -5015,16 +5015,6 @@
 
                     <!-- ============ PAPAN PEMBAGIAN MENU (PROYEKTOR) ============ -->
                     <div x-show="masak.menus.length && !masakSpinnerGroup && !masakRemote" class="space-y-4">
-                        <div class="flex items-end justify-between gap-4">
-                            <div>
-                                <p class="masak-label">Papan Pembagian Menu</p>
-                                <h1 class="text-2xl sm:text-3xl font-black text-white leading-tight" x-text="masak.config.judul || 'Pembagian Menu Masak'"></h1>
-                            </div>
-                            <div class="text-right shrink-0">
-                                <p class="text-[11px] font-bold text-gray-400" x-text="masakPhaseLabel"></p>
-                                <p class="text-sm font-black text-white" x-text="masakAssignedCount + ' / ' + masakTotalGroups + ' grup'"></p>
-                            </div>
-                        </div>
                         <div class="masak-papan-grid">
                             <template x-for="menu in masak.menus" :key="'p-' + menu.key">
                                 <div class="masak-card p-3 flex flex-col">
@@ -5122,9 +5112,6 @@
                             <button x-show="!masakRemote && masakSpinResult && !masakIsPemenang(masakSpinnerGroup)" @click="undoMasakGroupAction(masakSpinnerGroup)" :disabled="masakLoading" class="masak-btn masak-btn-danger !px-3 !py-1.5 !text-[10px]">Batalkan Undian</button>
                         </div>
                     </div>
-
-                    <p class="text-center text-[9px] font-bold text-gray-700 pt-4 select-none"
-                        x-text="masakLiveSeen ? 'sinkron live aktif' : 'menunggu sinkron live'"></p>
                 </div>
 
                 <!-- ============ TIMER PEMBAGIAN MENU (PROYEKTOR) ============ -->
@@ -5172,7 +5159,7 @@
                                 </svg>
                                 <span x-text="masakTimerFullscreen ? 'Keluar Layar Penuh' : 'Layar Penuh'"></span>
                             </button>
-                            <span class="masak-timer-ver" title="Versi tampilan">v64</span>
+                            <span class="masak-timer-ver" title="Versi tampilan">v65</span>
                         </div>
                     </div>
 
