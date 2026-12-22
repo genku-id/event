@@ -4343,7 +4343,7 @@
                                 <h2 class="text-base sm:text-lg font-black text-white truncate" x-text="masak.config.judul || 'Pembagian Menu Masak'"></h2>
                             </div>
                         </div>
-                        <span class="text-[9px] font-black text-gray-600 shrink-0 select-none" title="Versi tampilan">v60</span>
+                        <span class="text-[9px] font-black text-gray-600 shrink-0 select-none" title="Versi tampilan">v61</span>
                     </div>
 
                     <!-- Belum ada menu -->
@@ -7391,9 +7391,15 @@
                         if (!found.length) return null;
                         const toMinutes = (m) => Math.min(parseInt(m[1], 10), 23) * 60 + Math.min(parseInt(m[2], 10), 59);
                         const start = toMinutes(found[0]);
-                        let end = found.length > 1 ? toMinutes(found[1]) : start + 60;
-                        if (end <= start) end = start + 60;
-                        return { start, end: Math.min(end, 24 * 60) };
+                        let end;
+                        if (found.length > 1) {
+                            end = toMinutes(found[1]);
+                            // Rentang lewat tengah malam (mis. 23:00 - 03:00) berakhir keesokan harinya.
+                            if (end <= start) end += 24 * 60;
+                        } else {
+                            end = start + 60;
+                        }
+                        return { start, end };
                     },
 
                     get nowMinutes() {
@@ -7401,15 +7407,37 @@
                         return d.getHours() * 60 + d.getMinutes();
                     },
 
+                    // Semua agenda diletakkan di satu garis waktu acara. Acara malam bisa
+                    // berlanjut sampai pagi (mis. 17:00 -> 08:00); jam setelah tengah malam
+                    // dianggap kelanjutan hari sebelumnya (+24 jam), bukan agenda yang sudah lewat.
+                    // Di luar jam acara (mis. siang sebelum acara mulai) now = null: tidak ada
+                    // agenda yang dipudarkan atau ditandai aktif.
+                    _rundownTimeline() {
+                        const list = Array.isArray(this.rundown) ? this.rundown : [];
+                        const ranges = list.map(item => this._rundownTimeRange(item));
+                        const firstRange = ranges.find(Boolean);
+                        if (!firstRange) return { ranges: [], now: null };
+                        const anchor = firstRange.start;
+                        const timeline = ranges.map(r => (r && r.start < anchor ? { start: r.start + 1440, end: r.end + 1440 } : r));
+                        const maxEnd = timeline.reduce((m, r) => (r ? Math.max(m, r.end) : m), anchor);
+                        const raw = this.nowMinutes;
+                        const wrapped = raw + 1440;
+                        let now = null;
+                        if (raw >= anchor && raw < maxEnd) now = raw;
+                        else if (wrapped >= anchor && wrapped < maxEnd) now = wrapped;
+                        return { ranges: timeline, now };
+                    },
+
                     // Agenda aktif = agenda pertama yang jamnya sedang berjalan dan belum ditandai selesai.
                     get activeRundownIndex() {
                         if (!Array.isArray(this.rundown)) return -1;
-                        const now = this.nowMinutes;
+                        const timeline = this._rundownTimeline();
+                        if (timeline.now === null) return -1;
                         for (let i = 0; i < this.rundown.length; i++) {
                             const item = this.rundown[i];
                             if (!item || item.done) continue;
-                            const range = this._rundownTimeRange(item);
-                            if (range && now >= range.start && now < range.end) return i;
+                            const range = timeline.ranges[i];
+                            if (range && timeline.now >= range.start && timeline.now < range.end) return i;
                         }
                         return -1;
                     },
@@ -7428,8 +7456,10 @@
                         const item = Array.isArray(this.rundown) ? this.rundown[index] : null;
                         if (!item) return false;
                         if (item.done) return true;
-                        const range = this._rundownTimeRange(item);
-                        return !!range && this.nowMinutes >= range.end;
+                        const timeline = this._rundownTimeline();
+                        if (timeline.now === null) return false;
+                        const range = timeline.ranges[index];
+                        return !!range && timeline.now >= range.end;
                     },
 
                     _startRundownClock() {
