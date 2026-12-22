@@ -2258,7 +2258,6 @@
             .anon-layar-label.is-pink { background: #ff7ab8; }
             .anon-layar-msg { font-weight: 800; line-height: 1.25; letter-spacing: -.02em; overflow-wrap: anywhere; white-space: pre-wrap; max-width: 1100px; }
             .anon-layar-meta { margin-top: 18px; color: #999; font-size: .85rem; font-weight: 600; }
-            .anon-layar-foot { text-align: center; color: #888; font-size: .9rem; overflow-wrap: anywhere; }
 
             /* Tab Rundown/Anon/Kesan: aksen biru ikut warna gelang (pink) */
             .mobile-container.gelang-pink .accent-follow .bg-blue-50,
@@ -4488,6 +4487,7 @@
                             <span
                                 class="anon-layar-label"
                                 :class="String(anonProjItem.bandColor || '').toLowerCase() === 'pink' ? 'is-pink' : ''"
+                                :style="'font-size:' + anonProjLabelSize + 'px'"
                                 x-text="'Untuk: ' + anonProjItem.target"
                             ></span>
                             <h2 class="anon-layar-msg" :style="'font-size:' + anonProjSize + 'px'" x-text="anonProjItem.message"></h2>
@@ -4499,10 +4499,6 @@
                     </template>
                     <p x-show="!anonProjItem" style="font-size:1.5rem;color:#888">Belum ada pesan anonim.</p>
                 </div>
-                <div
-                    class="anon-layar-foot"
-                    x-text="anonProjNext ? ('Berikutnya: untuk ' + anonProjNext.target + ' — ' + anonProjNext.message) : (anonProjItem ? 'Pesan terakhir' : '')"
-                ></div>
             </div>
 
             <template
@@ -7546,6 +7542,11 @@
 
                     get anonProjNext() {
                         return this.anonLayarMessages[this.anonProjIndex + 1] || null;
+                    },
+
+                    // Label “Untuk: …” ikut membesar/mengecil bersama ukuran pesan.
+                    get anonProjLabelSize() {
+                        return Math.max(14, Math.round(this.anonProjSize * 0.45));
                     },
 
                     get filteredKesanMessages() {
