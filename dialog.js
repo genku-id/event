@@ -21,7 +21,7 @@
       justify-content: center;
       padding: 20px;
       font-family: "Raleway", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      font-size: 13px;
+      font-size: 15px;
       line-height: 1.5;
       -webkit-font-smoothing: antialiased;
       opacity: 0;
@@ -52,7 +52,7 @@
     .root.open .card { transform: none; }
     .title {
       margin: 0 0 6px;
-      font-size: 14px;
+      font-size: 16px;
       font-weight: 800;
       line-height: 1.3;
       color: #ffffff;
@@ -61,7 +61,7 @@
     .title:empty { display: none; }
     .message {
       margin: 0;
-      font-size: 13px;
+      font-size: 15px;
       line-height: 1.55;
       color: #b9b9b9;
       white-space: pre-line;
@@ -73,7 +73,7 @@
       margin-top: 14px;
       padding: 10px 12px;
       font: inherit;
-      font-size: 13px;
+      font-size: 15px;
       color: #ffffff;
       background: #0f0f0f;
       border: 1px solid #333333;
@@ -94,7 +94,7 @@
       min-height: 38px;
       padding: 0 16px;
       font: inherit;
-      font-size: 12.5px;
+      font-size: 14.5px;
       font-weight: 700;
       letter-spacing: .01em;
       border-radius: 10px;

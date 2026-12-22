@@ -237,7 +237,7 @@
     .tag {
       display: inline-block;
       font-family: "Raleway", ui-sans-serif, system-ui, sans-serif;
-      font-size: 10px;
+      font-size: 12px;
       font-weight: 700;
       letter-spacing: .14em;
       text-transform: uppercase;
@@ -246,7 +246,7 @@
 
     .dtitle {
       margin: 2px 0 0;
-      font-size: 17px;
+      font-size: 19px;
       font-weight: 900;
       letter-spacing: -.01em;
       color: #fff;
@@ -262,7 +262,7 @@
       border: 1px solid var(--line-strong);
       background: var(--card-2);
       color: #e8e6e1;
-      font-size: 13px;
+      font-size: 15px;
       font-weight: 700;
       display: inline-flex;
       align-items: center;
@@ -293,7 +293,7 @@
       border: 1px solid var(--line);
       background: var(--card-2);
       color: var(--ink-2);
-      font-size: 13px;
+      font-size: 15px;
       font-weight: 700;
       display: inline-flex;
       align-items: center;
@@ -345,7 +345,7 @@
       display: flex;
       align-items: center;
       gap: 5px;
-      font-size: 11.5px;
+      font-size: 13.5px;
       color: var(--ink-3);
       line-height: 1.3;
     }
@@ -361,7 +361,7 @@
       border-radius: 6px;
       background: var(--card-2);
       font-family: "Raleway", ui-sans-serif, system-ui, sans-serif;
-      font-size: 10.5px;
+      font-size: 12.5px;
       font-weight: 700;
       color: #e8e6e1;
     }
@@ -416,34 +416,34 @@
       padding: 1px 5px;
       border-radius: 3px;
       font-family: "Raleway", ui-sans-serif, system-ui, sans-serif;
-      font-size: 10px;
+      font-size: 12px;
       font-weight: 700;
       letter-spacing: .05em;
       text-transform: uppercase;
       line-height: 1.15;
     }
     @media (min-width: 640px) {
-      .zone-badge { font-size: 11px; padding: 2px 6px; margin-bottom: 4px; }
+      .zone-badge { font-size: 13px; padding: 2px 6px; margin-bottom: 4px; }
     }
 
     .zone-title {
-      font-size: 12.5px;
+      font-size: 14.5px;
       font-weight: 800;
       line-height: 1.15;
       letter-spacing: .01em;
       text-transform: uppercase;
       word-break: break-word;
     }
-    @media (min-width: 640px) { .zone-title { font-size: 14.5px; } }
+    @media (min-width: 640px) { .zone-title { font-size: 16.5px; } }
 
     .zone-sub {
       margin-top: 2px;
-      font-size: 10.5px;
+      font-size: 12.5px;
       font-weight: 500;
       line-height: 1.2;
       opacity: .9;
     }
-    @media (min-width: 640px) { .zone-sub { font-size: 12.5px; } }
+    @media (min-width: 640px) { .zone-sub { font-size: 14.5px; } }
 
     .zone--pendopo {
       background: var(--z-pendopo-bg);
@@ -509,7 +509,7 @@
     .north-label {
       margin-top: 2px;
       font-family: "Raleway", ui-sans-serif, system-ui, sans-serif;
-      font-size: 10px;
+      font-size: 12px;
       color: var(--ink-3);
     }
 
@@ -564,17 +564,17 @@
       transform: rotate(180deg);
       padding: 4px 2px;
       font-family: "Raleway", ui-sans-serif, system-ui, sans-serif;
-      font-size: 10.5px;
+      font-size: 12.5px;
       font-weight: 700;
       letter-spacing: .14em;
     }
-    @media (min-width: 640px) { .pos-jalan { font-size: 12px; letter-spacing: .2em; } }
+    @media (min-width: 640px) { .pos-jalan { font-size: 14px; letter-spacing: .2em; } }
     .pos-jalan:active { transform: rotate(180deg) scale(.97); }
 
     .pos-pendopo { grid-column: 3 / 4; grid-row: 3 / 4; min-height: 180px; }
     .pos-pendopo .zone-title {
       font-family: "Raleway", ui-sans-serif, system-ui, sans-serif;
-      font-size: clamp(20px, 6vw, 30px);
+      font-size: clamp(22px, 6vw, 32px);
       font-weight: 400;
       letter-spacing: .04em;
     }
@@ -584,13 +584,13 @@
     .vertical-text {
       writing-mode: vertical-rl;
       text-orientation: mixed;
-      font-size: 11px;
+      font-size: 13px;
       font-weight: 800;
       letter-spacing: .04em;
       text-transform: uppercase;
       line-height: 1.1;
     }
-    @media (min-width: 640px) { .vertical-text { font-size: 13px; letter-spacing: .06em; } }
+    @media (min-width: 640px) { .vertical-text { font-size: 15px; letter-spacing: .06em; } }
 
     .pos-teras { grid-column: 2 / 5; grid-row: 4 / 5; min-height: 58px; border-top: 2px solid var(--z-public-bd); }
     .pos-km-p3 { grid-column: 3 / 5; grid-row: 5 / 6; justify-self: end; width: 82%; min-height: 56px; }
@@ -619,17 +619,17 @@
       background: #2563eb;
       color: #fff;
       font-family: "Raleway", ui-sans-serif, system-ui, sans-serif;
-      font-size: 14px;
+      font-size: 16px;
       font-weight: 700;
     }
 
     .note strong {
       display: block;
       margin-bottom: 1px;
-      font-size: 12.5px;
+      font-size: 14.5px;
       color: #7EA6FF;
     }
-    .note p { font-size: 12px; color: #7EA6FF; line-height: 1.4; }
+    .note p { font-size: 14px; color: #7EA6FF; line-height: 1.4; }
 
     .side { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 
@@ -720,7 +720,7 @@
 
     .insp-kicker {
       font-family: "Raleway", ui-sans-serif, system-ui, sans-serif;
-      font-size: 10.5px;
+      font-size: 12.5px;
       font-weight: 700;
       letter-spacing: .08em;
       text-transform: uppercase;
@@ -729,7 +729,7 @@
 
     .insp-title {
       margin: 2px 0 0;
-      font-size: 19px;
+      font-size: 21px;
       font-weight: 900;
       line-height: 1.15;
       color: #fff;
@@ -741,7 +741,7 @@
       padding: 3px 8px;
       border: 1px solid currentColor;
       border-radius: 999px;
-      font-size: 11px;
+      font-size: 13px;
       font-weight: 700;
       white-space: nowrap;
     }
@@ -750,7 +750,7 @@
       margin: 9px 0 0;
       padding-top: 9px;
       border-top: 1px solid var(--line);
-      font-size: 12.5px;
+      font-size: 14.5px;
       line-height: 1.5;
       color: var(--ink-2);
     }
@@ -768,7 +768,7 @@
       display: flex;
       justify-content: space-between;
       gap: 10px;
-      font-size: 12px;
+      font-size: 14px;
     }
     .spec-label { color: var(--ink-3); font-weight: 600; }
     .spec-val { color: var(--ink); font-weight: 700; text-align: right; }
@@ -788,7 +788,7 @@
       gap: 8px;
       margin-bottom: 8px;
       font-family: "Raleway", ui-sans-serif, system-ui, sans-serif;
-      font-size: 10.5px;
+      font-size: 12.5px;
       font-weight: 700;
       letter-spacing: .08em;
       text-transform: uppercase;
@@ -804,7 +804,7 @@
       background: var(--card-2);
       color: var(--ink);
       font-family: inherit;
-      font-size: 13px;
+      font-size: 15px;
     }
     .search::placeholder { color: var(--ink-3); }
     .search:focus { outline: none; border-color: var(--accent); }
@@ -833,14 +833,14 @@
 
     .dir-left { display: flex; align-items: center; gap: 7px; min-width: 0; flex: 1 1 auto; overflow: hidden; }
     .dir-dot { width: 8px; height: 8px; border-radius: 2px; flex-shrink: 0; }
-    .dir-name { font-size: 12.5px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .dir-name { font-size: 14.5px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .dir-loc {
       flex: 0 1 auto;
       max-width: 50%;
       overflow: hidden;
       text-overflow: ellipsis;
       font-family: "Raleway", ui-sans-serif, system-ui, sans-serif;
-      font-size: 10px;
+      font-size: 12px;
       color: var(--ink-3);
       white-space: nowrap;
     }
@@ -849,7 +849,7 @@
       display: none;
       padding: 14px 8px;
       text-align: center;
-      font-size: 12.5px;
+      font-size: 14.5px;
       color: var(--ink-3);
     }
 
@@ -904,7 +904,7 @@
               <line x1="24" y1="42" x2="24" y2="8" stroke-width="2.2"/>
               <line x1="10" y1="24" x2="38" y2="24" stroke-width="1.6"/>
               <polyline points="19,14 24,7 29,14" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-              <text x="24" y="5" text-anchor="middle" font-family="Raleway, sans-serif" font-size="9" font-weight="700">U</text>
+              <text x="24" y="5" text-anchor="middle" font-family="Raleway, sans-serif" font-size="11" font-weight="700">U</text>
             </svg>
             <span class="north-label">UTARA</span>
           </div>

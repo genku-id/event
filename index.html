@@ -65,8 +65,8 @@
         <script src="firestore-kesan.js?v=20261214a"></script>
         <script src="instant-config.js?v=20261212e"></script>
 <script src="quiz-config.js?v=20261213a"></script>
-        <script src="denah-peta.js?v=20261213b"></script>
-        <script src="dialog.js?v=20261212a"></script>
+        <script src="denah-peta.js?v=20261222a"></script>
+        <script src="dialog.js?v=20261222a"></script>
         <script
             defer
             src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"
@@ -138,6 +138,7 @@
                 height: 100vh;
                 height: 100dvh;
                 color: var(--text);
+                font-size: 18px;
                 /* aksen mengikuti warna gelang: biru default, pink bila gelang pink */
                 --accent-rgb: var(--blue-rgb);
                 --accent: var(--blue);
@@ -341,7 +342,7 @@
                 border-radius: 14px !important;
                 background-color: #201f1f !important;
                 color: #ffffff !important;
-                font-size: 28px !important;
+                font-size: 30px !important;
                 font-weight: 800 !important;
                 text-align: center;
                 -moz-appearance: textfield;
@@ -359,7 +360,7 @@
             .juri-score-btn {
                 min-height: 56px;
                 border-radius: 16px !important;
-                font-size: 18px !important;
+                font-size: 20px !important;
                 letter-spacing: 0.01em;
             }
 
@@ -414,7 +415,7 @@
                 object-fit: contain;
             }
             .header-brand {
-                font-size: 12px;
+                font-size: 14px;
                 font-weight: 800;
                 line-height: 1;
                 letter-spacing: 0.06em;
@@ -466,7 +467,7 @@
                 justify-content: space-between;
                 gap: 8px;
                 padding: 4px 9px 7px;
-                font-size: 9px;
+                font-size: 11px;
                 font-weight: 800;
                 letter-spacing: 0.18em;
                 text-transform: uppercase;
@@ -480,7 +481,7 @@
                 padding: 10px 9px;
                 border-radius: 12px;
                 color: #f4f4f5;
-                font-size: 13px;
+                font-size: 15px;
                 font-weight: 700;
                 text-align: left;
                 transition: background-color 0.15s ease;
@@ -534,7 +535,7 @@
                 backdrop-filter: blur(10px);
                 box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
                 color: #f5f5f5;
-                font-size: 12px;
+                font-size: 14px;
                 font-weight: 700;
                 line-height: 1.3;
                 text-align: center;
@@ -696,7 +697,7 @@
                 display: inline-flex;
                 align-items: center;
                 gap: 6px;
-                font-size: 8.5px;
+                font-size: 12.5px;
                 font-weight: 800;
                 letter-spacing: 0.2em;
                 text-transform: uppercase;
@@ -719,7 +720,7 @@
                 background: rgba(255, 255, 255, 0.05);
                 color: #cfcfd2;
                 font-family: inherit;
-                font-size: 9px;
+                font-size: 13px;
                 font-weight: 700;
                 letter-spacing: 0.02em;
             }
@@ -730,7 +731,7 @@
             }
             .papan-info-text {
                 margin: 0;
-                font-size: 12.5px;
+                font-size: 16.5px;
                 line-height: 1.6;
                 color: #e3e3e5;
                 white-space: pre-wrap;
@@ -738,7 +739,7 @@
             }
             .papan-info-empty {
                 margin: 2px 0 1px;
-                font-size: 10.5px;
+                font-size: 14.5px;
                 font-weight: 500;
                 letter-spacing: 0.01em;
                 color: rgba(255, 255, 255, 0.34);
@@ -751,7 +752,7 @@
                 margin-top: 9px;
                 padding-top: 8px;
                 border-top: 1px solid rgba(255, 255, 255, 0.07);
-                font-size: 8.5px;
+                font-size: 12.5px;
                 font-weight: 700;
                 letter-spacing: 0.08em;
                 text-transform: uppercase;
@@ -772,7 +773,7 @@
                 background: rgba(0, 0, 0, 0.28);
                 color: #f2f2f3;
                 font-family: inherit;
-                font-size: 12px;
+                font-size: 16px;
                 line-height: 1.55;
             }
             .papan-info-input::placeholder { color: rgba(255, 255, 255, 0.3); }
@@ -792,7 +793,7 @@
                 padding: 7px 11px;
                 border-radius: 9px;
                 font-family: inherit;
-                font-size: 10px;
+                font-size: 14px;
                 font-weight: 800;
                 letter-spacing: 0.02em;
             }
@@ -850,7 +851,7 @@
             }
             .denah-entry-title {
                 display: block;
-                font-size: 14px;
+                font-size: 18px;
                 font-weight: 800;
                 color: #fff;
                 line-height: 1.2;
@@ -858,7 +859,7 @@
             .denah-entry-sub {
                 display: block;
                 margin-top: 1px;
-                font-size: 12px;
+                font-size: 16px;
                 font-weight: 500;
                 color: var(--muted);
                 line-height: 1.3;
@@ -1012,6 +1013,7 @@
                 background: #0b0b0b;
                 color: var(--text);
                 overflow-y: auto;
+                overflow-x: hidden;
                 overscroll-behavior: contain;
                 -webkit-overflow-scrolling: touch;
             }
@@ -1030,7 +1032,7 @@
                 border-radius: 18px;
             }
             .masak-label {
-                font-size: 12px;
+                font-size: 14px;
                 letter-spacing: 0.14em;
                 text-transform: uppercase;
                 color: #9a9a9a;
@@ -1044,7 +1046,7 @@
                 color: #f5f5f5 !important;
                 border-radius: 10px;
                 padding: 8px 10px;
-                font-size: 15px;
+                font-size: 17px;
             }
             .masak-btn {
                 display: inline-flex;
@@ -1053,7 +1055,7 @@
                 gap: 6px;
                 border-radius: 12px;
                 padding: 10px 14px;
-                font-size: 14px;
+                font-size: 16px;
                 font-weight: 800;
                 transition: background-color 0.15s ease, border-color 0.15s ease;
                 cursor: pointer;
@@ -1078,7 +1080,7 @@
                 gap: 5px;
                 border-radius: 999px;
                 padding: 3px 9px;
-                font-size: 12px;
+                font-size: 14px;
                 font-weight: 800;
                 white-space: nowrap;
             }
@@ -1158,7 +1160,7 @@
                 top: 50%;
                 transform: translateY(-50%);
                 display: block;
-                font-size: 12px;
+                font-size: 14px;
                 line-height: 1.08;
                 font-weight: 800;
                 color: #fff;
@@ -1207,7 +1209,7 @@
                 .masak-spin-layout .masak-wheel-wrap { width: min(32vw, 380px); }
                 .masak-spin-side { width: 100%; max-width: none; }
                 .masak-spin-side .masak-result { padding: 34px 26px; border-radius: 22px; }
-                .masak-spin-side .masak-result-name { font-size: 46px; line-height: 1.05; }
+                .masak-spin-side .masak-result-name { font-size: 48px; line-height: 1.05; }
                 .masak-spin-placeholder { display: block; text-align: center; }
             }
             .masak-papan-grid {
@@ -1221,7 +1223,7 @@
                 gap: 8px;
                 border-radius: 10px;
                 padding: 8px 10px;
-                font-size: 14px;
+                font-size: 16px;
                 font-weight: 700;
                 background: rgba(255, 255, 255, 0.04);
                 border: 1px dashed #333;
@@ -1246,7 +1248,7 @@
                 display: flex;
                 align-items: center;
                 justify-content: center;
-                font-size: 12px;
+                font-size: 14px;
                 flex: 0 0 auto;
             }
             @media (min-width: 900px) {
@@ -1320,7 +1322,7 @@
                 stroke-linejoin: round;
             }
             .nav-instan-label {
-                font-size: 11.5px;
+                font-size: 13.5px;
                 font-weight: 800;
                 letter-spacing: 0.09em;
                 text-transform: uppercase;
@@ -1412,13 +1414,13 @@
                 animation: quizPulse 1.4s ease-in-out infinite;
             }
             .quiz-loading-title {
-                font-size: 15px;
+                font-size: 17px;
                 font-weight: 800;
                 color: #f4f4f5;
             }
             .quiz-loading-sub {
                 max-width: 240px;
-                font-size: 13px;
+                font-size: 15px;
                 line-height: 1.5;
                 color: #9a9aa2;
             }
@@ -1452,7 +1454,7 @@
                 width: 100%;
                 padding: 8px 9px;
                 border-radius: 8px;
-                font-size: 13px;
+                font-size: 15px;
                 font-weight: 700;
                 color: #e8e6e1;
                 text-align: left;
@@ -1575,21 +1577,55 @@
                 color: rgba(210, 210, 210, 0.8) !important;
             }
 
-            /* Skala font: naik 2px agar lebih nyaman dibaca */
-            .mobile-container .text-\[8px\] { font-size: 10px !important; }
-            .mobile-container .text-\[9px\] { font-size: 11px !important; }
-            .mobile-container .text-\[10px\] { font-size: 12px !important; }
-            .mobile-container .text-\[11px\] { font-size: 13px !important; }
-            .mobile-container .text-\[15px\] { font-size: 17px !important; }
-            .mobile-container .text-\[22px\] { font-size: 24px !important; }
-            .mobile-container .text-\[28px\] { font-size: 30px !important; }
-            .mobile-container .text-xs { font-size: 14px !important; }
-            .mobile-container .text-sm { font-size: 16px !important; }
-            .mobile-container .text-base { font-size: 18px !important; }
-            .mobile-container .text-lg { font-size: 20px !important; }
-            .mobile-container .text-xl { font-size: 22px !important; }
-            .mobile-container .text-2xl { font-size: 26px !important; }
-            .mobile-container .text-3xl { font-size: 32px !important; }
+            /* Skala font: seluruh aplikasi naik 2px lagi (total +4px dari
+               bawaan Tailwind) agar tetap nyaman dibaca. */
+            .mobile-container .text-\[8px\] { font-size: 12px !important; }
+            .mobile-container .text-\[9px\] { font-size: 13px !important; }
+            .mobile-container .text-\[10px\] { font-size: 14px !important; }
+            .mobile-container .text-\[11px\] { font-size: 15px !important; }
+            .mobile-container .text-\[13px\] { font-size: 15px !important; }
+            .mobile-container .text-\[15px\] { font-size: 19px !important; }
+            .mobile-container .text-\[20px\] { font-size: 22px !important; }
+            .mobile-container .text-\[22px\] { font-size: 26px !important; }
+            .mobile-container .text-\[24px\],
+            .mobile-container .min-\[360px\]\:text-\[24px\] { font-size: 26px !important; }
+            .mobile-container .text-\[28px\] { font-size: 32px !important; }
+            .mobile-container .text-xs { font-size: 16px !important; }
+            .mobile-container .text-sm { font-size: 18px !important; }
+            .mobile-container .text-base { font-size: 20px !important; }
+            .mobile-container .text-lg { font-size: 22px !important; }
+            .mobile-container .text-xl { font-size: 24px !important; }
+            .mobile-container .text-2xl { font-size: 28px !important; }
+            .mobile-container .text-3xl { font-size: 34px !important; }
+            .mobile-container .placeholder\:text-\[15px\]::placeholder { font-size: 17px !important; }
+
+            /* Layar sangat sempit (<=383px): kolom statistik hero dibuat
+               sedikit lebih ramping agar judul hero tidak bertabrakan. */
+            @media (max-width: 383px) {
+                .mobile-container .info-tab .hero-stats { max-width: 108px; }
+            }
+
+            /* Tab Info: naik 4px dari tampilan sebelumnya (2px lebih besar
+               daripada bagian aplikasi lain). */
+            .mobile-container .info-tab { font-size: 20px; }
+            .mobile-container .info-tab .text-\[8px\] { font-size: 14px !important; }
+            .mobile-container .info-tab .text-\[9px\] { font-size: 15px !important; }
+            .mobile-container .info-tab .text-\[10px\] { font-size: 16px !important; }
+            .mobile-container .info-tab .text-\[11px\] { font-size: 17px !important; }
+            .mobile-container .info-tab .text-\[13px\] { font-size: 17px !important; }
+            .mobile-container .info-tab .text-\[15px\] { font-size: 21px !important; }
+            .mobile-container .info-tab .text-\[20px\] { font-size: 24px !important; }
+            .mobile-container .info-tab .text-\[22px\] { font-size: 28px !important; }
+            .mobile-container .info-tab .text-\[24px\],
+            .mobile-container .info-tab .min-\[360px\]\:text-\[24px\] { font-size: 28px !important; }
+            .mobile-container .info-tab .text-\[28px\] { font-size: 34px !important; }
+            .mobile-container .info-tab .text-xs { font-size: 18px !important; }
+            .mobile-container .info-tab .text-sm { font-size: 20px !important; }
+            .mobile-container .info-tab .text-base { font-size: 22px !important; }
+            .mobile-container .info-tab .text-lg { font-size: 24px !important; }
+            .mobile-container .info-tab .text-xl { font-size: 26px !important; }
+            .mobile-container .info-tab .text-2xl { font-size: 30px !important; }
+            .mobile-container .info-tab .text-3xl { font-size: 36px !important; }
 
             /* ---------- Tawaran pasang PWA ---------- */
             .pwa-layer {
@@ -1754,7 +1790,7 @@
             }
             .pwa-kicker {
                 margin: 0 0 7px;
-                font-size: 8.5px;
+                font-size: 10.5px;
                 font-weight: 800;
                 letter-spacing: 0.24em;
                 text-transform: uppercase;
@@ -1763,7 +1799,7 @@
             .pwa-kicker span { color: var(--accent-soft); }
             .pwa-title {
                 margin: 0;
-                font-size: 20px;
+                font-size: 22px;
                 line-height: 1.16;
                 font-weight: 900;
                 letter-spacing: -0.02em;
@@ -1772,7 +1808,7 @@
             .pwa-copy {
                 max-width: 228px;
                 margin: 7px auto 14px;
-                font-size: 11px;
+                font-size: 13px;
                 line-height: 1.5;
                 color: #9d9d9f;
             }
@@ -1787,7 +1823,7 @@
                 border-radius: 14px;
                 color: #fff;
                 font-family: inherit;
-                font-size: 12.5px;
+                font-size: 14.5px;
                 font-weight: 800;
                 letter-spacing: 0.01em;
                 background: linear-gradient(
@@ -1814,7 +1850,7 @@
                 background: transparent;
                 color: #77777a;
                 font-family: inherit;
-                font-size: 10.5px;
+                font-size: 12.5px;
                 font-weight: 700;
                 letter-spacing: 0.02em;
             }
@@ -1845,7 +1881,7 @@
                 border: 1px dashed rgba(var(--accent-rgb), 0.4);
                 background: rgba(var(--accent-rgb), 0.08);
                 color: #c9c9cc;
-                font-size: 10.5px;
+                font-size: 12.5px;
                 line-height: 1.55;
                 text-align: left;
             }
@@ -1883,7 +1919,7 @@
                     height: 48px;
                     border-radius: 14px;
                 }
-                .pwa-title { font-size: 18px; }
+                .pwa-title { font-size: 20px; }
                 .pwa-copy { margin-bottom: 11px; }
             }
             @media (prefers-reduced-motion: reduce) {
@@ -1967,7 +2003,7 @@
             <div class="top-guard" aria-hidden="true"></div>
 
             <main class="flex-grow px-4 pt-2 pb-tail space-y-4 bg-[#fbfbfa]" x-cloak>
-                <div x-show="currentTab === 'grup' && infoView === 'main' && (config.showGrup || config.showRundown || isAdmin)" class="space-y-4">
+                <div x-show="currentTab === 'grup' && infoView === 'main' && (config.showGrup || config.showRundown || isAdmin)" class="info-tab space-y-4">
                     <div x-show="config.showGrup || isAdmin" class="space-y-4">
                     <!-- ===== Kartu Hero ===== -->
                     <div class="hero-card p-3 relative overflow-hidden">
@@ -1979,7 +2015,7 @@
                                     <p class="text-[11px] text-[#9a9a9a] mt-1" x-text="config.heroDesc || 'Pengajian Akhir Tahun 2026'"></p>
                                 </div>
                                 <!-- Ringkasan peserta di sisi kanan hero -->
-                                <div class="shrink-0 min-w-[86px] pl-2.5 border-l border-white/10 text-[10px] space-y-1 self-center">
+                                <div class="hero-stats min-w-0 pl-2.5 border-l border-white/10 text-[10px] space-y-1 self-center">
                                     <div class="flex items-center justify-between gap-2">
                                         <span class="text-[8px] uppercase tracking-wider text-white/50 font-bold">Biru</span>
                                         <span class="text-sm font-black text-[#7ea6ff] leading-none tabular-nums" x-text="stats.blueCount"></span>
@@ -2146,7 +2182,7 @@
 
                     <!-- Kartu angka: hanya muncul saat admin mengedit pengaturan,
                          karena input Kecuali/Tambah/Metode Acak ada di dalamnya. -->
-                    <div x-show="editingConfig" class="grid grid-cols-3 gap-2.5">
+                    <div x-show="editingConfig" class="grid grid-cols-1 gap-2.5">
                         <div class="stat-card-blue border border-white/10 rounded-xl text-center relative p-3">
                             <p class="text-[9px] uppercase font-bold text-white/70 tracking-wider">Putra / Biru</p>
                             <template x-if="!editingConfig">
@@ -2302,20 +2338,20 @@
                                     </div>
                                 </template>
                                 <div class="flex items-center justify-between gap-2">
-                                    <div class="flex items-center gap-2 flex-1">
-                                        <div class="flex flex-col flex-1 group pointer-events-none">
-                                            <div class="flex items-center gap-1.5">
+                                    <div class="flex items-center gap-2 flex-1 min-w-0">
+                                        <div class="flex flex-col flex-1 min-w-0 group pointer-events-none">
+                                            <div class="flex flex-wrap items-center gap-x-1.5 gap-y-1">
                                                 <span class="font-bold text-sm text-gray-700 tracking-tight shrink-0" x-text="group.groupName"></span>
+                                                <svg class="h-3 w-3 shrink-0 text-gray-300 group-hover:text-blue-400 transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                                                </svg>
                                                 <span x-show="group.groupName === 'PANITIA'" class="text-[8px] font-bold bg-amber-100 text-amber-700 px-1 rounded shrink-0">Hidden</span>
                                                 <span x-show="isJuri && skorGrupJuriMap[group.groupName]?.includes(userEmail)" class="text-[8px] font-bold bg-emerald-100 text-emerald-700 px-1 rounded shrink-0">Sudah</span>
-                                                <div x-show="masakBadgeCount(group.groupName) > 0" class="grid items-center gap-1 flex-1" :class="masakBadgeCount(group.groupName) > 2 ? 'grid-rows-3' : (masakBadgeCount(group.groupName) > 1 ? 'grid-rows-2' : 'grid-rows-1')" style="min-width:60px; max-width:78px;">
+                                                <div x-show="masakBadgeCount(group.groupName) > 0" class="grid items-center gap-1 flex-1" :class="masakBadgeCount(group.groupName) > 2 ? 'grid-rows-3' : (masakBadgeCount(group.groupName) > 1 ? 'grid-rows-2' : 'grid-rows-1')" style="min-width:72px; max-width:88px;">
                                                     <span x-show="masakIsPemenang(group.groupName)" class="justify-self-center max-w-full min-w-[46px] truncate text-center text-[8px] font-bold bg-amber-100 text-amber-700 px-1 rounded">Pemenang</span>
                                                     <span x-show="masakCardMenu(group.groupName)" class="justify-self-center max-w-full min-w-[46px] truncate text-center text-[8px] font-bold bg-emerald-100 text-emerald-700 px-1 rounded" x-text="masakCardMenu(group.groupName)?.nama || ''"></span>
                                                     <span x-show="masakIsMenuWinner(group.groupName)" class="justify-self-center max-w-full min-w-[46px] truncate text-center text-[8px] font-black bg-gradient-to-r from-amber-300 to-yellow-500 text-amber-950 px-1 rounded shadow-sm">Juara</span>
                                                 </div>
-                                                <svg class="h-3 w-3 shrink-0 text-gray-300 group-hover:text-blue-400 transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
-                                                </svg>
                                             </div>
                                             <div class="flex items-center gap-1">
                                                 <template x-if="skorGrup[group.groupName] && (config.showJuri || isAdmin || isJuri)">
@@ -2335,7 +2371,7 @@
                                     </div>
                                 </div>
 
-                                <div class="flex flex-col gap-1 flex-grow items-end pointer-events-none">
+                                <div class="flex flex-col gap-1 shrink-0 items-end pointer-events-none">
                                         <!-- Row 1: Biru -->
                                         <div class="flex flex-wrap gap-0.5 justify-end">
                                             <template x-for="person in group.members.filter(p => p.type === 'Biru')" :key="person.id">
@@ -2420,7 +2456,7 @@
                     </button>
                 </div>
 
-                <div x-show="currentTab === 'grup' && infoView === 'rundown'" class="accent-follow agenda-tab space-y-4">
+                <div x-show="currentTab === 'grup' && infoView === 'rundown'" class="accent-follow agenda-tab info-tab space-y-4">
                     <div class="flex items-center gap-2">
                         <button
                             @click="infoView = 'main'"
@@ -3230,13 +3266,13 @@
                                 <h4 class="text-xs font-bold text-gray-700 uppercase tracking-wide">Tab Info</h4>
                                 <p class="text-[11px] text-gray-400">Tampilkan info &amp; daftar grup ke peserta</p>
                             </div>
-                            <button @click="config.showGrup = !config.showGrup; saveVisibilitySettings()" :class="config.showGrup ? 'bg-emerald-500' : 'bg-gray-300'" class="w-12 h-6 flex items-center rounded-full p-1 duration-300 cursor-pointer">
+                            <button @click="config.showGrup = !config.showGrup; saveVisibilitySettings()" :class="config.showGrup ? 'bg-emerald-500' : 'bg-gray-300'" class="w-12 h-6 flex items-center rounded-full p-1 duration-300 cursor-pointer shrink-0">
                                 <div :class="config.showGrup ? 'translate-x-6' : 'translate-x-0'" class="bg-white w-4 h-4 rounded-full shadow-md transform duration-300"></div>
                             </button>
                         </div>
 
                         <!-- Toggle Rundown -->
-                        <div class="flex items-center justify-between border-t pt-4">
+                        <div class="flex items-center justify-between gap-3 border-t pt-4">
                             <div>
                                 <h4
                                     class="text-xs font-bold text-gray-700 uppercase tracking-wide"
@@ -3250,7 +3286,7 @@
                             <button
                                 @click="config.showRundown = !config.showRundown; saveVisibilitySettings()"
                                 :class="config.showRundown ? 'bg-emerald-500' : 'bg-gray-300'"
-                                class="w-12 h-6 flex items-center rounded-full p-1 duration-300 cursor-pointer"
+                                class="w-12 h-6 flex items-center rounded-full p-1 duration-300 cursor-pointer shrink-0"
                             >
                                 <div
                                     :class="config.showRundown ? 'translate-x-6' : 'translate-x-0'"
@@ -3261,7 +3297,7 @@
 
                         <!-- Toggle Anon -->
                         <div
-                            class="flex items-center justify-between border-t pt-4"
+                            class="flex items-center justify-between gap-3 border-t pt-4"
                         >
                             <div>
                                 <h4
@@ -3276,7 +3312,7 @@
                             <button
                                 @click="config.showOverthink = !config.showOverthink; saveVisibilitySettings()"
                                 :class="config.showOverthink ? 'bg-emerald-500' : 'bg-gray-300'"
-                                class="w-12 h-6 flex items-center rounded-full p-1 duration-300 cursor-pointer"
+                                class="w-12 h-6 flex items-center rounded-full p-1 duration-300 cursor-pointer shrink-0"
                             >
                                 <div
                                     :class="config.showOverthink ? 'translate-x-6' : 'translate-x-0'"
@@ -3287,7 +3323,7 @@
 
                         <!-- Toggle Kesan -->
                         <div
-                            class="flex items-center justify-between border-t pt-4"
+                            class="flex items-center justify-between gap-3 border-t pt-4"
                         >
                             <div>
                                 <h4
@@ -3302,7 +3338,7 @@
                             <button
                                 @click="config.showKesan = !config.showKesan; saveVisibilitySettings()"
                                 :class="config.showKesan ? 'bg-emerald-500' : 'bg-gray-300'"
-                                class="w-12 h-6 flex items-center rounded-full p-1 duration-300 cursor-pointer"
+                                class="w-12 h-6 flex items-center rounded-full p-1 duration-300 cursor-pointer shrink-0"
                             >
                                 <div
                                     :class="config.showKesan ? 'translate-x-6' : 'translate-x-0'"
@@ -3313,7 +3349,7 @@
 
                         <!-- Toggle Gelang -->
                         <div
-                            class="flex items-center justify-between border-t pt-4"
+                            class="flex items-center justify-between gap-3 border-t pt-4"
                         >
                             <div>
                                 <h4
@@ -3328,7 +3364,7 @@
                             <button
                                 @click="config.bukaGelang = !config.bukaGelang; saveVisibilitySettings()"
                                 :class="config.bukaGelang ? 'bg-emerald-500' : 'bg-gray-300'"
-                                class="w-12 h-6 flex items-center rounded-full p-1 duration-300 cursor-pointer"
+                                class="w-12 h-6 flex items-center rounded-full p-1 duration-300 cursor-pointer shrink-0"
                             >
                                 <div
                                     :class="config.bukaGelang ? 'translate-x-6' : 'translate-x-0'"
@@ -3351,7 +3387,7 @@
 
                         <!-- Toggle Juri -->
                         <div
-                            class="flex items-center justify-between border-t pt-4"
+                            class="flex items-center justify-between gap-3 border-t pt-4"
                         >
                             <div>
                                 <h4
@@ -3366,7 +3402,7 @@
                             <button
                                 @click="config.showJuri = !config.showJuri; saveVisibilitySettings()"
                                 :class="config.showJuri ? 'bg-emerald-500' : 'bg-gray-300'"
-                                class="w-12 h-6 flex items-center rounded-full p-1 duration-300 cursor-pointer"
+                                class="w-12 h-6 flex items-center rounded-full p-1 duration-300 cursor-pointer shrink-0"
                             >
                                 <div
                                     :class="config.showJuri ? 'translate-x-6' : 'translate-x-0'"
@@ -4343,7 +4379,7 @@
                                 <h2 class="text-base sm:text-lg font-black text-white truncate" x-text="masak.config.judul || 'Pembagian Menu Masak'"></h2>
                             </div>
                         </div>
-                        <span class="text-[9px] font-black text-gray-600 shrink-0 select-none" title="Versi tampilan">v61</span>
+                        <span class="text-[9px] font-black text-gray-600 shrink-0 select-none" title="Versi tampilan">v62</span>
                     </div>
 
                     <!-- Belum ada menu -->
@@ -6737,8 +6773,8 @@
                         const menus = this.masak.menus || [];
                         const menu = menus[i] || {};
                         const len = String(menu.nama || '').trim().length;
-                        let fs = len <= 9 ? 13 : len <= 13 ? 12 : len <= 18 ? 11 : len <= 26 ? 10 : 9;
-                        if (menus.length >= 10) fs = Math.max(8, fs - 1);
+                        let fs = len <= 9 ? 15 : len <= 13 ? 14 : len <= 18 ? 13 : len <= 26 ? 12 : 11;
+                        if (menus.length >= 10) fs = Math.max(10, fs - 1);
                         return 'font-size:' + fs + 'px;';
                     },
 
