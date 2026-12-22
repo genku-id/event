@@ -2456,24 +2456,24 @@
                                     ></div>
                                 </div>
                                 <div
-                                    class="p-3 rounded-xl border space-y-1 transition-all"
+                                    class="p-3 rounded-xl border space-y-1 transition-all min-w-0"
                                     :class="isActiveRundownItem(index) ? 'border-2 border-blue-300 bg-blue-50/75 shadow-sm' : (isRundownPast(index) ? 'border-gray-200 bg-gray-50 opacity-55' : 'border-blue-100 bg-blue-50/55')"
                                 >
-                                    <div class="flex gap-2 items-center">
+                                    <div class="flex flex-wrap gap-2 items-center">
                                         <template x-if="editingRundownIndex !== index">
                                             <div class="flex items-baseline gap-1.5 min-w-0 flex-1">
-                                                <span class="text-xs font-bold text-gray-700 whitespace-nowrap" x-text="item.day"></span>
-                                                <span class="text-[10px] font-semibold text-gray-500 whitespace-nowrap" x-text="item.time"></span>
+                                                <span class="text-[10px] font-semibold text-gray-500 whitespace-nowrap shrink-0" x-text="item.time"></span>
+                                                <span class="text-xs font-bold text-gray-700 min-w-0 leading-snug break-words" x-text="item.day"></span>
                                             </div>
                                         </template>
                                         <template x-if="editingRundownIndex === index">
-                                            <div class="flex items-center gap-1.5 flex-1 min-w-0">
-                                                <input type="text" x-model="item.time" class="w-24 text-xs border p-1 rounded font-semibold text-gray-500 bg-white" placeholder="00:00:00" />
-                                                <input type="text" x-model="item.day" class="flex-1 min-w-0 text-xs border p-1 rounded font-semibold text-gray-700 bg-white" />
+                                            <div class="flex w-full items-center gap-1.5">
+                                                <input type="text" x-model="item.time" class="w-28 shrink-0 text-xs border p-1 rounded font-semibold text-gray-500 bg-white" placeholder="00:00:00" />
+                                                <input type="text" x-model="item.day" class="flex-1 min-w-0 text-xs border p-1 rounded font-semibold text-gray-700 bg-white" placeholder="Judul agenda" />
                                             </div>
                                         </template>
                                         <template x-if="editingRundownIndex === index">
-                                            <div class="flex gap-1 shrink-0">
+                                            <div class="flex gap-1 shrink-0 ml-auto">
                                                 <button
                                                     x-show="isAdmin"
                                                     @click="deleteRundownThread(index)"
@@ -2526,6 +2526,7 @@
                                         <textarea
                                             x-model="item.activity"
                                             rows="2"
+                                            placeholder="Deskripsi agenda"
                                             class="w-full text-xs border p-1.5 mt-1 rounded bg-white"
                                         ></textarea>
                                     </template>
@@ -4342,7 +4343,7 @@
                                 <h2 class="text-base sm:text-lg font-black text-white truncate" x-text="masak.config.judul || 'Pembagian Menu Masak'"></h2>
                             </div>
                         </div>
-                        <span class="text-[9px] font-black text-gray-600 shrink-0 select-none" title="Versi tampilan">v59</span>
+                        <span class="text-[9px] font-black text-gray-600 shrink-0 select-none" title="Versi tampilan">v60</span>
                     </div>
 
                     <!-- Belum ada menu -->
