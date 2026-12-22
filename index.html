@@ -3471,6 +3471,7 @@
                                     </svg>
                                 </button>
                                 <button
+                                    x-show="isAdmin"
                                     @click="openAnonLayar()"
                                     :disabled="!anonLayarMessages.length"
                                     class="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs font-bold text-gray-700 focus:border-blue-400 focus:outline-none disabled:opacity-40"
@@ -3534,7 +3535,7 @@
                                         ></p>
                                         <div class="-mr-1 -mt-1 flex shrink-0 items-center gap-1">
                                             <button
-                                                x-show="!item.hidden"
+                                                x-show="isAdmin && !item.hidden"
                                                 @click="openAnonLayar(item.id)"
                                                 class="inline-flex h-7 w-7 items-center justify-center rounded-lg text-gray-300 transition-colors hover:bg-gray-100 hover:text-blue-600"
                                                 title="Tampilkan di layar"
@@ -4422,7 +4423,7 @@
                  Sengaja di luar <main> (stacking context z-1) supaya bisa
                  menutupi navigasi bawah dan chrome aplikasi lainnya. -->
             <div
-                x-show="anonProjOpen"
+                x-show="anonProjOpen && isAdmin"
                 x-cloak
                 class="anon-layar"
                 role="dialog"
@@ -6779,6 +6780,7 @@
                     // satu pesan per layar berpasangan dengan tujuannya; navigasi
                     // di sini hanya berpindah pesan, tidak menulis apa pun.
                     openAnonLayar(messageId) {
+                        if (!this.isAdmin) return;
                         const list = this.anonLayarMessages;
                         if (!list.length) return;
                         const idx = messageId ? list.findIndex(item => item.id === messageId) : 0;
