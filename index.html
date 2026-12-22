@@ -744,25 +744,6 @@
                 letter-spacing: 0.01em;
                 color: rgba(255, 255, 255, 0.34);
             }
-            .papan-info-foot {
-                display: flex;
-                align-items: center;
-                flex-wrap: wrap;
-                gap: 6px;
-                margin-top: 9px;
-                padding-top: 8px;
-                border-top: 1px solid rgba(255, 255, 255, 0.07);
-                font-size: 12.5px;
-                font-weight: 700;
-                letter-spacing: 0.08em;
-                text-transform: uppercase;
-                color: rgba(255, 255, 255, 0.3);
-            }
-            .papan-info-foot span + span::before {
-                content: "·";
-                margin-right: 6px;
-                color: rgba(255, 255, 255, 0.22);
-            }
             .papan-info-input {
                 width: 100%;
                 min-height: 84px;
@@ -2115,10 +2096,6 @@
                             </div>
                         </template>
 
-                        <div class="papan-info-foot" x-show="!infoEditing && infoText && infoUpdatedLabel">
-                            <span x-text="infoOleh ? ('Oleh ' + infoOleh) : 'Panitia'"></span>
-                            <span x-text="infoUpdatedLabel"></span>
-                        </div>
                     </section>
 
                     <!-- Identitas gelang menyatu dengan kartu grup peserta -->
@@ -4379,7 +4356,7 @@
                                 <h2 class="text-base sm:text-lg font-black text-white truncate" x-text="masak.config.judul || 'Pembagian Menu Masak'"></h2>
                             </div>
                         </div>
-                        <span class="text-[9px] font-black text-gray-600 shrink-0 select-none" title="Versi tampilan">v62</span>
+                        <span class="text-[9px] font-black text-gray-600 shrink-0 select-none" title="Versi tampilan">v63</span>
                     </div>
 
                     <!-- Belum ada menu -->
