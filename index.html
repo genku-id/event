@@ -1284,7 +1284,10 @@
                 z-index: 4;
                 overflow-y: auto;
                 overflow-x: hidden;
-                background: var(--tp-paper);
+                background-color: var(--tp-paper);
+                background-image:
+                    radial-gradient(120% 90% at 50% 0%, rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0) 55%),
+                    radial-gradient(140% 120% at 50% 115%, rgba(17, 17, 16, 0.07), rgba(17, 17, 16, 0) 55%);
                 color: var(--tp-ink);
                 font-family: "Raleway", ui-sans-serif, system-ui, sans-serif;
                 -webkit-tap-highlight-color: transparent;
@@ -1296,11 +1299,11 @@
                 inset: 0;
                 z-index: -1;
                 pointer-events: none;
-                background-image: radial-gradient(rgba(17, 17, 16, 0.13) 1px, transparent 1.3px);
-                background-size: 22px 22px;
-                -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.8), transparent 46%);
-                mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.8), transparent 46%);
-                opacity: 0.55;
+                background-image: radial-gradient(rgba(17, 17, 16, 0.16) 1px, transparent 1.4px);
+                background-size: 18px 18px;
+                -webkit-mask-image: radial-gradient(90% 72% at 50% 32%, rgba(0, 0, 0, 0.85), transparent 78%);
+                mask-image: radial-gradient(90% 72% at 50% 32%, rgba(0, 0, 0, 0.85), transparent 78%);
+                opacity: 0.5;
             }
             .masak-timer::-webkit-scrollbar { display: none; }
             .masak-timer { scrollbar-width: none; }
@@ -1313,6 +1316,7 @@
                 justify-content: space-between;
                 gap: 12px;
                 padding: calc(16px + env(safe-area-inset-top, 0px)) clamp(16px, 3vw, 36px) 10px;
+                box-shadow: inset 0 -1px 0 var(--tp-line);
             }
             .masak-timer-top-left {
                 display: flex;
@@ -1709,28 +1713,34 @@
                 font-weight: 800;
                 letter-spacing: 0.08em;
                 text-transform: uppercase;
+                font-variant-numeric: tabular-nums;
                 color: var(--tp-ink);
-                transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+                box-shadow: inset 0 0 0 1px rgba(17, 17, 16, 0.04), 0 8px 18px -12px rgba(17, 17, 16, 0.4);
+                transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
             }
             .masak-timer-status-dot {
                 width: 9px;
                 height: 9px;
                 border-radius: 999px;
                 background: var(--tp-ink);
+                animation: tp-dot 1.8s ease-in-out infinite;
             }
             .masak-timer-status.is-whistle {
                 background: var(--tp-signal);
                 border-color: var(--tp-signal);
                 color: #fff;
+                box-shadow: 0 10px 24px -10px rgba(217, 45, 32, 0.55);
             }
             .masak-timer-status.is-whistle .masak-timer-status-dot {
                 background: #fff;
                 animation: tp-blink 0.55s steps(2, start) infinite;
             }
             .masak-timer-limit {
-                font-size: 12.5px;
-                font-weight: 700;
-                letter-spacing: 0.02em;
+                font-size: 11px;
+                font-weight: 800;
+                letter-spacing: 0.14em;
+                text-transform: uppercase;
+                font-variant-numeric: tabular-nums;
                 color: var(--tp-muted);
             }
             .masak-timer-stage {
@@ -1745,7 +1755,7 @@
                 padding: clamp(10px, 3vh, 36px) 0 clamp(14px, 3vh, 30px);
             }
             .masak-timer-digits {
-                font-size: clamp(84px, 23vw, 420px);
+                font-size: clamp(84px, 24vw, 440px);
                 font-weight: 900;
                 line-height: 0.88;
                 letter-spacing: -0.055em;
@@ -1754,19 +1764,21 @@
                 text-align: center;
                 white-space: nowrap;
                 transition: color 0.18s ease;
-                text-shadow: 0 18px 40px rgba(17, 17, 16, 0.08);
+                text-shadow: 0 1px 0 rgba(255, 255, 255, 0.85), 0 18px 36px -12px rgba(17, 17, 16, 0.16), 0 48px 96px -24px rgba(17, 17, 16, 0.18);
             }
             .masak-timer.is-whistle .masak-timer-digits {
                 color: var(--tp-signal);
                 animation: tp-pulse 0.6s ease-in-out infinite alternate;
+                text-shadow: 0 18px 36px -12px rgba(217, 45, 32, 0.4), 0 48px 96px -24px rgba(217, 45, 32, 0.32);
             }
             .masak-timer-progress {
                 width: min(720px, 86%);
-                height: 10px;
-                margin-top: clamp(16px, 3.6vh, 34px);
+                height: 8px;
+                margin-top: clamp(20px, 4vh, 38px);
                 border-radius: 999px;
-                background: var(--tp-soft);
-                border: 1px solid var(--tp-line);
+                background-color: var(--tp-soft);
+                background-image: repeating-linear-gradient(90deg, rgba(17, 17, 16, 0.16) 0, rgba(17, 17, 16, 0.16) 1px, transparent 1px, transparent 44px);
+                box-shadow: inset 0 1px 2px rgba(17, 17, 16, 0.12);
                 overflow: hidden;
             }
             .masak-timer-progress-fill {
@@ -1775,9 +1787,13 @@
                 width: 0;
                 border-radius: inherit;
                 background: var(--tp-ink);
-                transition: width 0.12s linear, background-color 0.18s ease;
+                box-shadow: 0 1px 6px rgba(17, 17, 16, 0.25);
+                transition: width 0.12s linear, background-color 0.18s ease, box-shadow 0.18s ease;
             }
-            .masak-timer.is-whistle .masak-timer-progress-fill { background: var(--tp-signal); }
+            .masak-timer.is-whistle .masak-timer-progress-fill {
+                background: var(--tp-signal);
+                box-shadow: 0 0 16px rgba(217, 45, 32, 0.5);
+            }
             .masak-timer-run-foot {
                 position: relative;
                 z-index: 5;
@@ -1798,11 +1814,12 @@
                 background: var(--tp-pure);
                 color: var(--tp-ink);
                 font-family: inherit;
-                font-size: 15px;
+                font-size: 14px;
                 font-weight: 900;
-                letter-spacing: 0.02em;
+                letter-spacing: 0.14em;
+                text-transform: uppercase;
                 cursor: pointer;
-                box-shadow: 0 10px 24px -16px rgba(17, 17, 16, 0.5);
+                box-shadow: inset 0 0 0 1px rgba(17, 17, 16, 0.06), 0 12px 28px -14px rgba(17, 17, 16, 0.55);
                 transition: background-color 0.16s ease, color 0.16s ease, transform 0.16s ease;
             }
             .masak-timer-stop:hover { background: var(--tp-ink); color: #fff; }
@@ -1820,6 +1837,9 @@
                 height: 100%;
                 width: auto;
                 filter: grayscale(1) contrast(1.02);
+                opacity: 0.97;
+                -webkit-mask-image: linear-gradient(to top, transparent 0%, #000 16%);
+                mask-image: linear-gradient(to top, transparent 0%, #000 16%);
             }
             .masak-timer-run-art-left {
                 left: clamp(-10px, 1vw, 24px);
@@ -1829,6 +1849,35 @@
                 right: clamp(-6px, 1.2vw, 28px);
                 height: min(40vh, 20vw, 380px);
             }
+            /* Bingkai teknis: garis rambut + sudut tegas + label mikro */
+            .masak-timer-frame {
+                position: absolute;
+                inset: 12px clamp(10px, 1.6vw, 22px) calc(12px + env(safe-area-inset-bottom, 0px));
+                border: 1px solid rgba(17, 17, 16, 0.1);
+                pointer-events: none;
+                z-index: 2;
+            }
+            .masak-timer-frame .fc {
+                position: absolute;
+                width: 20px;
+                height: 20px;
+            }
+            .masak-timer-frame .fc-tl { top: -1px; left: -1px; border-top: 2px solid rgba(17, 17, 16, 0.45); border-left: 2px solid rgba(17, 17, 16, 0.45); }
+            .masak-timer-frame .fc-tr { top: -1px; right: -1px; border-top: 2px solid rgba(17, 17, 16, 0.45); border-right: 2px solid rgba(17, 17, 16, 0.45); }
+            .masak-timer-frame .fc-bl { bottom: -1px; left: -1px; border-bottom: 2px solid rgba(17, 17, 16, 0.45); border-left: 2px solid rgba(17, 17, 16, 0.45); }
+            .masak-timer-frame .fc-br { bottom: -1px; right: -1px; border-bottom: 2px solid rgba(17, 17, 16, 0.45); border-right: 2px solid rgba(17, 17, 16, 0.45); }
+            .masak-timer-frame .fl {
+                position: absolute;
+                top: 9px;
+                font-size: 9px;
+                font-weight: 800;
+                letter-spacing: 0.24em;
+                text-transform: uppercase;
+                color: var(--tp-muted);
+                white-space: nowrap;
+            }
+            .masak-timer-frame .fl-l { left: 12px; }
+            .masak-timer-frame .fl-r { right: 12px; }
             @keyframes tp-pulse {
                 from { transform: scale(1); }
                 to { transform: scale(1.015); }
@@ -1837,9 +1886,14 @@
                 0%, 100% { opacity: 1; }
                 50% { opacity: 0.25; }
             }
+            @keyframes tp-dot {
+                0%, 100% { opacity: 1; transform: scale(1); }
+                50% { opacity: 0.45; transform: scale(0.72); }
+            }
             @media (prefers-reduced-motion: reduce) {
                 .masak-timer.is-whistle .masak-timer-digits,
-                .masak-timer-status.is-whistle .masak-timer-status-dot { animation: none; }
+                .masak-timer-status.is-whistle .masak-timer-status-dot,
+                .masak-timer-status-dot { animation: none; }
             }
             @media (max-width: 1120px) {
                 .masak-timer-hero-art { height: clamp(200px, 30vh, 300px); }
@@ -1860,6 +1914,7 @@
             }
             @media (max-width: 760px), (max-height: 460px) {
                 .masak-timer-run-art { display: none; }
+                .masak-timer-frame .fl { display: none; }
             }
             @media (max-width: 640px) {
                 .masak-timer-logo,
@@ -5002,7 +5057,7 @@
                                 </svg>
                                 <span>Timer</span>
                             </button>
-                            <span class="text-[9px] font-black text-gray-600 shrink-0 select-none" title="Versi tampilan">v66</span>
+                            <span class="text-[9px] font-black text-gray-600 shrink-0 select-none" title="Versi tampilan">v67</span>
                         </div>
                     </div>
 
@@ -5159,7 +5214,7 @@
                                 </svg>
                                 <span x-text="masakTimerFullscreen ? 'Keluar Layar Penuh' : 'Layar Penuh'"></span>
                             </button>
-                            <span class="masak-timer-ver" title="Versi tampilan">v66</span>
+                            <span class="masak-timer-ver" title="Versi tampilan">v67</span>
                         </div>
                     </div>
 
@@ -5249,6 +5304,14 @@
                         </div>
                         <div class="masak-timer-run-art masak-timer-run-art-right" aria-hidden="true">
                             <img src="assets/timer-trophy.webp" alt="" width="747" height="1000" />
+                        </div>
+                        <div class="masak-timer-frame" aria-hidden="true">
+                            <span class="fc fc-tl"></span>
+                            <span class="fc fc-tr"></span>
+                            <span class="fc fc-bl"></span>
+                            <span class="fc fc-br"></span>
+                            <span class="fl fl-l">GenAwards · Timer Masak</span>
+                            <span class="fl fl-r">Loop tanpa henti</span>
                         </div>
 
                         <div class="masak-timer-run-meta">
