@@ -177,8 +177,13 @@ const FSKesan = {
         if (this._isFatal(e)) { this._disable(e); return false; }
       }
     } else {
+      // Daftar sudah ada di memori: kirim isi sekarang, lalu ambil selisih.
+      this._emit();
       await this._poll(true);
     }
+    // Selalu kirim keadaan terkini ke callback terbaru (emit pertama bisa
+    // tertelan stopSync() saat pindah tab; _poll tidak emit tanpa perubahan).
+    this._emit();
     this._startPolling();
     return true;
   },

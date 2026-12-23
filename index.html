@@ -61,8 +61,8 @@
         <!-- Firebase Config & DB Service -->
         <script src="firebase-config.js?v=20261215a"></script>
         <script src="firebase-db.js?v=20261215e"></script>
-        <script src="firestore-anon.js?v=20261215a"></script>
-        <script src="firestore-kesan.js?v=20261214a"></script>
+        <script src="firestore-anon.js?v=20261223a"></script>
+        <script src="firestore-kesan.js?v=20261223a"></script>
         <script src="instant-config.js?v=20261212e"></script>
 <script src="quiz-config.js?v=20261213a"></script>
         <script src="denah-peta.js?v=20261222a"></script>
@@ -3648,7 +3648,8 @@
                                 <p
                                     class="rounded-2xl border border-dashed border-gray-200 bg-white py-10 text-center text-xs font-medium text-gray-400"
                                 >
-                                    Belum ada pesan anonim.
+                                    <span x-show="anonSyncing">Memuat pesan…</span>
+                                    <span x-show="!anonSyncing">Belum ada pesan anonim.</span>
                                 </p>
                             </template>
                         </div>
@@ -4480,7 +4481,7 @@
                         <button type="button" @click="anonProjResize(-6)" aria-label="Perkecil teks">A-</button>
                         <button type="button" @click="anonProjResize(6)" aria-label="Perbesar teks">A+</button>
                         <button type="button" class="is-nav" aria-label="Sebelumnya" @click="anonProjStep(-1)" :disabled="anonProjIndex <= 0">&lt;</button>
-                        <button type="button" class="is-primary is-nav" aria-label="Lanjut" @click="anonProjStep(1)" :disabled="!anonProjNext">&gt;</button>
+                        <button type="button" class="is-nav" aria-label="Lanjut" @click="anonProjStep(1)" :disabled="!anonProjNext">&gt;</button>
                         <button type="button" class="is-close" aria-label="Tutup" @click="closeAnonLayar()">x</button>
                     </div>
                 </div>
@@ -5296,7 +5297,7 @@
                                 </svg>
                                 <span>Timer</span>
                             </button>
-                            <span class="text-[9px] font-black text-gray-600 shrink-0 select-none" title="Versi tampilan">v79</span>
+                            <span class="text-[9px] font-black text-gray-600 shrink-0 select-none" title="Versi tampilan">v80</span>
                         </div>
                     </div>
 
@@ -5453,7 +5454,7 @@
                                 </svg>
                                 <span x-text="masakTimerFullscreen ? 'Keluar Layar Penuh' : 'Layar Penuh'"></span>
                             </button>
-                            <span class="masak-timer-ver" title="Versi tampilan">v79</span>
+                            <span class="masak-timer-ver" title="Versi tampilan">v80</span>
                         </div>
                     </div>
 
@@ -5819,6 +5820,7 @@
                     anonCieCooldownTimers: {},
                     anonForm: { target: "", message: "" },
                     anonMessages: [],
+                    anonSyncing: false,
                     anonSearch: "",
                     anonSort: "newest",
                     anonPage: 1,
@@ -6270,6 +6272,7 @@
                         } else {
                             this._ensureValidTab();
                         }
+                        this._prefetchFirestore();
 
                         // QR Kuis (?kuis_pin=...): buka app Kuis begitu gelang siap.
                         this._maybeAutoOpenQuiz();
@@ -6782,10 +6785,26 @@
                         }, { passive: true });
                     },
 
+                    // Muat SDK + data Firestore di latar sejak data pertama tiba,
+                    // supaya tab Anon tidak menunggu unduhan SDK saat pertama dibuka.
+                    _prefetchFirestore() {
+                        if (!this._fsAnonPrefetched && (this.config.showOverthink || this.isAdmin || this.isPanitia)) {
+                            this._fsAnonPrefetched = true;
+                            this._startFirestoreAnon();
+                        }
+                        if (!this._fsKesanPrefetched && (this.isAdmin || this.isPanitia)) {
+                            this._fsKesanPrefetched = true;
+                            try {
+                                if (typeof FSKesan !== "undefined" && FSKesan.init) FSKesan.init().catch(() => {});
+                            } catch (e) { /* diabaikan */ }
+                        }
+                    },
+
                     async _startFirestoreAnon() {
                         if (typeof FSAnon === "undefined" || !FSAnon.startSync) return;
                         if (this._fsAnonStarting) return;
                         this._fsAnonStarting = true;
+                        this.anonSyncing = true;
                         try {
                             const ok = await FSAnon.init();
                             if (!ok) return;
@@ -6798,6 +6817,7 @@
                             console.warn("[FSAnon] gagal memulai:", e && e.message);
                         } finally {
                             this._fsAnonStarting = false;
+                            this.anonSyncing = false;
                         }
                     },
 
@@ -6824,6 +6844,7 @@
                     _applyFirestoreAnon(list) {
                         const rows = this.isAdmin ? list : (list || []).filter(item => !item.hidden);
                         this.anonMessages = rows;
+                        this.anonSyncing = false;
                         this.anonHasOlder = typeof FSAnon !== "undefined" && FSAnon.hasOlder === true;
                     },
 

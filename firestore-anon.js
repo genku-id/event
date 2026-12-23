@@ -224,16 +224,22 @@ const FSAnon = {
     if (!ok) return false;
     if (!this._loaded) {
       try {
-        await this._readDeleteLogBaseline();
-        await this._reloadLatest();
+        // Baseline log hapus & daftar terbaru tidak saling bergantung: paralel.
+        await Promise.all([this._readDeleteLogBaseline(), this._reloadLatest()]);
       } catch (e) {
         console.warn('[FSAnon] gagal memuat pesan:', e && e.message);
         if (this._isFatal(e)) { this._disable(e); return false; }
       }
     } else {
-      // Daftar sudah ada di memori (baru pindah tab): cukup ambil selisih.
+      // Daftar sudah ada di memori (baru pindah tab): kirim isi sekarang,
+      // lalu ambil selisihnya di latar.
+      this._emit();
       await this._poll(true);
     }
+    // Selalu kirim keadaan terkini ke callback terbaru: emit pertama bisa
+    // tertelan stopSync() saat pindah tab di tengah prefetch, dan _poll
+    // tidak emit bila tidak ada perubahan.
+    this._emit();
     this._startPolling();
     return true;
   },
