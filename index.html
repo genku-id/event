@@ -170,8 +170,9 @@
                 -webkit-user-select: none;
                 user-select: none;
             }
-            /* Tab Info: guard atas ditambah ±5px agar kartu pertama tidak menumpuk pil header */
-            .mobile-container.tab-info .top-guard { height: calc(var(--header-h, 44px) + 7px); }
+            /* Tab Info: jarak atas dilebihkan agar kartu pertama tidak menumpuk pil header.
+               +16px + pt-2 (8px) = 24px ruang bersih di bawah header. */
+            .mobile-container.tab-info .top-guard { height: calc(var(--header-h, 44px) + 16px); }
             /* Gelang pink: aksen kartu denah & tab Rundown/Anon/Kesan ikut pink */
             .mobile-container.gelang-pink {
                 --accent-rgb: var(--pink-rgb);
@@ -5327,7 +5328,7 @@
                                 </svg>
                                 <span>Timer</span>
                             </button>
-                            <span class="text-[9px] font-black text-gray-600 shrink-0 select-none" title="Versi tampilan">v85</span>
+                            <span class="text-[9px] font-black text-gray-600 shrink-0 select-none" title="Versi tampilan">v86</span>
                         </div>
                     </div>
 
@@ -5484,7 +5485,7 @@
                                 </svg>
                                 <span x-text="masakTimerFullscreen ? 'Keluar Layar Penuh' : 'Layar Penuh'"></span>
                             </button>
-                            <span class="masak-timer-ver" title="Versi tampilan">v85</span>
+                            <span class="masak-timer-ver" title="Versi tampilan">v86</span>
                         </div>
                     </div>
 
