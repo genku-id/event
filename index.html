@@ -170,6 +170,8 @@
                 -webkit-user-select: none;
                 user-select: none;
             }
+            /* Tab Info: guard atas ditambah ±5px agar kartu pertama tidak menumpuk pil header */
+            .mobile-container.tab-info .top-guard { height: calc(var(--header-h, 44px) + 7px); }
             /* Gelang pink: aksen kartu denah & tab Rundown/Anon/Kesan ikut pink */
             .mobile-container.gelang-pink {
                 --accent-rgb: var(--pink-rgb);
@@ -2025,6 +2027,7 @@
                     to { opacity: 1; transform: translateY(0); }
                 }
                 .top-guard { height: calc(var(--header-h, 44px) + 24px); }
+                .mobile-container.tab-info .top-guard { height: calc(var(--header-h, 44px) + 29px); }
                 .mobile-container > main {
                     padding-left: 32px !important;
                     padding-right: 32px !important;
@@ -2127,6 +2130,13 @@
                 border: 0;
                 display: block;
                 background: #000;
+            }
+            /* Di tablet/laptop overlay Instan selebar layar TANPA perlu
+               fullscreen: shell tidak lagi dibatasi 430px, sehingga iframe
+               (dan layout tablet app Instan di dalamnya) melebar mengikuti
+               layar tab. Di HP (<640px) batas 430px seperti semula. */
+            @media (min-width: 640px) {
+                .instant-shell { max-width: none; }
             }
             /* Overlay app Kuis (Quizzly) — pola sama dengan Instan */
             .quiz-overlay {
@@ -2733,7 +2743,7 @@
             class="mobile-container shadow-xl flex flex-col relative"
             x-data="app()"
             x-init="init()"
-            :class="{ 'gelang-pink': bandIsPink, 'tanpa-gelang': !myBand }"
+            :class="{ 'gelang-pink': bandIsPink, 'tanpa-gelang': !myBand, 'tab-info': currentTab === 'grup' }"
         >
             <div class="app-bg" aria-hidden="true"></div>
             <header class="app-header">
@@ -5317,7 +5327,7 @@
                                 </svg>
                                 <span>Timer</span>
                             </button>
-                            <span class="text-[9px] font-black text-gray-600 shrink-0 select-none" title="Versi tampilan">v84</span>
+                            <span class="text-[9px] font-black text-gray-600 shrink-0 select-none" title="Versi tampilan">v85</span>
                         </div>
                     </div>
 
@@ -5474,7 +5484,7 @@
                                 </svg>
                                 <span x-text="masakTimerFullscreen ? 'Keluar Layar Penuh' : 'Layar Penuh'"></span>
                             </button>
-                            <span class="masak-timer-ver" title="Versi tampilan">v84</span>
+                            <span class="masak-timer-ver" title="Versi tampilan">v85</span>
                         </div>
                     </div>
 
