@@ -3572,7 +3572,7 @@
                                         ></p>
                                         <div class="-mr-1 -mt-1 flex shrink-0 items-center gap-1">
                                             <button
-                                                x-show="isAdmin && !item.hidden"
+                                                x-show="(isAdmin || isPanitia) && !item.hidden"
                                                 @click="openAnonLayar(item.id)"
                                                 class="inline-flex h-7 w-7 items-center justify-center rounded-lg text-gray-300 transition-colors hover:bg-gray-100 hover:text-blue-600"
                                                 title="Tampilkan di layar"
@@ -5294,7 +5294,7 @@
                                 </svg>
                                 <span>Timer</span>
                             </button>
-                            <span class="text-[9px] font-black text-gray-600 shrink-0 select-none" title="Versi tampilan">v77</span>
+                            <span class="text-[9px] font-black text-gray-600 shrink-0 select-none" title="Versi tampilan">v78</span>
                         </div>
                     </div>
 
@@ -5451,7 +5451,7 @@
                                 </svg>
                                 <span x-text="masakTimerFullscreen ? 'Keluar Layar Penuh' : 'Layar Penuh'"></span>
                             </button>
-                            <span class="masak-timer-ver" title="Versi tampilan">v77</span>
+                            <span class="masak-timer-ver" title="Versi tampilan">v78</span>
                         </div>
                     </div>
 
