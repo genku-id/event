@@ -4760,10 +4760,9 @@
                             :value="bandForm.num"
                             @input="onBandInput($event)"
                             @keydown.enter.prevent="submitBand()"
-                            placeholder="nomor gelang / panitia"
+                            placeholder="nomor gelang"
                             class="w-full text-center text-3xl font-black tracking-[0.2em] p-3 rounded-xl bg-[#141313] border border-[#2a2a2a] text-white focus:outline-none focus:border-white/40 placeholder:text-[14px] placeholder:font-bold placeholder:tracking-[0.04em] placeholder:text-[#6b6b6b]"
                         />
-                        <p class="text-center text-[10px] text-[#6b6b6b]">Panitia: ketik <span class="font-bold text-[#9a9a9a]">panitia</span> di kolom ini</p>
                     </div>
 
                     <p x-show="bandError" x-text="bandError" class="text-[11px] font-semibold text-red-400 text-center"></p>
@@ -4785,7 +4784,7 @@
                         <span x-show="bandLoading">Memeriksa…</span>
                     </button>
 
-                    <button @click="showLogin = true" class="w-full text-center text-[10px] text-[#6b6b6b] underline">Masuk sebagai panitia / juri</button>
+                    <button @click="showLogin = true" class="w-full text-center text-[10px] text-[#6b6b6b] underline">Masuk sebagai admin / juri</button>
                 </div>
             </div>
             </template>
@@ -5295,7 +5294,7 @@
                                 </svg>
                                 <span>Timer</span>
                             </button>
-                            <span class="text-[9px] font-black text-gray-600 shrink-0 select-none" title="Versi tampilan">v76</span>
+                            <span class="text-[9px] font-black text-gray-600 shrink-0 select-none" title="Versi tampilan">v77</span>
                         </div>
                     </div>
 
@@ -5452,7 +5451,7 @@
                                 </svg>
                                 <span x-text="masakTimerFullscreen ? 'Keluar Layar Penuh' : 'Layar Penuh'"></span>
                             </button>
-                            <span class="masak-timer-ver" title="Versi tampilan">v76</span>
+                            <span class="masak-timer-ver" title="Versi tampilan">v77</span>
                         </div>
                     </div>
 
