@@ -2251,6 +2251,8 @@
             .anon-layar-actions button { min-height: 44px; padding: 0 14px; border-radius: 10px; border: 0; font-size: .8rem; font-weight: 700; cursor: pointer; background: #282828; color: #fff; }
             .anon-layar-actions button:disabled { opacity: .35; cursor: default; }
             .anon-layar-actions .is-primary { background: #2563eb; color: #fff; }
+            .anon-layar-actions .is-nav { display: inline-flex; align-items: center; justify-content: center; min-width: 64px; font-size: 1.3rem; line-height: 1; }
+            .anon-layar-actions .is-close { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; min-width: 44px; padding: 0; font-size: 1.1rem; line-height: 1; }
             .anon-layar-main { flex: 1; min-height: 0; display: flex; align-items: stretch; justify-content: center; text-align: center; padding: 72px 0 24px; overflow: auto; scrollbar-width: none; -ms-overflow-style: none; }
             .anon-layar-main::-webkit-scrollbar { display: none; }
             .anon-layar-main > * { margin-top: auto; margin-bottom: auto; }
@@ -4477,9 +4479,9 @@
                     <div class="anon-layar-actions">
                         <button type="button" @click="anonProjResize(-6)" aria-label="Perkecil teks">A-</button>
                         <button type="button" @click="anonProjResize(6)" aria-label="Perbesar teks">A+</button>
-                        <button type="button" @click="anonProjStep(-1)" :disabled="anonProjIndex <= 0">Sebelumnya</button>
-                        <button type="button" class="is-primary" @click="anonProjStep(1)" :disabled="!anonProjNext">Lanjut</button>
-                        <button type="button" @click="closeAnonLayar()">Tutup</button>
+                        <button type="button" class="is-nav" aria-label="Sebelumnya" @click="anonProjStep(-1)" :disabled="anonProjIndex <= 0">&lt;</button>
+                        <button type="button" class="is-primary is-nav" aria-label="Lanjut" @click="anonProjStep(1)" :disabled="!anonProjNext">&gt;</button>
+                        <button type="button" class="is-close" aria-label="Tutup" @click="closeAnonLayar()">x</button>
                     </div>
                 </div>
                 <div class="anon-layar-main">
@@ -5294,7 +5296,7 @@
                                 </svg>
                                 <span>Timer</span>
                             </button>
-                            <span class="text-[9px] font-black text-gray-600 shrink-0 select-none" title="Versi tampilan">v78</span>
+                            <span class="text-[9px] font-black text-gray-600 shrink-0 select-none" title="Versi tampilan">v79</span>
                         </div>
                     </div>
 
@@ -5451,7 +5453,7 @@
                                 </svg>
                                 <span x-text="masakTimerFullscreen ? 'Keluar Layar Penuh' : 'Layar Penuh'"></span>
                             </button>
-                            <span class="masak-timer-ver" title="Versi tampilan">v78</span>
+                            <span class="masak-timer-ver" title="Versi tampilan">v79</span>
                         </div>
                     </div>
 
