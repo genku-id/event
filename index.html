@@ -2729,8 +2729,8 @@
                     type="button"
                     class="header-island"
                     @click="toggleHeaderMenu()"
-                    :title="(isAdmin || isJuri) ? 'Menu akun' : 'Masuk admin/juri'"
-                    :aria-label="(isAdmin || isJuri) ? 'Menu akun' : 'Masuk admin/juri'"
+                    :title="(isAdmin || isJuri || isPanitia) ? 'Menu akun' : 'Masuk admin/juri'"
+                    :aria-label="(isAdmin || isJuri || isPanitia) ? 'Menu akun' : 'Masuk admin/juri'"
                     :aria-expanded="headerMenuOpen ? 'true' : 'false'"
                 >
                     <template x-if="config && config.logoHeader">
@@ -2739,7 +2739,7 @@
                     <template x-if="!config || !config.logoHeader">
                         <span class="header-brand" x-text="config && config.title ? config.title : 'PAT2026'">PAT2026</span>
                     </template>
-                    <span x-show="isAdmin || isJuri" class="header-status-dot" aria-hidden="true"></span>
+                    <span x-show="isAdmin || isJuri || isPanitia" class="header-status-dot" aria-hidden="true"></span>
                 </button>
             </header>
 
@@ -2751,7 +2751,7 @@
                          @keydown.escape.window="headerMenuOpen = false">
                         <p class="header-menu-title">
                             <span>Akun</span>
-                            <span x-text="isAdmin ? 'Admin' : 'Juri'"></span>
+                            <span x-text="isPanitia ? 'Panitia' : (isAdmin ? 'Admin' : 'Juri')"></span>
                         </p>
                         <button
                             type="button"
@@ -2768,7 +2768,7 @@
                         </button>
                         <button
                             type="button"
-                            @click="headerMenuOpen = false; logout()"
+                            @click="headerMenuOpen = false; isPanitia ? logoutPanitia() : logout()"
                             class="header-menu-item danger"
                             role="menuitem"
                         >
@@ -2788,8 +2788,8 @@
             <div class="top-guard" aria-hidden="true"></div>
 
             <main class="flex-grow px-4 pt-2 pb-tail space-y-4 bg-[#fbfbfa]" x-cloak>
-                <div x-show="currentTab === 'grup' && infoView === 'main' && (config.showGrup || config.showRundown || isAdmin)" class="info-tab space-y-4">
-                    <div x-show="config.showGrup || isAdmin" class="space-y-4">
+                <div x-show="currentTab === 'grup' && infoView === 'main' && (config.showGrup || config.showRundown || isAdmin || isPanitia)" class="info-tab space-y-4">
+                    <div x-show="config.showGrup || isAdmin || isPanitia" class="space-y-4">
                     <!-- ===== Kartu Hero ===== -->
                     <div class="hero-card p-3 relative overflow-hidden">
                         <template x-if="!editingHero">
@@ -2905,9 +2905,9 @@
                     <!-- Identitas gelang menyatu dengan kartu grup peserta -->
 
                     <!-- Pencil toggle + Acak + X (simpan & tutup) -->
-                    <div x-show="isAdmin" class="relative flex items-center justify-end gap-2">
-                        <!-- Menu titik 3 di tepi kiri: Denah Lokasi, dst. -->
-                        <div class="relative mr-auto" @click.outside="adminMenuOpen = false">
+                    <div x-show="isAdmin || isPanitia" class="relative flex items-center justify-end gap-2">
+                        <!-- Menu titik 3 di tepi kiri: Denah Lokasi, dst. (khusus admin) -->
+                        <div x-show="isAdmin" class="relative mr-auto" @click.outside="adminMenuOpen = false">
                             <button
                                 @click="adminMenuOpen = !adminMenuOpen"
                                 class="p-2 rounded-lg text-[#e8e8e8] bg-white/[0.06] border border-white/25 hover:text-white hover:bg-white/10 hover:border-white/40 transition-colors"
@@ -2945,7 +2945,7 @@
                             </template>
                         </div>
                         <!-- Cari nomor gelang (admin): di tengah toolbar -->
-                        <div class="flex-1 flex justify-center min-w-0" x-show="isAdmin">
+                        <div class="flex-1 flex justify-center min-w-0" x-show="isAdmin || isPanitia">
                             <div class="flex items-center gap-1.5 w-full max-w-[230px]">
                                 <input
                                     id="gelang-search"
@@ -3508,7 +3508,7 @@
                                     </svg>
                                 </button>
                                 <button
-                                    x-show="isAdmin"
+                                    x-show="isAdmin || isPanitia"
                                     @click="openAnonLayar()"
                                     :disabled="!anonLayarMessages.length"
                                     class="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs font-bold text-gray-700 focus:border-blue-400 focus:outline-none disabled:opacity-40"
@@ -3751,7 +3751,7 @@
                         </button>
                     </section>
 
-                    <section x-show="isAdmin" class="space-y-3">
+                    <section x-show="isAdmin || isPanitia" class="space-y-3">
                         <div class="flex items-end justify-between gap-3">
                             <div>
                                 <h3 class="text-base font-black tracking-tight text-gray-900">
@@ -3813,6 +3813,7 @@
                             <template x-for="item in paginatedKesanMessages" :key="item.id">
                                 <article class="flex items-start gap-3 border-b border-gray-100 p-3 last:border-b-0">
                                     <button
+                                        x-show="isAdmin"
                                         @click="toggleKesanFavorite(item.id)"
                                         :disabled="isLoading"
                                         class="mt-0.5 shrink-0 rounded-lg p-1.5 transition-colors disabled:opacity-40"
@@ -4463,7 +4464,7 @@
                  Sengaja di luar <main> (stacking context z-1) supaya bisa
                  menutupi navigasi bawah dan chrome aplikasi lainnya. -->
             <div
-                x-show="anonProjOpen && isAdmin"
+                x-show="anonProjOpen && (isAdmin || isPanitia)"
                 x-cloak
                 class="anon-layar"
                 role="dialog"
@@ -4539,7 +4540,7 @@
             >
                 <div class="nav-group">
                 <button
-                    x-show="config.showGrup || config.showRundown || isAdmin"
+                    x-show="config.showGrup || config.showRundown || isAdmin || isPanitia"
                     @click="currentTab = 'grup'; infoView = 'main'"
                     :class="currentTab === 'grup' ? 'text-[#5f5f5f] font-bold' : 'text-white'"
                     class="flex flex-col items-center gap-0.5 transition-colors"
@@ -4591,7 +4592,7 @@
 
                 <div class="nav-group">
                 <button
-                    x-show="config.showOverthink || isAdmin"
+                    x-show="config.showOverthink || isAdmin || isPanitia"
                     @click="currentTab = 'anon'"
                     :class="currentTab === 'anon' ? 'text-[#5f5f5f] font-bold' : 'text-white'"
                     class="flex flex-col items-center gap-0.5 transition-colors"
@@ -4614,7 +4615,7 @@
                 </button>
 
                 <button
-                    x-show="config.showKesan || isAdmin"
+                    x-show="config.showKesan || isAdmin || isPanitia"
                     @click="currentTab = 'kesan'"
                     :class="currentTab === 'kesan' ? 'text-[#5f5f5f] font-bold' : 'text-white'"
                     class="flex flex-col items-center gap-0.5 transition-colors"
@@ -4749,14 +4750,20 @@
                     <div class="space-y-1">
                         <label class="text-[9px] font-bold uppercase tracking-wider text-[#9a9a9a]">Nomor Gelang</label>
                         <input
-                            type="tel"
-                            inputmode="numeric"
-                            maxlength="3"
-                            x-model="bandForm.num"
+                            id="band-gate-input"
+                            type="text"
+                            inputmode="text"
+                            autocomplete="off"
+                            autocapitalize="off"
+                            spellcheck="false"
+                            maxlength="7"
+                            :value="bandForm.num"
+                            @input="onBandInput($event)"
                             @keydown.enter.prevent="submitBand()"
-                            placeholder="nomor gelang"
-                            class="w-full text-center text-3xl font-black tracking-[0.2em] p-3 rounded-xl bg-[#141313] border border-[#2a2a2a] text-white focus:outline-none focus:border-white/40 placeholder:text-[15px] placeholder:font-bold placeholder:tracking-[0.06em] placeholder:text-[#6b6b6b]"
+                            placeholder="nomor gelang / panitia"
+                            class="w-full text-center text-3xl font-black tracking-[0.2em] p-3 rounded-xl bg-[#141313] border border-[#2a2a2a] text-white focus:outline-none focus:border-white/40 placeholder:text-[14px] placeholder:font-bold placeholder:tracking-[0.04em] placeholder:text-[#6b6b6b]"
                         />
+                        <p class="text-center text-[10px] text-[#6b6b6b]">Panitia: ketik <span class="font-bold text-[#9a9a9a]">panitia</span> di kolom ini</p>
                     </div>
 
                     <p x-show="bandError" x-text="bandError" class="text-[11px] font-semibold text-red-400 text-center"></p>
@@ -4765,13 +4772,16 @@
                         @click="submitBand()"
                         :disabled="!bandSubmitReady"
                         :class="bandSubmitReady
-                            ? (bandForm.color === 'Pink'
-                                ? 'bg-[#db2777] text-white shadow-[0_0_26px_rgba(219,39,119,0.45)]'
-                                : 'bg-[#2563eb] text-white shadow-[0_0_26px_rgba(37,99,235,0.45)]')
+                            ? (bandForm.num.trim().toLowerCase() === 'panitia'
+                                ? 'bg-[#b45309] text-white shadow-[0_0_26px_rgba(180,83,9,0.45)]'
+                                : (bandForm.color === 'Pink'
+                                    ? 'bg-[#db2777] text-white shadow-[0_0_26px_rgba(219,39,119,0.45)]'
+                                    : 'bg-[#2563eb] text-white shadow-[0_0_26px_rgba(37,99,235,0.45)]'))
                             : 'bg-[#1b1b1b] text-[#6b6b6b]'"
                         class="w-full py-3 rounded-xl font-black text-sm transition-all duration-300 disabled:cursor-not-allowed"
                     >
-                        <span x-show="!bandLoading">Lihat Grup Saya</span>
+                        <span x-show="!bandLoading && bandForm.num.trim().toLowerCase() !== 'panitia'">Lihat Grup Saya</span>
+                        <span x-show="!bandLoading && bandForm.num.trim().toLowerCase() === 'panitia'">Masuk Panitia</span>
                         <span x-show="bandLoading">Memeriksa…</span>
                     </button>
 
@@ -5285,7 +5295,7 @@
                                 </svg>
                                 <span>Timer</span>
                             </button>
-                            <span class="text-[9px] font-black text-gray-600 shrink-0 select-none" title="Versi tampilan">v74</span>
+                            <span class="text-[9px] font-black text-gray-600 shrink-0 select-none" title="Versi tampilan">v76</span>
                         </div>
                     </div>
 
@@ -5442,7 +5452,7 @@
                                 </svg>
                                 <span x-text="masakTimerFullscreen ? 'Keluar Layar Penuh' : 'Layar Penuh'"></span>
                             </button>
-                            <span class="masak-timer-ver" title="Versi tampilan">v74</span>
+                            <span class="masak-timer-ver" title="Versi tampilan">v76</span>
                         </div>
                     </div>
 
@@ -5652,10 +5662,16 @@
             // proksi bisa gagal "Illegal invocation".
             let patPwaDeferred = null;
 
+            // Akses panitia umum: cukup ketik "panitia" di gerbang gelang.
+            // Akun layanan ini dipakai hanya untuk operasi yang diizinkan panitia
+            // (baca kesan, acak grup & atur jumlah, sesi admin Instan).
+            const PAT_PANITIA_AUTH = { email: "panitia", password: "panitia" };
+
             function app() {
                 return {
                     isAdmin: false,
                     isJuri: false,
+                    isPanitia: false,
                     userRole: "",
                     userEmail: "",
                     userPassword: "",
@@ -5957,10 +5973,20 @@
                             try {
                                 const result = await DB.checkPassword(savedEmail, savedPassword);
                                 if (result.status === "success") {
-                                    this.userRole = result.role;
-                                    this.isAdmin = result.role === 'admin';
-                                    this.isJuri = result.role === 'juri';
-                                    if (this.isAdmin || this.isJuri) this._clearMyBand();
+                                    const isPanitiaSession = savedEmail.trim().toLowerCase() === PAT_PANITIA_AUTH.email &&
+                                        savedPassword === PAT_PANITIA_AUTH.password;
+                                    this.userRole = isPanitiaSession ? 'panitia' : result.role;
+                                    this.isAdmin = !isPanitiaSession && result.role === 'admin';
+                                    this.isJuri = !isPanitiaSession && result.role === 'juri';
+                                    this.isPanitia = isPanitiaSession;
+                                    if (isPanitiaSession) {
+                                        this.userEmail = PAT_PANITIA_AUTH.email;
+                                        this.userPassword = PAT_PANITIA_AUTH.password;
+                                        localStorage.removeItem("app_session_email");
+                                        localStorage.removeItem("app_session_password");
+                                    }
+                                    try { localStorage.removeItem("pat_panitia_v1"); } catch (e) { /* diabaikan */ }
+                                    if (this.isAdmin || this.isJuri || this.isPanitia) this._clearMyBand();
                                     if (this.isAdmin) this.showPanelConfig = true;
                                     this._refreshInstantAdminToken();
                                 } else {
@@ -5974,6 +6000,13 @@
                                 localStorage.removeItem("app_session_password");
                             }
                         }
+
+                        // Sesi panitia umum dipulihkan dari penanda lokal (tanpa password).
+                        try {
+                            if (!this.isAdmin && !this.isJuri && localStorage.getItem("pat_panitia_v1") === "1") {
+                                this.enterPanitia(true);
+                            }
+                        } catch (e) { /* diabaikan */ }
 
                         this.clientId = localStorage.getItem("public_client_id");
                         if (!this.clientId) {
@@ -6147,8 +6180,8 @@
                         this.isLoading = true;
                         try {
                             let result;
-                            if ((this.isAdmin || this.isJuri) && this.userPassword && this.userEmail) {
-                                result = await DB.getAdminData(this.userEmail, this.userPassword);
+                            if ((this.isAdmin || this.isJuri || this.isPanitia) && this._authPassword() && this._authEmail()) {
+                                result = await DB.getAdminData(this._authEmail(), this._authPassword());
                             } else {
                                 result = await DB.getPublicData();
                             }
@@ -6218,7 +6251,7 @@
 
                         // Segarkan grup peserta dari data terbaru. Bila gelang yang
                         // tersimpan sudah tidak ada (mis. nomor dihapus), minta ulang.
-                        if (this.myBand && !this.isAdmin && !this.isJuri && this.config.bukaGelang) {
+                        if (this.myBand && !this.isAdmin && !this.isJuri && !this.isPanitia && this.config.bukaGelang) {
                             this._syncMyBandFromParticipants();
                             if (!this.myBand.group && this.participants.length) {
                                 this.bandError = "Gelang " + this.myBandLabel + " tidak ditemukan lagi. Silakan masukkan ulang.";
@@ -6250,6 +6283,15 @@
                         }
                     },
 
+                    // Kredensial untuk operasi backend yang diizinkan bagi panitia,
+                    // admin, dan juri (panitia memakai akun layanan panitia).
+                    _authEmail() {
+                        return this.isPanitia ? PAT_PANITIA_AUTH.email : this.userEmail;
+                    },
+                    _authPassword() {
+                        return this.isPanitia ? PAT_PANITIA_AUTH.password : this.userPassword;
+                    },
+
                     // ========== LOGIN ==========
                     async login() {
                         if (!this.emailInput.trim() || !this.passwordInput.trim()) {
@@ -6265,8 +6307,10 @@
                                 this.userRole = result.role;
                                 this.isAdmin = result.role === 'admin';
                                 this.isJuri = result.role === 'juri';
+                                this.isPanitia = false;
                                 // Panitia tidak memakai gelang peserta.
                                 if (this.isAdmin || this.isJuri) this._clearMyBand();
+                                try { localStorage.removeItem("pat_panitia_v1"); } catch (e) { /* diabaikan */ }
                                 this.showLogin = false;
                                 if (this.isAdmin) this.showPanelConfig = true;
                                 this._refreshInstantAdminToken();
@@ -6329,9 +6373,9 @@
                         } catch (e) { appDialog.alert("Gagal menyimpan: " + e.message); }
                         finally { this.isLoading = false; }
                     },
-                    // Pil logo ditekan: admin/juri membuka menu, peserta membuka login.
+                    // Pil logo ditekan: admin/juri/panitia membuka menu, peserta membuka login.
                     toggleHeaderMenu() {
-                        if (!this.isAdmin && !this.isJuri) {
+                        if (!this.isAdmin && !this.isJuri && !this.isPanitia) {
                             this.headerMenuOpen = false;
                             this.showLogin = true;
                             return;
@@ -6341,7 +6385,7 @@
 
                     async logout() {
                         if (await appDialog.confirm("Apakah Anda ingin logout?")) {
-                            this.isAdmin = false; this.isJuri = false; this.userRole = "";
+                            this.isAdmin = false; this.isJuri = false; this.isPanitia = false; this.userRole = "";
                             this.editingRundownIndex = -1; this.isEditOvtMode = false;
                             this.userEmail = ""; this.userPassword = "";
                             this._instantTokenCache = null; this._instantTokenPromise = null; this._instantTokenKey = "";
@@ -6354,6 +6398,7 @@
                             this._lastTab = "grup";
                             localStorage.removeItem("app_session_email");
                             localStorage.removeItem("app_session_password");
+                            try { localStorage.removeItem("pat_panitia_v1"); } catch (e) { /* diabaikan */ }
                             this.fetchData();
                         }
                     },
@@ -6407,10 +6452,10 @@
                         if (tab === "anon") { this._startFirestoreAnon(); }
                         else if (typeof FSAnon !== "undefined" && FSAnon.stopSync) FSAnon.stopSync();
 
-                        // Kesan dibaca hanya oleh admin; peserta hanya mengirim.
+                        // Kesan dibaca oleh admin & panitia; peserta hanya mengirim.
                         if (tab === "kesan") {
                             if (typeof FSKesan !== "undefined" && FSKesan.init) {
-                                FSKesan.init().then((ok) => { if (ok && this.isAdmin) this._startFirestoreKesan(); });
+                                FSKesan.init().then((ok) => { if (ok && (this.isAdmin || this.isPanitia)) this._startFirestoreKesan(); });
                             }
                         } else if (typeof FSKesan !== "undefined" && FSKesan.stopSync) {
                             FSKesan.stopSync();
@@ -6756,15 +6801,17 @@
                     },
 
                     async _startFirestoreKesan() {
-                        if (!this.isAdmin) return;
+                        if (!this.isAdmin && !this.isPanitia) return;
                         if (typeof FSKesan === "undefined" || !FSKesan.startSync) return;
                         if (this._fsKesanStarting) return;
                         this._fsKesanStarting = true;
                         try {
                             const ok = await FSKesan.init();
                             if (!ok) return;
-                            const mig = await FSKesan.migrateFromRTDB(DB);
-                            if (mig && mig.migrated) console.info("[FSKesan] kesan lama dipindahkan:", mig.migrated);
+                            if (this.isAdmin) {
+                                const mig = await FSKesan.migrateFromRTDB(DB);
+                                if (mig && mig.migrated) console.info("[FSKesan] kesan lama dipindahkan:", mig.migrated);
+                            }
                             await FSKesan.startSync((list) => this._applyFirestoreKesan(list));
                         } catch (e) {
                             console.warn("[FSKesan] gagal memulai:", e && e.message);
@@ -6819,7 +6866,7 @@
                     // satu pesan per layar berpasangan dengan tujuannya; navigasi
                     // di sini hanya berpindah pesan, tidak menulis apa pun.
                     openAnonLayar(messageId) {
-                        if (!this.isAdmin) return;
+                        if (!this.isAdmin && !this.isPanitia) return;
                         const list = this.anonLayarMessages;
                         if (!list.length) return;
                         const idx = messageId ? list.findIndex(item => item.id === messageId) : 0;
@@ -7320,7 +7367,7 @@
                         if (!await appDialog.confirm("Acak ulang kelompok?")) return;
                         this.isLoading = true;
                         try {
-                            const result = await DB.generateGroups(this.config, this.userEmail, this.userPassword);
+                            const result = await DB.generateGroups(this.config, this._authEmail(), this._authPassword());
                             if (result.status === "success") { appDialog.alert(result.message); this.fetchData(); }
                             else { appDialog.alert(result.message); }
                         } catch (error) { appDialog.alert("Gagal memproses pengacakan."); }
@@ -7583,13 +7630,67 @@
                     // bila admin menyalakan "Wajib Isi Gelang" di Settings.
                     get bandGateActive() {
                         return !!(this.tabInitialized && this.config && this.config.bukaGelang === true &&
-                            !this.isAdmin && !this.isJuri && !this.myBand);
+                            !this.isAdmin && !this.isJuri && !this.isPanitia && !this.myBand);
                     },
 
-                    // Tombol baru "menyala" setelah nomor gelang diisi angka.
+                    // Tombol "menyala" untuk nomor gelang (1-3 angka) atau kata "panitia".
                     get bandSubmitReady() {
                         if (this.bandLoading) return false;
-                        return /^\d{1,3}$/.test(String(this.bandForm.num || "").trim());
+                        const v = String(this.bandForm.num || "").trim().toLowerCase();
+                        return /^\d{1,3}$/.test(v) || v === "panitia";
+                    },
+
+                    // Hanya angka nomor gelang atau kata "panitia" yang boleh diketik.
+                    onBandInput(event) {
+                        const raw = String((event && event.target && event.target.value) || "").trim().toLowerCase();
+                        let val = raw.replace(/[^0-9a-z]/g, "");
+                        if (/[a-z]/.test(val)) {
+                            val = "panitia".startsWith(val.slice(0, 7)) ? val.slice(0, 7) : val.replace(/[a-z]/g, "").slice(0, 3);
+                        } else {
+                            val = val.slice(0, 3);
+                        }
+                        this.bandForm.num = val;
+                        if (event && event.target && event.target.value !== val) event.target.value = val;
+                        this.bandError = "";
+                    },
+
+                    // Akses panitia umum: tidak masuk grup mana pun, tetapi memakai
+                    // fitur yang diizinkan (layar anon, cari gelang, admin Instan,
+                    // baca kesan, acak grup + atur jumlah peserta/grup).
+                    enterPanitia(silent = false) {
+                        this._clearMyBand();
+                        this.isPanitia = true;
+                        this.userRole = "panitia";
+                        this.userEmail = PAT_PANITIA_AUTH.email;
+                        this.userPassword = PAT_PANITIA_AUTH.password;
+                        this._instantTokenCache = null;
+                        this._instantTokenPromise = null;
+                        this._instantTokenKey = "";
+                        this.gelangSearchQ = "";
+                        this.currentTab = "grup";
+                        this.infoView = "main";
+                        try { localStorage.setItem("pat_panitia_v1", "1"); } catch (e) { /* diabaikan */ }
+                        if (!silent) {
+                            this.fetchData();
+                            this._refreshInstantAdminToken();
+                            this.showToast("Akses panitia aktif.");
+                        }
+                    },
+
+                    logoutPanitia() {
+                        this.isPanitia = false;
+                        this.userRole = "";
+                        this.userEmail = "";
+                        this.userPassword = "";
+                        this._instantTokenCache = null;
+                        this._instantTokenPromise = null;
+                        this._instantTokenKey = "";
+                        this.selectedPeople = [];
+                        this.currentTab = "grup";
+                        this.infoView = "main";
+                        this.bandForm = { color: "Biru", num: "" };
+                        try { localStorage.removeItem("pat_panitia_v1"); } catch (e) { /* diabaikan */ }
+                        this.fetchData();
                     },
 
                     get myBandLabel() {
@@ -7683,9 +7784,13 @@
 
                     async submitBand() {
                         this.bandError = "";
-                        const num = String(this.bandForm.num || "").trim();
+                        const num = String(this.bandForm.num || "").trim().toLowerCase();
+                        if (num === "panitia") {
+                            this.enterPanitia();
+                            return;
+                        }
                         if (!/^\d{1,3}$/.test(num)) {
-                            this.bandError = "Isi nomor gelang dengan angka (contoh: 13).";
+                            this.bandError = "Isi nomor gelang dengan angka (contoh: 13) atau ketik panitia.";
                             return;
                         }
                         this.bandLoading = true;
@@ -7736,10 +7841,13 @@
                     },
 
                     get filteredGroups() {
+                        // Panitia tidak tergabung di grup mana pun: daftar grup kosong,
+                        // tetapi pencarian nomor gelang tetap bisa membuka dialog grup.
+                        if (this.isPanitia) return [];
                         let filtered = this.participants;
                         if (!this.isAdmin) filtered = filtered.filter(p => p.group !== "PANITIA");
                         // Peserta yang sudah memasukkan gelang hanya melihat grupnya.
-                        if (this.myBand && !this.isAdmin && !this.isJuri && this.config.bukaGelang) {
+                        if (this.myBand && !this.isAdmin && !this.isJuri && !this.isPanitia && this.config.bukaGelang) {
                             filtered = filtered.filter(p => p.group === this.myBand.group);
                         } else if (this.bandGateActive) {
                             return [];
@@ -9907,7 +10015,7 @@
                             anon: this.config.showOverthink,
                             kesan: this.config.showKesan
                         };
-                        if (this.isAdmin) { this.currentTab = 'grup'; return; }
+                        if (this.isAdmin || this.isPanitia) { this.currentTab = 'grup'; return; }
                         for (const t of tabs) { if (vis[t]) { this.currentTab = t; return; } }
                         this.currentTab = 'grup';
                     },
@@ -10231,7 +10339,7 @@
                     // Tukar email+password admin pat2026 dengan token sesi Worker Instan.
                     // Token di-cache sebentar supaya tidak login berulang tiap buka detail.
                     _instantAdminToken(origin) {
-                        const cacheKey = origin + "|" + this.userEmail;
+                        const cacheKey = origin + "|" + this._authEmail();
                         const cached = this._instantTokenCache;
                         if (cached && cached.key === cacheKey && cached.expires > Date.now() + 60000) {
                             return Promise.resolve(cached.token);
@@ -10242,7 +10350,7 @@
                         const promise = fetch(origin + "/api/admin/login", {
                             method: "POST",
                             headers: { "content-type": "application/json" },
-                            body: JSON.stringify({ email: this.userEmail, password: this.userPassword }),
+                            body: JSON.stringify({ email: this._authEmail(), password: this._authPassword() }),
                         }).then((response) => {
                             if (!response.ok) throw new Error("login " + response.status);
                             return response.json();
@@ -10270,7 +10378,7 @@
                                 frame.contentWindow.postMessage(token ? { type, token } : { type }, origin);
                             } catch (e) { /* iframe sudah tertutup */ }
                         };
-                        if (!this.isAdmin || !this.userEmail || !this.userPassword) {
+                        if (!(this.isAdmin || this.isPanitia) || !this._authEmail() || !this._authPassword()) {
                             reply("pat-instant:token-clear");
                             return;
                         }
