@@ -84,7 +84,7 @@
                 --surface-2: #141313;
                 --border: #2a2a2a;
                 --text: #f5f5f5;
-                --muted: #9a9a9a;
+                --muted: #ffffff;
                 /* Satu biru + satu pink untuk seluruh app */
                 --blue: #2563eb;
                 --blue-rgb: 37, 99, 235;
@@ -248,20 +248,26 @@
             .mobile-container .bg-\[\#fbfbfa\] {
                 background-color: transparent !important;
             }
+            /* v90: teks abu hardcode -> putih penuh (kecuali warna dinamis) */
             .mobile-container .text-gray-900,
             .mobile-container .text-gray-800,
-            .mobile-container .text-gray-700 {
-                color: #f4f4f4 !important;
-            }
+            .mobile-container .text-gray-700,
             .mobile-container .text-gray-600,
-            .mobile-container .text-gray-500 {
-                color: #a3a3a3 !important;
+            .mobile-container .text-gray-500,
+            .mobile-container .text-gray-400,
+            .mobile-container .text-gray-300,
+            .mobile-container .text-gray-100 {
+                color: #ffffff !important;
             }
-            .mobile-container .text-gray-400 {
-                color: #7c7c7c !important;
-            }
-            .mobile-container .text-gray-300 {
-                color: #5f5f5f !important;
+            .mobile-container .text-white\/80,
+            .mobile-container .text-white\/70,
+            .mobile-container .text-white\/60,
+            .mobile-container .text-white\/55,
+            .mobile-container .text-white\/50,
+            .mobile-container .text-white\/45,
+            .mobile-container .text-white\/40,
+            .mobile-container .text-white\/35 {
+                color: #ffffff !important;
             }
             .mobile-container .border-gray-100,
             .mobile-container .border-gray-200 {
@@ -328,13 +334,15 @@
             .mobile-container select,
             .mobile-container textarea {
                 background-color: #141313 !important;
-                color: #f5f5f5 !important;
+                color: #ffffff !important;
                 border-color: var(--border) !important;
             }
             .mobile-container input::placeholder,
             .mobile-container textarea::placeholder {
-                color: #6f6f6f !important;
+                color: #ffffff !important;
             }
+            /* Pengecualian timer terang: placeholder tetap abu di atas latar terang */
+            .mobile-container .masak-timer-field input::placeholder { color: #6f6f6f !important; }
 
             /* input nilai juri: besar & kontras, nyaman untuk pengguna lanjut usia */
             .juri-score-input {
@@ -474,7 +482,7 @@
                 font-weight: 800;
                 letter-spacing: 0.18em;
                 text-transform: uppercase;
-                color: #8b8b93;
+                color: #ffffff;
             }
             .header-menu-item {
                 display: flex;
@@ -704,7 +712,7 @@
                 font-weight: 800;
                 letter-spacing: 0.2em;
                 text-transform: uppercase;
-                color: rgba(255, 255, 255, 0.5);
+                color: #ffffff;
             }
             .papan-info-dot {
                 width: 5px;
@@ -721,7 +729,7 @@
                 border-radius: 999px;
                 border: 1px solid rgba(255, 255, 255, 0.12);
                 background: rgba(255, 255, 255, 0.05);
-                color: #cfcfd2;
+                color: #ffffff;
                 font-family: inherit;
                 font-size: 13px;
                 font-weight: 700;
@@ -736,7 +744,7 @@
                 margin: 0;
                 font-size: 16.5px;
                 line-height: 1.6;
-                color: #e3e3e5;
+                color: #ffffff;
                 white-space: pre-wrap;
                 overflow-wrap: anywhere;
             }
@@ -745,7 +753,7 @@
                 font-size: 14.5px;
                 font-weight: 500;
                 letter-spacing: 0.01em;
-                color: rgba(255, 255, 255, 0.34);
+                color: #ffffff;
             }
             .papan-info-input {
                 width: 100%;
@@ -755,12 +763,12 @@
                 border-radius: 11px;
                 border: 1px solid rgba(255, 255, 255, 0.16);
                 background: rgba(0, 0, 0, 0.28);
-                color: #f2f2f3;
+                color: #ffffff;
                 font-family: inherit;
                 font-size: 16px;
                 line-height: 1.55;
             }
-            .papan-info-input::placeholder { color: rgba(255, 255, 255, 0.3); }
+            .papan-info-input::placeholder { color: #ffffff; }
             .papan-info-input:focus {
                 outline: none;
                 border-color: rgba(var(--accent-rgb), 0.6);
@@ -784,7 +792,7 @@
             .papan-info-cancel {
                 border: 1px solid rgba(255, 255, 255, 0.12);
                 background: rgba(255, 255, 255, 0.05);
-                color: #cfcfd2;
+                color: #ffffff;
             }
             .papan-info-post {
                 border: 1px solid rgba(var(--accent-rgb), 0.55);
@@ -988,7 +996,7 @@
             .mobile-container .stat-card-blue input::placeholder,
             .mobile-container .stat-card-pink input::placeholder,
             .mobile-container .stat-card-gray input::placeholder {
-                color: rgba(255, 255, 255, 0.55) !important;
+                color: #ffffff !important;
             }
 
             /* badge pastel lebih gelap */
@@ -1064,7 +1072,7 @@
                 font-size: 14px;
                 letter-spacing: 0.14em;
                 text-transform: uppercase;
-                color: #9a9a9a;
+                color: #ffffff;
                 font-weight: 800;
             }
             .masak-input,
@@ -1256,7 +1264,7 @@
                 font-weight: 700;
                 background: rgba(255, 255, 255, 0.04);
                 border: 1px dashed #333;
-                color: #6f6f6f;
+                color: #ffffff;
             }
             .papan-slot.filled {
                 border-style: solid;
@@ -2253,13 +2261,13 @@
             .quiz-loading-title {
                 font-size: 17px;
                 font-weight: 800;
-                color: #f4f4f5;
+                color: #ffffff;
             }
             .quiz-loading-sub {
                 max-width: 240px;
                 font-size: 15px;
                 line-height: 1.5;
-                color: #9a9aa2;
+                color: #ffffff;
             }
             .quiz-shell.quiz-ready .quiz-loading {
                 display: none;
@@ -2866,9 +2874,9 @@
                         <template x-if="!editingHero">
                             <div class="flex items-start justify-between gap-2">
                                 <div class="min-w-0 flex-1">
-                                    <p class="text-[9px] uppercase tracking-[0.18em] text-[#9a9a9a] font-semibold" x-text="config.heroKicker || 'GENERUS KULON PROGO'"></p>
+                                    <p class="text-[9px] uppercase tracking-[0.18em] text-white font-semibold" x-text="config.heroKicker || 'GENERUS KULON PROGO'"></p>
                                     <h2 class="hero-title text-white text-[20px] min-[360px]:text-[24px] leading-[1.05] mt-1" x-text="config.heroTitle || 'GenAwards'"></h2>
-                                    <p class="text-[11px] text-[#9a9a9a] mt-1" x-text="config.heroDesc || 'Pengajian Akhir Tahun 2026'"></p>
+                                    <p class="text-[11px] text-white mt-1" x-text="config.heroDesc || 'Pengajian Akhir Tahun 2026'"></p>
                                 </div>
                                 <!-- Ringkasan peserta di sisi kanan hero -->
                                 <div x-show="isAdmin || isPanitia" class="hero-stats min-w-0 pl-2.5 border-l border-white/10 text-[10px] space-y-1 self-center">
@@ -2897,20 +2905,20 @@
                         <template x-if="editingHero">
                             <div class="space-y-2">
                                 <div>
-                                    <label class="text-[9px] font-bold uppercase tracking-wider text-[#9a9a9a]">Kicker</label>
+                                    <label class="text-[9px] font-bold uppercase tracking-wider text-white">Kicker</label>
                                     <input type="text" x-model="editHeroKicker" placeholder="GENERUS KULON PROGO" class="w-full mt-0.5 p-1.5 border rounded text-[11px]" />
                                 </div>
                                 <div>
-                                    <label class="text-[9px] font-bold uppercase tracking-wider text-[#9a9a9a]">Judul</label>
+                                    <label class="text-[9px] font-bold uppercase tracking-wider text-white">Judul</label>
                                     <input type="text" x-model="editHeroTitle" placeholder="GenAwards" class="w-full mt-0.5 p-1.5 border rounded text-[11px]" />
                                 </div>
                                 <div>
-                                    <label class="text-[9px] font-bold uppercase tracking-wider text-[#9a9a9a]">Deskripsi</label>
+                                    <label class="text-[9px] font-bold uppercase tracking-wider text-white">Deskripsi</label>
                                     <input type="text" x-model="editHeroDesc" placeholder="Pengajian Akhir Tahun 2026" class="w-full mt-0.5 p-1.5 border rounded text-[11px]" />
                                 </div>
                                 <div class="flex justify-end gap-1.5 pt-0.5">
                                     <button @click="saveHero()" :disabled="isLoading" class="btn-primary px-2.5 py-1 rounded-lg text-[10px] font-bold disabled:opacity-50">Simpan</button>
-                                    <button @click="cancelEditHero()" class="px-2.5 py-1 rounded-lg bg-white/10 text-[#cfcfcf] text-[10px] font-bold">Batal</button>
+                                    <button @click="cancelEditHero()" class="px-2.5 py-1 rounded-lg bg-white/10 text-white text-[10px] font-bold">Batal</button>
                                 </div>
                             </div>
                         </template>
@@ -2923,7 +2931,7 @@
                                 <span class="text-[8px] uppercase tracking-wider text-white/45 font-bold shrink-0">Gelang kamu</span>
                                 <span class="text-[11px] font-black gelang-label truncate" x-text="myBandLabel"></span>
                             </div>
-                            <button @click="changeBand()" class="shrink-0 px-2 py-1 rounded-lg bg-white/10 text-[#cfcfcf] text-[9px] font-bold">Ganti gelang</button>
+                            <button @click="changeBand()" class="shrink-0 px-2 py-1 rounded-lg bg-white/10 text-white text-[9px] font-bold">Ganti gelang</button>
                         </div>
                         <p x-show="bandNotice" x-text="bandNotice" class="text-[9px] text-amber-300 font-semibold"></p>
                     </div>
@@ -2993,7 +3001,7 @@
                         <div x-show="isAdmin" class="relative mr-auto" @click.outside="adminMenuOpen = false">
                             <button
                                 @click="adminMenuOpen = !adminMenuOpen"
-                                class="p-2 rounded-lg text-[#e8e8e8] bg-white/[0.06] border border-white/25 hover:text-white hover:bg-white/10 hover:border-white/40 transition-colors"
+                                class="p-2 rounded-lg text-white bg-white/[0.06] border border-white/25 hover:text-white hover:bg-white/10 hover:border-white/40 transition-colors"
                                 title="Menu lainnya"
                                 aria-haspopup="true"
                                 :aria-expanded="adminMenuOpen ? 'true' : 'false'"
@@ -3167,14 +3175,14 @@
                                         <p class="text-[9px] uppercase tracking-wider text-white/45 font-bold">Nama juri</p>
                                         <p class="text-xs font-bold text-white truncate" x-text="userNama || 'Juri'"></p>
                                     </div>
-                                    <button @click="editingMyNama = true; editMyNama = userNama" class="shrink-0 rounded-lg bg-white/10 px-2.5 py-1.5 text-[10px] font-bold text-[#dcdcdc]">Ubah</button>
+                                    <button @click="editingMyNama = true; editMyNama = userNama" class="shrink-0 rounded-lg bg-white/10 px-2.5 py-1.5 text-[10px] font-bold text-white">Ubah</button>
                                 </div>
                             </template>
                             <template x-if="editingMyNama">
                                 <div class="flex items-center gap-1.5">
                                     <input type="text" x-model="editMyNama" placeholder="Nama juri" class="flex-1 min-w-0 rounded-lg border border-white/15 bg-black/25 px-2 py-1 text-xs text-white" />
                                     <button @click="updateMyNama()" class="shrink-0 rounded-lg bg-emerald-500/90 px-2.5 py-1.5 text-[10px] font-bold text-white">Simpan</button>
-                                    <button @click="editingMyNama = false" class="shrink-0 rounded-lg bg-white/10 px-2.5 py-1.5 text-[10px] font-bold text-[#dcdcdc]">Batal</button>
+                                    <button @click="editingMyNama = false" class="shrink-0 rounded-lg bg-white/10 px-2.5 py-1.5 text-[10px] font-bold text-white">Batal</button>
                                 </div>
                             </template>
                         </div>
@@ -4827,7 +4835,7 @@
                     <div class="w-full max-w-5xl mx-auto bg-[#0b0b0b] border border-[#2a2a2a] sm:rounded-2xl min-h-full sm:min-h-0">
                         <div class="denah-overlay-head flex items-center justify-between gap-3 px-4 py-3 border-b border-[#2a2a2a] sticky top-0 bg-[#0b0b0b] sm:rounded-t-2xl z-10">
                             <div class="min-w-0">
-                                <p class="text-[8px] uppercase tracking-[0.18em] text-[#9a9a9a] font-bold">Denah Lokasi</p>
+                                <p class="text-[8px] uppercase tracking-[0.18em] text-white font-bold">Denah Lokasi</p>
                                 <p class="text-sm font-black text-white">Tata Ruang &amp; Zonasi</p>
                             </div>
                             <button
@@ -4855,9 +4863,9 @@
             >
                 <div class="w-full max-w-xs space-y-4">
                     <div class="text-center space-y-1">
-                        <p class="text-[9px] uppercase tracking-[0.18em] text-[#9a9a9a] font-semibold" x-text="config.heroKicker || 'GENERUS KULON PROGO'"></p>
+                        <p class="text-[9px] uppercase tracking-[0.18em] text-white font-semibold" x-text="config.heroKicker || 'GENERUS KULON PROGO'"></p>
                         <h2 class="text-2xl font-black text-white leading-tight">Masukkan Gelang</h2>
-                        <p class="text-[11px] text-[#9a9a9a]">Pilih warna dan nomor gelang yang kamu pakai.</p>
+                        <p class="text-[11px] text-white">Pilih warna dan nomor gelang yang kamu pakai.</p>
                     </div>
 
                     <div class="grid grid-cols-2 gap-2">
@@ -4866,7 +4874,7 @@
                     </div>
 
                     <div class="space-y-1">
-                        <label class="text-[9px] font-bold uppercase tracking-wider text-[#9a9a9a]">Nomor Gelang</label>
+                        <label class="text-[9px] font-bold uppercase tracking-wider text-white">Nomor Gelang</label>
                         <input
                             id="band-gate-input"
                             type="text"
@@ -4879,7 +4887,7 @@
                             @input="onBandInput($event)"
                             @keydown.enter.prevent="submitBand()"
                             placeholder="nomor gelang"
-                            class="w-full text-center text-3xl font-black tracking-[0.2em] p-3 rounded-xl bg-[#141313] border border-[#2a2a2a] text-white focus:outline-none focus:border-white/40 placeholder:text-[14px] placeholder:font-bold placeholder:tracking-[0.04em] placeholder:text-[#6b6b6b]"
+                            class="w-full text-center text-3xl font-black tracking-[0.2em] p-3 rounded-xl bg-[#141313] border border-[#2a2a2a] text-white focus:outline-none focus:border-white/40 placeholder:text-[14px] placeholder:font-bold placeholder:tracking-[0.04em] placeholder:text-white"
                         />
                     </div>
 
@@ -4902,7 +4910,7 @@
                         <span x-show="bandLoading">Memeriksa…</span>
                     </button>
 
-                    <button @click="showLogin = true" class="w-full text-center text-[10px] text-[#6b6b6b] underline">Masuk sebagai admin / juri</button>
+                    <button @click="showLogin = true" class="w-full text-center text-[10px] text-white underline">Masuk sebagai admin / juri</button>
                 </div>
             </div>
             </template>
@@ -5071,7 +5079,7 @@
                                 </div>
                             </div>
                             <p
-                                class="max-h-[56%] overflow-hidden whitespace-pre-line text-2xl font-semibold leading-snug text-[#f4f1e9]"
+                                class="max-h-[56%] overflow-hidden whitespace-pre-line text-2xl font-semibold leading-snug text-white"
                                 x-text="selectedAnonShare ? selectedAnonShare.message : ''"
                             ></p>
                             <div class="space-y-3">
@@ -5207,8 +5215,8 @@
                     <div x-show="dialogView === 'detail'" class="space-y-4">
                     <!-- Admin atau anggota grup pemenang: pilih menu untuk grup -->
                     <div x-show="masakPickVisible(selectedGroupDialogName)" class="rounded-2xl border border-white/10 bg-white/[0.03] px-3 py-3 space-y-2">
-                        <p class="text-[9px] uppercase tracking-[0.18em] text-[#9a9a9a] font-semibold">Pilih Menu Pemenang</p>
-                        <p class="text-[10px] font-semibold text-[#9a9a9a] leading-snug">Pilihan pertama langsung final untuk seluruh grup dan tidak bisa diganti.</p>
+                        <p class="text-[9px] uppercase tracking-[0.18em] text-white font-semibold">Pilih Menu Pemenang</p>
+                        <p class="text-[10px] font-semibold text-white leading-snug">Pilihan pertama langsung final untuk seluruh grup dan tidak bisa diganti.</p>
                         <div class="grid grid-cols-2 gap-2">
                             <template x-for="menu in masak.menus" :key="'dlg-' + menu.key">
                                 <button
@@ -5412,7 +5420,7 @@
                                 </svg>
                                 <span>Timer</span>
                             </button>
-                            <span class="text-[9px] font-black text-gray-600 shrink-0 select-none" title="Versi tampilan">v89</span>
+                            <span class="text-[9px] font-black text-gray-600 shrink-0 select-none" title="Versi tampilan">v90</span>
                         </div>
                     </div>
 
@@ -5569,7 +5577,7 @@
                                 </svg>
                                 <span x-text="masakTimerFullscreen ? 'Keluar Layar Penuh' : 'Layar Penuh'"></span>
                             </button>
-                            <span class="masak-timer-ver" title="Versi tampilan">v89</span>
+                            <span class="masak-timer-ver" title="Versi tampilan">v90</span>
                         </div>
                     </div>
 
