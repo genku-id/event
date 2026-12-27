@@ -205,7 +205,7 @@
                         rgba(11, 11, 11, 0.5) 93%,
                         rgba(11, 11, 11, 0.75) 100%
                     ),
-                    url("assets/bg-hands.webp");
+                    url("assets/bg-statue.webp");
                 /* Browser modern memilih AVIF (±109 KB); WebP tetap menjadi
                    cadangan untuk perangkat lama. */
                 background-image:
@@ -218,14 +218,14 @@
                         rgba(11, 11, 11, 0.75) 100%
                     ),
                     image-set(
-                        url("assets/bg-hands.avif") type("image/avif"),
-                        url("assets/bg-hands.webp") type("image/webp")
+                        url("assets/bg-statue.avif") type("image/avif"),
+                        url("assets/bg-statue.webp") type("image/webp")
                     );
                 background-repeat: no-repeat, no-repeat;
-                /* ilustrasi digeser turun 7vh: ornamen alas gambar keluar layar,
-                   jadi wallpaper terlihat mepet / menyambung ke bawah */
-                background-position: top left, center calc(100% + 7vh);
-                background-size: 100% 100%, 204% auto;
+                /* ilustrasi digeser turun 24vh: ujung atas gambar berhenti tepat
+                   di 3/4 layar (dari bawah) dan alas hitam gambar keluar layar. */
+                background-position: top left, center calc(100% + 24vh);
+                background-size: 100% 100%, auto 100%;
             }
             .mobile-container > main {
                 position: relative;
@@ -793,6 +793,26 @@
                 box-shadow: 0 6px 16px rgba(var(--accent-rgb), 0.22);
             }
             .papan-info-post:disabled { opacity: 0.55; }
+            /* Popup pengumuman: konten hanya tampil di popup */
+            .info-popup-card {
+                width: 100%;
+                max-width: 430px;
+                max-height: 78dvh;
+                overflow-y: auto;
+            }
+            .info-popup-close {
+                display: grid;
+                place-items: center;
+                width: 30px;
+                height: 30px;
+                border-radius: 999px;
+                border: 1px solid rgba(255, 255, 255, 0.12);
+                background: rgba(255, 255, 255, 0.05);
+                color: #cfcfd2;
+                flex-shrink: 0;
+            }
+            .info-popup-close:active { background: rgba(255, 255, 255, 0.12); }
+            .info-popup-close svg { width: 14px; height: 14px; }
             /* Kartu pintu masuk denah (peserta) */
             .denah-entry {
                 display: flex;
@@ -840,6 +860,22 @@
                 color: #fff;
                 line-height: 1.2;
             }
+            /* Baris denah+pengumuman: ubin vertikal (ikon di atas, judul di bawah) */
+            .info-pair .denah-entry {
+                flex-direction: column;
+                align-items: center;
+                text-align: center;
+                gap: 8px;
+                position: relative;
+                padding: 14px 10px 12px;
+            }
+            .info-pair .denah-entry-copy { flex: none; }
+            .info-pair .denah-entry-title { font-size: 16px; }
+            .info-pair .denah-entry-arrow {
+                position: absolute;
+                top: 10px;
+                right: 10px;
+            }
             .denah-entry-sub {
                 display: block;
                 margin-top: 1px;
@@ -853,7 +889,7 @@
                 margin-top: 2px;
                 font-size: 16px;
                 font-weight: 700;
-                color: #fff;
+                color: var(--accent-soft);
                 line-height: 1.3;
                 overflow-wrap: anywhere;
             }
@@ -2017,9 +2053,12 @@
                             rgba(11, 11, 11, 0.5) 93%,
                             rgba(11, 11, 11, 0.75) 100%
                         ),
-                        url("assets/bg-sculpture.webp");
-                    background-size: 100% 100%, contain;
-                    background-position: top left, center bottom;
+                        image-set(
+                            url("assets/bg-statue.avif") type("image/avif"),
+                            url("assets/bg-statue.webp") type("image/webp")
+                        );
+                    background-size: 100% 100%, auto 100%;
+                    background-position: top left, center calc(100% + 24vh);
                 }
                 .app-header {
                     max-width: 1280px;
@@ -2832,7 +2871,7 @@
                                     <p class="text-[11px] text-[#9a9a9a] mt-1" x-text="config.heroDesc || 'Pengajian Akhir Tahun 2026'"></p>
                                 </div>
                                 <!-- Ringkasan peserta di sisi kanan hero -->
-                                <div class="hero-stats min-w-0 pl-2.5 border-l border-white/10 text-[10px] space-y-1 self-center">
+                                <div x-show="isAdmin || isPanitia" class="hero-stats min-w-0 pl-2.5 border-l border-white/10 text-[10px] space-y-1 self-center">
                                     <div class="flex items-center justify-between gap-2">
                                         <span class="text-[8px] uppercase tracking-wider text-white/50 font-bold">Biru</span>
                                         <span class="text-sm font-black text-[#7ea6ff] leading-none tabular-nums" x-text="stats.blueCount"></span>
@@ -2877,62 +2916,60 @@
                         </template>
                     </div>
 
-                    <!-- ===== Papan Pengumuman ===== -->
-                    <section class="papan-info" aria-labelledby="papan-info-title">
-                        <div class="papan-info-head">
-                            <span class="papan-info-label" id="papan-info-title">
-                                <span class="papan-info-dot" aria-hidden="true"></span>
-                                Papan Pengumuman
-                            </span>
+                    <!-- ===== Gelang kamu: tepat di bawah kartu judul ===== -->
+                    <div x-show="myBand && config.bukaGelang && !isAdmin && !isJuri" class="rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2.5 space-y-1">
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="flex items-baseline gap-1.5 min-w-0">
+                                <span class="text-[8px] uppercase tracking-wider text-white/45 font-bold shrink-0">Gelang kamu</span>
+                                <span class="text-[11px] font-black gelang-label truncate" x-text="myBandLabel"></span>
+                            </div>
+                            <button @click="changeBand()" class="shrink-0 px-2 py-1 rounded-lg bg-white/10 text-[#cfcfcf] text-[9px] font-bold">Ganti gelang</button>
+                        </div>
+                        <p x-show="bandNotice" x-text="bandNotice" class="text-[9px] text-amber-300 font-semibold"></p>
+                    </div>
+
+                    <!-- ===== Denah (kiri) & Pengumuman (kanan): dua kolom ===== -->
+                    <div class="info-pair grid grid-cols-2 gap-2">
+                        <template x-if="!isAdmin">
                             <button
                                 type="button"
-                                x-show="isAdmin && !infoEditing"
-                                @click="startEditInfo()"
-                                class="papan-info-edit"
-                                :aria-label="infoText ? 'Edit pengumuman' : 'Tulis pengumuman'"
+                                @click="openDenah()"
+                                class="denah-entry h-full"
+                                aria-label="Buka denah lokasi"
                             >
-                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                    <path d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+                                <span class="denah-entry-icon" aria-hidden="true">
+                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />
+                                    </svg>
+                                </span>
+                                <span class="denah-entry-copy">
+                                    <span class="denah-entry-title">Denah Lokasi</span>
+                                </span>
+                                <svg class="denah-entry-arrow" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
                                 </svg>
-                                <span x-text="infoText ? 'Edit' : 'Tulis'"></span>
                             </button>
-                        </div>
-
-                        <template x-if="!infoEditing">
-                            <div>
-                                <template x-if="infoText">
-                                    <p class="papan-info-text" x-text="infoText"></p>
-                                </template>
-                                <template x-if="!infoText">
-                                    <p class="papan-info-empty">Belum ada info dari panitia.</p>
-                                </template>
-                            </div>
                         </template>
-
-                        <template x-if="infoEditing">
-                            <div>
-                                <textarea
-                                    class="papan-info-input"
-                                    rows="5"
-                                    maxlength="4000"
-                                    x-model="editInfoText"
-                                    placeholder="Tulis pengumuman untuk peserta…"
-                                    aria-label="Teks pengumuman"
-                                ></textarea>
-                                <div class="papan-info-actions">
-                                    <button type="button" class="papan-info-cancel" @click="cancelEditInfo()">Batal</button>
-                                    <button
-                                        type="button"
-                                        class="papan-info-post"
-                                        @click="saveInfo()"
-                                        :disabled="infoSaving"
-                                        x-text="infoSaving ? 'Memposting…' : 'Posting'"
-                                    ></button>
-                                </div>
-                            </div>
-                        </template>
-
-                    </section>
+                        <button
+                            type="button"
+                            @click="openInfoPopup()"
+                            class="denah-entry h-full"
+                            style="grid-column-start: 2;"
+                            aria-label="Buka pengumuman"
+                        >
+                            <span class="denah-entry-icon" aria-hidden="true">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75v-.7V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0" />
+                                </svg>
+                            </span>
+                            <span class="denah-entry-copy">
+                                <span class="denah-entry-title">Pengumuman</span>
+                            </span>
+                            <svg class="denah-entry-arrow" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                            </svg>
+                        </button>
+                    </div>
 
                     <!-- Pintu papan pembagian menu (admin): sekali ketuk, di luar menu titik 3 -->
                     <button x-show="isAdmin" type="button" @click="openMasakPage()" class="denah-entry" aria-label="Buka papan pembagian menu masak">
@@ -2949,8 +2986,6 @@
                             <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
                         </svg>
                     </button>
-
-                    <!-- Identitas gelang menyatu dengan kartu grup peserta -->
 
                     <!-- Pencil toggle + Acak + X (simpan & tutup) -->
                     <div x-show="isAdmin || isPanitia" class="relative flex items-center justify-end gap-2">
@@ -3155,17 +3190,6 @@
                                 :class="{
                                     'border-amber-500/40': group.groupName === 'PANITIA'
                                 }">
-                                <!-- Identitas gelang peserta di bagian atas kartu grupnya -->
-                                <div x-show="myBand && config.bukaGelang && !isAdmin && !isJuri && group.groupName === myBand.group" class="space-y-1 border-b border-white/10 pb-2">
-                                    <div class="flex items-center justify-between gap-2">
-                                        <div class="flex items-baseline gap-1.5 min-w-0">
-                                            <span class="text-[8px] uppercase tracking-wider text-white/45 font-bold shrink-0">Gelang kamu</span>
-                                            <span class="text-[11px] font-black gelang-label truncate" x-text="myBandLabel"></span>
-                                        </div>
-                                        <button @click.stop="changeBand()" class="shrink-0 px-2 py-1 rounded-lg bg-white/10 text-[#cfcfcf] text-[9px] font-bold">Ganti gelang</button>
-                                    </div>
-                                    <p x-show="bandNotice" x-text="bandNotice" class="text-[9px] text-amber-300 font-semibold"></p>
-                                </div>
                                 <!-- Lencana Juara (Top 3) - di tepi kiri atas kotak -->
                                 <template x-if="groupRank(group.groupName) > 0">
                                     <div class="absolute -top-2.5 -left-1 z-10 pointer-events-none select-none">
@@ -3267,28 +3291,6 @@
                         </template>
                     </div>
 
-                    <!-- Kartu pintu masuk denah: denah baru terbuka setelah diketuk -->
-                    <template x-if="!isAdmin">
-                        <button
-                            type="button"
-                            @click="openDenah()"
-                            class="denah-entry"
-                            aria-label="Buka denah lokasi"
-                        >
-                            <span class="denah-entry-icon" aria-hidden="true">
-                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />
-                                </svg>
-                            </span>
-                            <span class="denah-entry-copy">
-                                <span class="denah-entry-title">Denah Lokasi</span>
-                                <span class="denah-entry-sub">Tata ruang &amp; zonasi · ketuk untuk membuka</span>
-                            </span>
-                            <svg class="denah-entry-arrow" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
-                            </svg>
-                        </button>
-                    </template>
                     </div>
 
                     <!-- Kartu pintu masuk rundown (peserta): terbuka di dalam tab Info -->
@@ -3307,8 +3309,7 @@
                         <span class="denah-entry-copy">
                             <span class="denah-entry-title">Rundown Acara</span>
                             <span class="denah-entry-sub" x-show="activeRundown">
-                                <span class="font-bold" style="color: var(--accent-soft)">Sedang berlangsung</span>
-                                <span class="denah-entry-now-title" x-text="activeRundown && activeRundown.day ? activeRundown.day : ''"></span>
+                                <span class="denah-entry-now-title" x-show="activeRundown && activeRundown.day" x-text="activeRundown && activeRundown.day ? activeRundown.day : ''"></span>
                                 <span class="block" x-text="activeRundown ? [activeRundown.time, activeRundown.activity].filter(Boolean).join(' · ') : ''"></span>
                             </span>
                         </span>
@@ -4741,6 +4742,79 @@
                 </div>
             </template>
 
+            <!-- Popup Papan Pengumuman: konten pengumuman hanya tampil di sini -->
+            <template x-if="infoPopupOpen">
+                <div
+                    class="fixed inset-0 z-[66] flex items-center justify-center p-4"
+                    role="dialog"
+                    aria-modal="true"
+                    aria-labelledby="info-popup-title"
+                    @keydown.escape.window="closeInfoPopup()"
+                >
+                    <div class="absolute inset-0 bg-black/65" @click="closeInfoPopup()"></div>
+                    <div class="papan-info info-popup-card relative popup-scroll">
+                        <div class="papan-info-head">
+                            <span class="papan-info-label" id="info-popup-title">
+                                <span class="papan-info-dot" aria-hidden="true"></span>
+                                Papan Pengumuman
+                            </span>
+                            <div class="flex items-center gap-1.5">
+                                <button
+                                    type="button"
+                                    x-show="isAdmin && !infoEditing"
+                                    @click="startEditInfo()"
+                                    class="papan-info-edit"
+                                    :aria-label="infoText ? 'Edit pengumuman' : 'Tulis pengumuman'"
+                                >
+                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <path d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+                                    </svg>
+                                    <span x-text="infoText ? 'Edit' : 'Tulis'"></span>
+                                </button>
+                                <button type="button" class="info-popup-close" @click="closeInfoPopup()" aria-label="Tutup pengumuman">
+                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                        <template x-if="!infoEditing">
+                            <div>
+                                <template x-if="infoText">
+                                    <p class="papan-info-text" x-text="infoText"></p>
+                                </template>
+                                <template x-if="!infoText">
+                                    <p class="papan-info-empty">Belum ada info dari panitia.</p>
+                                </template>
+                                <p x-show="infoUpdatedLabel" class="mt-2 text-[10px] text-white/35 font-semibold" x-text="'Terakhir diperbarui ' + infoUpdatedLabel"></p>
+                            </div>
+                        </template>
+                        <template x-if="infoEditing">
+                            <div>
+                                <textarea
+                                    class="papan-info-input"
+                                    rows="5"
+                                    maxlength="4000"
+                                    x-model="editInfoText"
+                                    placeholder="Tulis pengumuman untuk peserta…"
+                                    aria-label="Teks pengumuman"
+                                ></textarea>
+                                <div class="papan-info-actions">
+                                    <button type="button" class="papan-info-cancel" @click="cancelEditInfo()">Batal</button>
+                                    <button
+                                        type="button"
+                                        class="papan-info-post"
+                                        @click="saveInfo()"
+                                        :disabled="infoSaving"
+                                        x-text="infoSaving ? 'Memposting…' : 'Posting'"
+                                    ></button>
+                                </div>
+                            </div>
+                        </template>
+                    </div>
+                </div>
+            </template>
+
             <!-- Overlay Denah Lokasi (dibuka dari kartu peserta / menu titik 3 admin) -->
             <template x-if="denahOpen">
                 <div
@@ -5338,7 +5412,7 @@
                                 </svg>
                                 <span>Timer</span>
                             </button>
-                            <span class="text-[9px] font-black text-gray-600 shrink-0 select-none" title="Versi tampilan">v88</span>
+                            <span class="text-[9px] font-black text-gray-600 shrink-0 select-none" title="Versi tampilan">v89</span>
                         </div>
                     </div>
 
@@ -5495,7 +5569,7 @@
                                 </svg>
                                 <span x-text="masakTimerFullscreen ? 'Keluar Layar Penuh' : 'Layar Penuh'"></span>
                             </button>
-                            <span class="masak-timer-ver" title="Versi tampilan">v88</span>
+                            <span class="masak-timer-ver" title="Versi tampilan">v89</span>
                         </div>
                     </div>
 
@@ -5777,6 +5851,7 @@
                     // Papan pengumuman: teks disimpan di localStorage; versi
                     // kecil dicek saat app/tab aktif, teks lengkap hanya saat berubah.
                     infoText: "",
+                    infoPopupOpen: false,
                     infoVersi: 0,
                     infoDiperbarui: "",
                     infoOleh: "",
@@ -6613,6 +6688,7 @@
                             this.quizOpen ||
                             this.instantOpen ||
                             this.denahOpen ||
+                            this.infoPopupOpen ||
                             this.adminMenuOpen ||
                             this.showMasakPage ||
                             this.selectedGroupDialogName ||
@@ -6673,6 +6749,7 @@
                         if (this.quizOpen) { this.closeQuiz(); return true; }
                         if (this.instantOpen) { this.closeInstant(); return true; }
                         if (this.denahOpen) { this.closeDenah(); return true; }
+                        if (this.infoPopupOpen) { this.closeInfoPopup(); return true; }
                         if (this.masakTimerOpen) { this.closeMasakTimer(); return true; }
                         if (this.showMasakPage) { this.closeMasakPage(); return true; }
                         if (this.selectedGroupDialogName) {
@@ -8631,6 +8708,16 @@
                         if (this.infoWatcher && typeof this.infoWatcher.check === "function") {
                             this.infoWatcher.check();
                         }
+                    },
+
+                    openInfoPopup() {
+                        this.infoPopupOpen = true;
+                        this._checkInfoNow();
+                    },
+
+                    closeInfoPopup() {
+                        this.infoPopupOpen = false;
+                        if (this.infoEditing) this.cancelEditInfo();
                     },
 
                     startEditInfo() {

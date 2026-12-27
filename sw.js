@@ -7,7 +7,7 @@
  *   lewat apa adanya — data harus selalu segar.
  */
 
-const CACHE = "pat2026-v88";
+const CACHE = "pat2026-v89";
 const SHELL = [
     "/",
     "/index.html",
@@ -15,8 +15,7 @@ const SHELL = [
     "/assets/icon-192.png",
     "/assets/icon-512.png",
     "/assets/icon-maskable-512.png",
-    "/assets/bg-hands.avif",
-    "/assets/bg-sculpture.webp",
+    "/assets/bg-statue.avif",
     "/assets/timer-chef.webp",
     "/assets/timer-trophy.webp",
     "/assets/timer-chef-whisk.webp",
