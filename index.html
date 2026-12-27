@@ -908,16 +908,15 @@
                 color: #6f6f6f;
             }
 
-            /* v91: kartu grup peserta naik menempel tepat di bawah Gelang kamu.
-               Hanya berlaku saat kartu Gelang kamu terlihat (peserta gelang);
-               admin/panitia/juri tetap urutan blok biasa. */
-            .info-main-stack:has(> .gelang-kamu-card:not([style*="display: none"])) {
+            /* v92: Gelang kamu menyatu di kartu grup peserta; kartu grup naik
+               tepat di bawah kartu judul. Hanya berlaku saat strip Gelang kamu
+               terlihat (peserta gelang); admin/panitia/juri urutan blok biasa. */
+            .info-main-stack:has(.gelang-kamu-strip:not([style*="display: none"])) {
                 display: flex;
                 flex-direction: column;
             }
-            .info-main-stack:has(> .gelang-kamu-card:not([style*="display: none"])) > .hero-card { order: -3; }
-            .info-main-stack:has(> .gelang-kamu-card:not([style*="display: none"])) > .gelang-kamu-card { order: -2; }
-            .info-main-stack:has(> .gelang-kamu-card:not([style*="display: none"])) > .info-groups { order: -1; }
+            .info-main-stack:has(.gelang-kamu-strip:not([style*="display: none"])) > .hero-card { order: -2; }
+            .info-main-stack:has(.gelang-kamu-strip:not([style*="display: none"])) > .info-groups { order: -1; }
             /* ---------- Tab Anon & Kesan: kartu buram (frosted glass) ---------- */
             .mobile-container .anon-tab .bg-white,
             .mobile-container .kesan-tab .bg-white {
@@ -2934,18 +2933,6 @@
                         </template>
                     </div>
 
-                    <!-- ===== Gelang kamu: tepat di bawah kartu judul ===== -->
-                    <div x-show="myBand && config.bukaGelang && !isAdmin && !isJuri" class="gelang-kamu-card rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2.5 space-y-1">
-                        <div class="flex items-center justify-between gap-2">
-                            <div class="flex items-baseline gap-1.5 min-w-0">
-                                <span class="text-[8px] uppercase tracking-wider text-white/45 font-bold shrink-0">Gelang kamu</span>
-                                <span class="text-[11px] font-black gelang-label truncate" x-text="myBandLabel"></span>
-                            </div>
-                            <button @click="changeBand()" class="shrink-0 px-2 py-1 rounded-lg bg-white/10 text-white text-[9px] font-bold">Ganti gelang</button>
-                        </div>
-                        <p x-show="bandNotice" x-text="bandNotice" class="text-[9px] text-amber-300 font-semibold"></p>
-                    </div>
-
                     <!-- ===== Denah (kiri) & Pengumuman (kanan): dua kolom ===== -->
                     <div class="info-pair grid grid-cols-2 gap-2">
                         <template x-if="!isAdmin">
@@ -3208,6 +3195,17 @@
                                 :class="{
                                     'border-amber-500/40': group.groupName === 'PANITIA'
                                 }">
+                                <!-- Gelang kamu: menyatu satu kartu dengan grup peserta -->
+                                <div x-show="myBand && config.bukaGelang && !isAdmin && !isJuri && group.groupName === myBand.group" class="gelang-kamu-card gelang-kamu-strip space-y-1 border-b border-white/10 pb-2">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <div class="flex items-baseline gap-1.5 min-w-0">
+                                            <span class="text-[8px] uppercase tracking-wider text-white/45 font-bold shrink-0">Gelang kamu</span>
+                                            <span class="text-[11px] font-black gelang-label truncate" x-text="myBandLabel"></span>
+                                        </div>
+                                        <button @click.stop="changeBand()" class="shrink-0 px-2 py-1 rounded-lg bg-white/10 text-white text-[9px] font-bold">Ganti gelang</button>
+                                    </div>
+                                    <p x-show="bandNotice" x-text="bandNotice" class="text-[9px] text-amber-300 font-semibold"></p>
+                                </div>
                                 <!-- Lencana Juara (Top 3) - di tepi kiri atas kotak -->
                                 <template x-if="groupRank(group.groupName) > 0">
                                     <div class="absolute -top-2.5 -left-1 z-10 pointer-events-none select-none">
@@ -5430,7 +5428,7 @@
                                 </svg>
                                 <span>Timer</span>
                             </button>
-                            <span class="text-[9px] font-black text-gray-600 shrink-0 select-none" title="Versi tampilan">v91</span>
+                            <span class="text-[9px] font-black text-gray-600 shrink-0 select-none" title="Versi tampilan">v92</span>
                         </div>
                     </div>
 
@@ -5587,7 +5585,7 @@
                                 </svg>
                                 <span x-text="masakTimerFullscreen ? 'Keluar Layar Penuh' : 'Layar Penuh'"></span>
                             </button>
-                            <span class="masak-timer-ver" title="Versi tampilan">v91</span>
+                            <span class="masak-timer-ver" title="Versi tampilan">v92</span>
                         </div>
                     </div>
 
