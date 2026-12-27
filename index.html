@@ -584,9 +584,9 @@
                 font-weight: 700;
                 letter-spacing: -0.015em;
             }
-            .stat-card-blue { background: var(--blue-card) !important; }
-            .stat-card-pink { background: var(--pink-card) !important; }
-            .stat-card-gray { background: var(--gray-card) !important; }
+            .stat-card-blue { background: rgba(var(--blue-rgb), 0.85) !important; }
+            .stat-card-pink { background: rgba(var(--pink-rgb), 0.85) !important; }
+            .stat-card-gray { background: rgba(101, 101, 101, 0.85) !important; }
             .app-nav {
                 background: rgba(18, 17, 17, 0.72) !important;
                 border: 1px solid rgba(255, 255, 255, 0.09) !important;
@@ -917,6 +917,28 @@
             }
             .info-main-stack:has(.gelang-kamu-strip:not([style*="display: none"])) > .hero-card { order: -2; }
             .info-main-stack:has(.gelang-kamu-strip:not([style*="display: none"])) > .info-groups { order: -1; }
+            /* v97: semua kartu buram (frosted glass seragam) */
+            .hero-card,
+            .group-card,
+            .papan-info,
+            .denah-entry,
+            .gelang-kamu-guest,
+            .stat-card-blue,
+            .stat-card-pink,
+            .stat-card-gray,
+            .masak-card,
+            .modal-panel {
+                -webkit-backdrop-filter: blur(14px) saturate(130%);
+                backdrop-filter: blur(14px) saturate(130%);
+            }
+            .mobile-container .bg-white\/\[0\.04\],
+            .mobile-container .bg-white\/\[0\.06\],
+            .mobile-container .bg-indigo-500\/10,
+            .mobile-container .bg-blue-50\/55,
+            .mobile-container .bg-blue-50\/75 {
+                -webkit-backdrop-filter: blur(14px) saturate(130%);
+                backdrop-filter: blur(14px) saturate(130%);
+            }
             /* ---------- Tab Anon & Kesan: kartu buram (frosted glass) ---------- */
             .mobile-container .anon-tab .bg-white,
             .mobile-container .kesan-tab .bg-white {
@@ -979,6 +1001,7 @@
             .chip-blue { background: var(--chip-blue) !important; color: #fff !important; }
             .chip-pink { background: var(--chip-pink) !important; color: #fff !important; }
             .modal-panel {
+                background: rgba(20, 20, 20, 0.82) !important;
                 border: 1px solid var(--border) !important;
                 box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55) !important;
             }
@@ -1073,7 +1096,7 @@
                     calc(30px + env(safe-area-inset-bottom, 0px));
             }
             .masak-card {
-                background: #161515;
+                background: rgba(22, 21, 21, 0.78);
                 border: 1px solid #2a2a2a;
                 border-radius: 18px;
             }
@@ -5463,7 +5486,7 @@
                                 </svg>
                                 <span>Timer</span>
                             </button>
-                            <span class="text-[9px] font-black text-gray-600 shrink-0 select-none" title="Versi tampilan">v96</span>
+                            <span class="text-[9px] font-black text-gray-600 shrink-0 select-none" title="Versi tampilan">v97</span>
                         </div>
                     </div>
 
@@ -5620,7 +5643,7 @@
                                 </svg>
                                 <span x-text="masakTimerFullscreen ? 'Keluar Layar Penuh' : 'Layar Penuh'"></span>
                             </button>
-                            <span class="masak-timer-ver" title="Versi tampilan">v96</span>
+                            <span class="masak-timer-ver" title="Versi tampilan">v97</span>
                         </div>
                     </div>
 
