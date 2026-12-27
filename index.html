@@ -908,6 +908,16 @@
                 color: #6f6f6f;
             }
 
+            /* v91: kartu grup peserta naik menempel tepat di bawah Gelang kamu.
+               Hanya berlaku saat kartu Gelang kamu terlihat (peserta gelang);
+               admin/panitia/juri tetap urutan blok biasa. */
+            .info-main-stack:has(> .gelang-kamu-card:not([style*="display: none"])) {
+                display: flex;
+                flex-direction: column;
+            }
+            .info-main-stack:has(> .gelang-kamu-card:not([style*="display: none"])) > .hero-card { order: -3; }
+            .info-main-stack:has(> .gelang-kamu-card:not([style*="display: none"])) > .gelang-kamu-card { order: -2; }
+            .info-main-stack:has(> .gelang-kamu-card:not([style*="display: none"])) > .info-groups { order: -1; }
             /* ---------- Tab Anon & Kesan: kartu buram (frosted glass) ---------- */
             .mobile-container .anon-tab .bg-white,
             .mobile-container .kesan-tab .bg-white {
@@ -2868,7 +2878,7 @@
 
             <main class="flex-grow px-4 pt-2 pb-tail space-y-4 bg-[#fbfbfa]" x-cloak>
                 <div x-show="currentTab === 'grup' && infoView === 'main' && (config.showGrup || config.showRundown || isAdmin || isPanitia)" class="info-tab space-y-4">
-                    <div x-show="config.showGrup || isAdmin || isPanitia" class="space-y-4">
+                    <div x-show="config.showGrup || isAdmin || isPanitia" class="info-main-stack space-y-4">
                     <!-- ===== Kartu Hero ===== -->
                     <div class="hero-card p-3 relative overflow-hidden">
                         <template x-if="!editingHero">
@@ -2925,7 +2935,7 @@
                     </div>
 
                     <!-- ===== Gelang kamu: tepat di bawah kartu judul ===== -->
-                    <div x-show="myBand && config.bukaGelang && !isAdmin && !isJuri" class="rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2.5 space-y-1">
+                    <div x-show="myBand && config.bukaGelang && !isAdmin && !isJuri" class="gelang-kamu-card rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2.5 space-y-1">
                         <div class="flex items-center justify-between gap-2">
                             <div class="flex items-baseline gap-1.5 min-w-0">
                                 <span class="text-[8px] uppercase tracking-wider text-white/45 font-bold shrink-0">Gelang kamu</span>
@@ -3189,7 +3199,7 @@
                     </template>
 
                     
-                    <div class="space-y-2">
+                    <div class="info-groups space-y-2">
                         <template
                             x-for="group in displayGroups"
                             :key="group.groupName"
@@ -5420,7 +5430,7 @@
                                 </svg>
                                 <span>Timer</span>
                             </button>
-                            <span class="text-[9px] font-black text-gray-600 shrink-0 select-none" title="Versi tampilan">v90</span>
+                            <span class="text-[9px] font-black text-gray-600 shrink-0 select-none" title="Versi tampilan">v91</span>
                         </div>
                     </div>
 
@@ -5577,7 +5587,7 @@
                                 </svg>
                                 <span x-text="masakTimerFullscreen ? 'Keluar Layar Penuh' : 'Layar Penuh'"></span>
                             </button>
-                            <span class="masak-timer-ver" title="Versi tampilan">v90</span>
+                            <span class="masak-timer-ver" title="Versi tampilan">v91</span>
                         </div>
                     </div>
 
