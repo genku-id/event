@@ -2933,14 +2933,36 @@
                         </template>
                     </div>
 
-                    <!-- ===== Kartu gelang tamu: tetap ada, isi disembunyikan; klik -> popup gelang ===== -->
-                    <div x-show="_needsBand()" @click="promptBand()" @keydown.enter.prevent="promptBand()" @keydown.space.prevent="promptBand()" tabindex="0" role="button" aria-label="Isi nomor gelang" class="gelang-kamu-guest rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2.5 cursor-pointer">
-                        <div class="invisible flex items-center justify-between gap-2" aria-hidden="true">
-                            <div class="flex items-baseline gap-1.5 min-w-0">
-                                <span class="text-[8px] uppercase tracking-wider text-white font-bold shrink-0">Gelang kamu</span>
-                                <span class="text-[11px] font-black gelang-label truncate"></span>
+                    <!-- ===== Kartu gelang+grup tamu (tersamar): klik -> popup gelang ===== -->
+                    <div x-show="_needsBand()" @click="promptBand()" @keydown.enter.prevent="promptBand()" @keydown.space.prevent="promptBand()" tabindex="0" role="button" aria-label="Isi nomor gelang" class="gelang-kamu-guest rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2 cursor-pointer">
+                        <div class="flex flex-col gap-1.5">
+                            <div class="space-y-1 border-b border-white/10 pb-2">
+                                <div class="flex items-center justify-between gap-2">
+                                    <div class="flex items-baseline gap-1.5 min-w-0">
+                                        <span class="text-[8px] uppercase tracking-wider text-white font-bold shrink-0">Gelang kamu</span>
+                                        <span class="text-[11px] font-black text-red-500 truncate" aria-hidden="true">?</span>
+                                    </div>
+                                    <span class="shrink-0 px-2 py-1 rounded-lg bg-white/10 text-white text-[9px] font-bold">Ganti gelang</span>
+                                </div>
                             </div>
-                            <span class="shrink-0 px-2 py-1 rounded-lg bg-white/10 text-white text-[9px] font-bold">Ganti gelang</span>
+                            <div class="flex items-center justify-between gap-2">
+                                <div class="flex flex-col flex-1 min-w-0">
+                                    <div class="flex flex-wrap items-center gap-x-1.5 gap-y-1">
+                                        <span class="font-bold text-sm text-gray-700 tracking-tight shrink-0">Grup ?</span>
+                                        <svg class="h-3 w-3 shrink-0 text-gray-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                                        </svg>
+                                    </div>
+                                </div>
+                                <div class="flex flex-col gap-1 shrink-0 items-end" aria-hidden="true">
+                                    <div class="flex flex-wrap gap-0.5 justify-end">
+                                        <div class="chip-blue w-[28px] h-[28px] rounded-md"></div>
+                                    </div>
+                                    <div class="flex flex-wrap gap-0.5 justify-end">
+                                        <div class="chip-pink w-[28px] h-[28px] rounded-md"></div>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
 
@@ -3197,7 +3219,7 @@
                     </template>
 
                     
-                    <div class="info-groups space-y-2">
+                    <div x-show="!_needsBand()" class="info-groups space-y-2">
                         <template
                             x-for="group in displayGroups"
                             :key="group.groupName"
@@ -5441,7 +5463,7 @@
                                 </svg>
                                 <span>Timer</span>
                             </button>
-                            <span class="text-[9px] font-black text-gray-600 shrink-0 select-none" title="Versi tampilan">v94</span>
+                            <span class="text-[9px] font-black text-gray-600 shrink-0 select-none" title="Versi tampilan">v95</span>
                         </div>
                     </div>
 
@@ -5598,7 +5620,7 @@
                                 </svg>
                                 <span x-text="masakTimerFullscreen ? 'Keluar Layar Penuh' : 'Layar Penuh'"></span>
                             </button>
-                            <span class="masak-timer-ver" title="Versi tampilan">v94</span>
+                            <span class="masak-timer-ver" title="Versi tampilan">v95</span>
                         </div>
                     </div>
 
