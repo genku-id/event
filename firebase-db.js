@@ -1749,6 +1749,11 @@ const DB = {
       if (!user || user.Role !== "admin") {
         return { status: "error", message: "Unauthorized" };
       }
+      // Akun layanan panitia umum hanya untuk operasi terbatas (baca kesan,
+      // sesi admin Instan); mengacak & menyimpan grup baru khusus admin.
+      if (String(user.Email || "").trim().toLowerCase() === "panitia") {
+        return { status: "error", message: "Hanya admin yang bisa mengacak kelompok." };
+      }
 
       const totalBlue = this._toNonNegativeInt(config.totalBlue, 0);
       const totalPink = this._toNonNegativeInt(config.totalPink, 0);
@@ -2315,8 +2320,10 @@ const DB = {
     const lRaw = raw || {};
     const diperbarui = parseInt(lRaw.Diperbarui || 0, 10) || 0;
     // Pengganti onDisconnect: bila perangkat admin hilang tanpa menutup
-    // spinner, status dianggap kedaluwarsa setelah 60 detik tanpa heartbeat.
-    if (diperbarui && (Date.now() - diperbarui) > 60000) {
+    // spinner, status dianggap kedaluwarsa setelah 3 menit tanpa heartbeat.
+    // Selama admin masih membuka spinner, heartbeat tiap 15 detik menjaga
+    // status tetap hidup; TTL ini hanya jaring pengaman bila tab crash.
+    if (diperbarui && (Date.now() - diperbarui) > 180000) {
       return {
         grup: '', status: '', menuId: '', menuNama: '',
         urutan: 0, mulai: 0, pembuka: '', diperbarui: diperbarui, kedaluwarsa: true
@@ -2510,6 +2517,19 @@ const DB = {
     } catch (error) {
       return { status: 'error', message: error.toString() };
     }
+  },
+
+  // Saat tab admin ditutup/ditinggalkan: hapus status Live seketika lewat
+  // fetch keepalive, supaya peserta & layar tidak tertahan di spinner.
+  clearMasakLiveOnUnload() {
+    try {
+      this._stopLiveHeartbeat();
+      const url = this._url(this.MASAK_NODE + '/Live') + '?print=silent';
+      if (typeof fetch === 'function') {
+        const p = fetch(url, { method: 'DELETE', keepalive: true, cache: 'no-store' });
+        if (p && typeof p.catch === 'function') p.catch(() => {});
+      }
+    } catch (e) { /* diabaikan */ }
   },
 
   // Simpan pengaturan menu + daftar pemenang.

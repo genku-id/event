@@ -60,7 +60,7 @@
                 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
         <!-- Firebase Config & DB Service -->
         <script src="firebase-config.js?v=20261215a"></script>
-        <script src="firebase-db.js?v=20261215e"></script>
+        <script src="firebase-db.js?v=20261227a"></script>
         <script src="firestore-anon.js?v=20261223a"></script>
         <script src="firestore-kesan.js?v=20261223a"></script>
         <script src="instant-config.js?v=20261212e"></script>
@@ -3024,15 +3024,15 @@
                                 </template>
                             </div>
                         </div>
-                        <button @click="generateGroups()" :disabled="isLoading" class="px-3 py-1.5 bg-blue-600 text-white rounded-lg font-bold text-[10px] shadow-sm hover:bg-blue-700 transition-colors disabled:opacity-50">Acak & Simpan Baru</button>
-                        <template x-if="!editingConfig">
+                        <button x-show="isAdmin" @click="generateGroups()" :disabled="isLoading" class="px-3 py-1.5 bg-blue-600 text-white rounded-lg font-bold text-[10px] shadow-sm hover:bg-blue-700 transition-colors disabled:opacity-50">Acak & Simpan Baru</button>
+                        <template x-if="isAdmin && !editingConfig">
                             <button @click="startEditConfig()" class="p-1 text-gray-400 hover:text-blue-600 transition-colors" title="Edit konfigurasi">
                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
                                 </svg>
                             </button>
                         </template>
-                        <template x-if="editingConfig">
+                        <template x-if="isAdmin && editingConfig">
                             <button @click="saveConfig()" :disabled="isLoading" class="p-1 text-red-500 hover:bg-red-50 rounded transition-colors" title="Simpan & Tutup">
                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
@@ -3043,7 +3043,7 @@
 
                     <!-- Kartu angka: hanya muncul saat admin mengedit pengaturan,
                          karena input Kecuali/Tambah/Metode Acak ada di dalamnya. -->
-                    <div x-show="editingConfig" class="grid grid-cols-1 gap-2.5">
+                    <div x-show="isAdmin && editingConfig" class="grid grid-cols-1 gap-2.5">
                         <div class="stat-card-blue border border-white/10 rounded-xl text-center relative p-3">
                             <p class="text-[9px] uppercase font-bold text-white/70 tracking-wider">Putra / Biru</p>
                             <template x-if="!editingConfig">
@@ -5312,7 +5312,7 @@
                     <!-- Bar atas -->
                     <div class="flex items-center justify-between gap-3 mb-4">
                         <div class="flex items-center gap-2 min-w-0">
-                            <button @click="closeMasakPage()" x-show="!masakRemote" class="icon-circle shrink-0" title="Kembali">
+                            <button @click="closeMasakPage()" x-show="!masakRemote || isAdmin" class="icon-circle shrink-0" title="Kembali">
                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
                                 </svg>
@@ -5338,7 +5338,7 @@
                                 </svg>
                                 <span>Timer</span>
                             </button>
-                            <span class="text-[9px] font-black text-gray-600 shrink-0 select-none" title="Versi tampilan">v87</span>
+                            <span class="text-[9px] font-black text-gray-600 shrink-0 select-none" title="Versi tampilan">v88</span>
                         </div>
                     </div>
 
@@ -5495,7 +5495,7 @@
                                 </svg>
                                 <span x-text="masakTimerFullscreen ? 'Keluar Layar Penuh' : 'Layar Penuh'"></span>
                             </button>
-                            <span class="masak-timer-ver" title="Versi tampilan">v87</span>
+                            <span class="masak-timer-ver" title="Versi tampilan">v88</span>
                         </div>
                     </div>
 
@@ -5707,7 +5707,7 @@
 
             // Akses panitia umum: cukup ketik "panitia" di gerbang gelang.
             // Akun layanan ini dipakai hanya untuk operasi yang diizinkan panitia
-            // (baca kesan, acak grup & atur jumlah, sesi admin Instan).
+            // (baca kesan, sesi admin Instan); mengacak & mengubah jumlah grup khusus admin.
             const PAT_PANITIA_AUTH = { email: "panitia", password: "panitia" };
 
             function app() {
@@ -5911,14 +5911,14 @@
                     masakRemoteGroup: "",
                     masakRemoteMulai: 0,
                     masakRemoteDone: false,
-                    masakRemoteHideTimer: null,
                     _masakRemoteResultLive: null,
                     _masakLiveMulai: 0,
-                    _masakLiveClearTimer: null,
+                    _masakLiveResult: null,
+                    _masakLiveLifecycleBound: false,
+                    _masakLiveWrite: null,
                     masakLivePollTimer: null,
                     _masakPollBusy: false,
                     masakLiveSeen: false,
-                    _masakRemoteSig: "",
                     // Identitas per tab untuk menandai perangkat pembuka spinner.
                     masakLiveId: "live-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8),
                     masakWheelColors: ["#2563eb", "#db2777", "#f59e0b", "#10b981", "#8b5cf6", "#ef4444", "#06b6d4", "#f97316", "#84cc16", "#eab308"],
@@ -6095,6 +6095,10 @@
                         this.startVersionPolling();
                         this._setupInfo();
                         this.startMasakListener();
+                        // Spinner tertinggal dari sesi sebelumnya dibersihkan, dan
+                        // status spinner disiarkan ulang saat halaman kembali aktif.
+                        this._bindMasakLiveLifecycle();
+                        this._clearStaleMasakLive();
                         this._startRundownClock();
                         // Pesan anonim memakai Firestore (bila aktif) hanya saat tabnya dibuka.
                         try { this.$watch("currentTab", (tab) => this._onTabChange(tab)); } catch (e) { /* diabaikan */ }
@@ -6359,6 +6363,7 @@
                                 this.showLogin = false;
                                 if (this.isAdmin) this.showPanelConfig = true;
                                 this._refreshInstantAdminToken();
+                                if (this.isAdmin) this._clearStaleMasakLive();
                                 localStorage.setItem("app_session_email", this.userEmail);
                                 localStorage.setItem("app_session_password", this.userPassword);
                                 this.passwordInput = "";
@@ -6430,6 +6435,12 @@
 
                     async logout() {
                         if (await appDialog.confirm("Apakah Anda ingin logout?")) {
+                            if (this.masakSpinnerGroup) this._clearMasakLiveNow();
+                            if (this.masakRemote) this._hideRemoteMasak();
+                            this.showMasakPage = false;
+                            this.masakSpinnerGroup = '';
+                            this.masakSpinResult = null;
+                            this.masakSpinError = '';
                             this.isAdmin = false; this.isJuri = false; this.isPanitia = false; this.userRole = "";
                             this.editingRundownIndex = -1; this.isEditOvtMode = false;
                             this.userEmail = ""; this.userPassword = "";
@@ -7390,6 +7401,7 @@
                     },
 
                     startEditConfig() {
+                        if (!this.isAdmin) return;
                         this.editBlueValue = this.config.totalBlue;
                         this.editPinkValue = this.config.totalPink;
                         this.editingConfig = true;
@@ -7424,6 +7436,11 @@
 
                     // ========== GENERATE ==========
                     async generateGroups() {
+                        // Mengacak & menyimpan grup baru khusus admin; panitia tidak boleh.
+                        if (!this.isAdmin) {
+                            appDialog.alert("Hanya admin yang bisa mengacak kelompok.");
+                            return;
+                        }
                         // Simpan dulu isian jumlah peserta yang sedang diedit,
                         // supaya tombol Acak tidak memakai angka lama.
                         if (this.editingConfig && !this.saveConfig()) return;
@@ -8960,54 +8977,116 @@
                     },
 
                     // ===== Sinkronisasi spinner ke semua perangkat =====
-                    _cancelLiveClearTimer() {
-                        if (this._masakLiveClearTimer) {
-                            clearTimeout(this._masakLiveClearTimer);
-                            this._masakLiveClearTimer = null;
-                        }
+                    // Semua penulisan node Live diantrikan agar urutannya pasti
+                    // (mis. siaran hasil tidak pernah mendahului siaran spinning,
+                    // dan tutup spinner selalu menjadi operasi terakhir).
+                    _queueMasakLiveWrite(fn) {
+                        const prev = this._masakLiveWrite || Promise.resolve();
+                        const next = prev.catch(() => {}).then(() => {
+                            try {
+                                const r = fn();
+                                return r && typeof r.then === "function" ? r : Promise.resolve(r);
+                            } catch (e) { return null; }
+                        });
+                        this._masakLiveWrite = next.catch(() => {});
+                        return next;
                     },
-                    _scheduleClearMasakLive(delay = 0) {
-                        this._cancelLiveClearTimer();
+                    // Tutup spinner seketika: hanya dipanggil saat admin menutup
+                    // spinner, membatalkan undian, atau halaman admin ditinggalkan.
+                    _clearMasakLiveNow() {
+                        this._masakLiveResult = null;
+                        this._masakLiveMulai = 0;
+                        try { sessionStorage.removeItem("pat_masak_live_v1"); } catch (e) { /* diabaikan */ }
                         const email = this.userEmail, pass = this.userPassword, id = this.masakLiveId;
-                        const run = () => { try { DB.clearMasakLive(email, pass, id); } catch (e) { /* abaikan */ } };
-                        if (!delay) { run(); return; }
-                        this._masakLiveClearTimer = setTimeout(() => {
-                            this._masakLiveClearTimer = null;
-                            run();
-                        }, delay);
+                        this._queueMasakLiveWrite(() => DB.clearMasakLive(email, pass, id));
+                    },
+                    // Siarkan state spinner yang sedang dibuka admin. Tidak ada
+                    // timer tutup otomatis: spinner bertahan selama admin
+                    // membiarkannya terbuka, lalu hilang saat admin menutupnya.
+                    _broadcastMasakLiveState() {
+                        if (!this.isAdmin || !this.masakSpinnerGroup) return;
+                        const group = this.masakSpinnerGroup;
+                        const result = this._masakLiveResult || this.masakSpinResult;
+                        const base = { grup: group, pembuka: this.masakLiveId };
+                        let payload;
+                        if (result) {
+                            payload = Object.assign({}, base, {
+                                status: 'result',
+                                menuId: result.menuId || '',
+                                menuNama: result.menuNama || '',
+                                urutan: result.urutan || 0,
+                                mulai: this._masakLiveMulai || 0
+                            });
+                        } else if (this.masakSpinning) {
+                            if (!this._masakLiveMulai) this._masakLiveMulai = Date.now();
+                            payload = Object.assign({}, base, { status: 'spinning', mulai: this._masakLiveMulai });
+                        } else {
+                            payload = Object.assign({}, base, { status: 'open', mulai: 0 });
+                        }
+                        try { sessionStorage.setItem("pat_masak_live_v1", this.masakLiveId); } catch (e) { /* diabaikan */ }
+                        const email = this.userEmail, pass = this.userPassword;
+                        this._queueMasakLiveWrite(() => DB.setMasakLive(payload, email, pass));
+                    },
+                    // Sisa sesi spinner dari tab ini sebelum halaman dimuat ulang:
+                    // bersihkan agar peserta/layar tidak tertahan di overlay lama.
+                    _clearStaleMasakLive() {
+                        let pending = '';
+                        try { pending = sessionStorage.getItem("pat_masak_live_v1") || ""; } catch (e) { /* diabaikan */ }
+                        if (!pending) return;
+                        try { sessionStorage.removeItem("pat_masak_live_v1"); } catch (e) { /* diabaikan */ }
+                        if (!this.isAdmin || !this.userEmail || !this.userPassword) return;
+                        try {
+                            Promise.resolve(DB.clearMasakLive(this.userEmail, this.userPassword, pending)).catch(() => {});
+                        } catch (e) { /* abaikan */ }
+                    },
+                    _bindMasakLiveLifecycle() {
+                        if (this._masakLiveLifecycleBound || typeof window === "undefined") return;
+                        this._masakLiveLifecycleBound = true;
+                        window.addEventListener("pagehide", (ev) => {
+                            if (!this.masakSpinnerGroup) return;
+                            // Masuk bfcache bukan berarti spinner ditutup; status dipertahankan.
+                            if (ev && ev.persisted) return;
+                            try { DB.clearMasakLiveOnUnload(); } catch (e) { /* diabaikan */ }
+                        });
+                        window.addEventListener("pageshow", (ev) => {
+                            if (ev && ev.persisted && this.masakSpinnerGroup) this._broadcastMasakLiveState();
+                        });
+                        document.addEventListener("visibilitychange", () => {
+                            if (document.visibilityState === "visible" && this.masakSpinnerGroup) {
+                                this._broadcastMasakLiveState();
+                            }
+                        });
                     },
                     // Dipanggil setiap node Masak berubah. Perangkat selain pembuka spinner
-                    // (papan proyektor, HP peserta) menampilkan overlay spinner yang sama.
+                    // (papan proyektor, HP peserta) menampilkan overlay spinner yang sama,
+                    // dan tetap terbuka selama admin membiarkan spinner-nya terbuka.
                     _applyMasakLive(live) {
                         live = live || {};
                         const grup = (live.grup || '').trim();
                         if (grup) this.masakLiveSeen = true;
                         if (grup && live.pembuka && live.pembuka === this.masakLiveId) return;
                         if (!grup) {
-                            this._masakRemoteSig = "";
                             if (this.masakRemote) this._hideRemoteMasak();
                             return;
                         }
                         // Jangan ganggu admin yang sedang memegang spinner sendiri.
                         if (this.masakSpinnerGroup) return;
 
-                        // Satu event Live hanya diputar sekali. Ini mencegah polling
-                        // memutar ulang hasil yang sudah selesai ditampilkan.
-                        // Diperbarui tidak ikut: nilainya berubah tiap heartbeat.
-                        const sig = [grup, live.status || '', live.mulai || 0,
-                            live.menuId || '', live.urutan || 0].join('|');
-                        if (this._masakRemoteSig === sig && !this.masakRemote) return;
-                        this._masakRemoteSig = sig;
-
-                        const mulai = live.mulai || 0;
+                        const status = live.status || 'open';
+                        const mulai = Number(live.mulai) || 0;
                         if (this.masakRemote && (this.masakRemoteGroup !== grup ||
                             (mulai && this.masakRemoteMulai && mulai !== this.masakRemoteMulai))) {
                             this._hideRemoteMasak();
                         }
-                        if (this.masakRemoteDone) return;
                         if (!this.masakRemote) this._showRemoteMasak(grup);
 
-                        if (live.status === 'open' || !live.status) {
+                        if (status === 'open') {
+                            // Admin masih di layar spinner (belum memutar / batal):
+                            // tampilkan roda kosong, hentikan animasi yang tersisa.
+                            this._cancelMasakWheelRaf();
+                            this.masakSpinning = false;
+                            this.masakRemoteDone = false;
+                            this.masakRemoteMulai = 0;
                             this._masakRemoteResultLive = null;
                             this.masakSpinResult = null;
                             this.masakWheelTransition = 'none';
@@ -9015,27 +9094,53 @@
                             return;
                         }
 
-                        if (live.status === 'result' && live.menuId) {
-                            this._masakRemoteResultLive = {
+                        if (status === 'result' && live.menuId) {
+                            const result = {
                                 menuId: live.menuId,
                                 menuNama: live.menuNama || this.masakMenuName(live.menuId),
                                 urutan: live.urutan || 0
                             };
+                            this._masakRemoteResultLive = result;
+                            // Bila perangkat ini tidak sedang memutar animasi (baru
+                            // bergabung, reconnect, atau admin membuka hasil undian
+                            // lama), langsung tampilkan hasil yang sama seperti admin
+                            // tanpa menunggu animasi.
+                            if (!this._masakWheelRaf) {
+                                this._showRemoteMasakResult(result, mulai || live.diperbarui || Date.now());
+                            }
+                            return;
                         }
 
+                        // status 'spinning' (atau 'result' tanpa menuId): putar roda.
                         if (mulai && this.masakRemoteMulai !== mulai) {
                             this.masakRemoteMulai = mulai;
                             this._runRemoteMasakSpin(mulai);
-                        } else if (!mulai && !this._masakWheelRaf && !this.masakSpinResult) {
-                            this.masakRemoteMulai = live.diperbarui || Date.now();
-                            this._runRemoteMasakSpin(this.masakRemoteMulai);
+                        } else if (!mulai && !this._masakWheelRaf && !this.masakSpinResult && !this.masakRemoteDone) {
+                            const m = live.diperbarui || Date.now();
+                            this.masakRemoteMulai = m;
+                            this._runRemoteMasakSpin(m);
                         }
                     },
+                    _alignRemoteMasakWheel(menuId) {
+                        const menus = this.masak.menus || [];
+                        const n = Math.max(1, menus.length);
+                        const seg = 360 / n;
+                        const idx = menus.findIndex(m => m.id === menuId);
+                        if (idx >= 0) this.masakWheelRotation = ((-(idx * seg + seg / 2)) % 360 + 360) % 360;
+                    },
+                    // Langsung tampilkan hasil undian (tanpa animasi) supaya sama
+                    // dengan layar admin. Spinner tetap terbuka sampai admin menutup.
+                    _showRemoteMasakResult(result, mulai) {
+                        this._cancelMasakWheelRaf();
+                        this.masakSpinning = false;
+                        this.masakWheelTransition = 'none';
+                        this._alignRemoteMasakWheel(result.menuId);
+                        this.masakSpinResult = result;
+                        this.masakRemoteDone = true;
+                        this._masakRemoteResultLive = result;
+                        if (mulai && !this.masakRemoteMulai) this.masakRemoteMulai = mulai;
+                    },
                     _showRemoteMasak(grup) {
-                        if (this.masakRemoteHideTimer) {
-                            clearTimeout(this.masakRemoteHideTimer);
-                            this.masakRemoteHideTimer = null;
-                        }
                         this._cancelMasakWheelRaf();
                         this.masakRemote = true;
                         this.masakRemoteGroup = grup;
@@ -9049,10 +9154,6 @@
                         this.masakWheelRotation = 0;
                     },
                     _hideRemoteMasak() {
-                        if (this.masakRemoteHideTimer) {
-                            clearTimeout(this.masakRemoteHideTimer);
-                            this.masakRemoteHideTimer = null;
-                        }
                         this._cancelMasakWheelRaf();
                         this.masakRemote = false;
                         this.masakRemoteGroup = '';
@@ -9079,6 +9180,8 @@
 
                         this.masakSpinning = true;
                         this.masakSpinResult = null;
+                        this.masakRemoteDone = false;
+                        this._masakRemoteResultLive = null;
                         this.masakWheelTransition = 'none';
 
                         const finish = () => {
@@ -9086,11 +9189,6 @@
                             this.masakSpinResult = this._masakRemoteResultLive || { menuId: '', menuNama: '', urutan: 0 };
                             this.masakSpinning = false;
                             this.masakRemoteDone = true;
-                            if (this.masakRemoteHideTimer) clearTimeout(this.masakRemoteHideTimer);
-                            this.masakRemoteHideTimer = setTimeout(() => {
-                                this.masakRemoteHideTimer = null;
-                                this._hideRemoteMasak();
-                            }, 2000);
                         };
 
                         const tick = (now) => {
@@ -9465,6 +9563,8 @@
                         this.masakSpinnerGroup = '';
                         this.masakSpinResult = null;
                         this.masakSpinError = '';
+                        this._masakLiveResult = null;
+                        this._masakLiveMulai = 0;
                         this._syncMasakEditFromServer(true);
                         // Papan yang baru dibuka saat spinner sudah berjalan langsung ikut.
                         this._pollMasakLive(true);
@@ -9487,15 +9587,24 @@
                         this.infoView = "main";
                     },
                     closeMasakPage() {
-                        if (this.masakSpinning) return;
+                        if (this.masakSpinning && !this.masakRemote) return;
                         if (this.masakTimerOpen) this.closeMasakTimer();
+                        const wasRemote = this.masakRemote;
                         if (this.masakSpinnerGroup) {
-                            this._scheduleClearMasakLive(this.masakSpinResult ? 3000 : 0);
+                            // Spinner admin ditutup: semua perangkat langsung ikut tutup.
+                            this._clearMasakLiveNow();
+                        } else if (wasRemote && this.isAdmin) {
+                            // Admin menutup overlay spinner milik perangkat lain (pemulihan).
+                            const email = this.userEmail, pass = this.userPassword;
+                            this._queueMasakLiveWrite(() => DB.clearMasakLive(email, pass, ""));
                         }
+                        if (wasRemote) this._hideRemoteMasak();
                         this.showMasakPage = false;
                         this.masakSpinnerGroup = '';
                         this.masakSpinResult = null;
                         this.masakSpinError = '';
+                        this._masakLiveResult = null;
+                        this._masakLiveMulai = 0;
                     },
                     openMasakSettings() {
                         this.showMasakPage = false;
@@ -9867,7 +9976,10 @@
                         this.masakSpinnerGroup = name;
                         this.masakWheelTransition = 'none';
                         this._cancelMasakWheelRaf();
+                        this.masakSpinning = false;
                         this.masakSpinError = '';
+                        this._masakLiveResult = null;
+                        this._masakLiveMulai = 0;
                         const undian = this.masakUndianFor(name);
                         if (undian) {
                             // Roda langsung menunjuk menu hasil undian yang sudah tersimpan.
@@ -9880,16 +9992,16 @@
                                 menuNama: this.masakMenuName(undian.menuId),
                                 urutan: undian.urutan
                             };
+                            this._masakLiveResult = Object.assign({}, this.masakSpinResult);
+                            // Peserta & layar langsung melihat hasil yang sama, tetap
+                            // terbuka selama admin membiarkan spinner ini terbuka.
+                            this._broadcastMasakLiveState();
                             return;
                         }
                         this.masakWheelRotation = 0;
                         this.masakSpinResult = null;
                         // Siarkan ke semua perangkat: spinner grup ini sedang dibuka.
-                        this._cancelLiveClearTimer();
-                        this._masakLiveMulai = 0;
-                        try {
-                            DB.setMasakLive({ grup: name, status: 'open', pembuka: this.masakLiveId }, this.userEmail, this.userPassword);
-                        } catch (e) { /* abaikan */ }
+                        this._broadcastMasakLiveState();
                     },
                     async chooseMasakMenu(groupName, menu) {
                         if (!groupName || !menu) return;
@@ -9940,18 +10052,16 @@
                         const seg = 360 / n;
 
                         this.masakSpinError = '';
+                        this._masakLiveResult = null;
                         this.masakLoading = true;
                         this.masakSpinning = true;
                         this.masakWheelTransition = 'none';
                         this._cancelMasakWheelRaf();
-                        this._cancelLiveClearTimer();
 
                         // Siarkan status spinning ke papan & HP peserta.
                         const liveMulai = Date.now();
                         this._masakLiveMulai = liveMulai;
-                        try {
-                            DB.setMasakLive({ grup: group, status: 'spinning', mulai: liveMulai, pembuka: this.masakLiveId }, this.userEmail, this.userPassword);
-                        } catch (e) { /* abaikan */ }
+                        this._broadcastMasakLiveState();
 
                         // Satu loop requestAnimationFrame: fase cepat linear 4 detik,
                         // lalu fase melambat 1 detik memakai kurva Hermite. Kecepatan
@@ -9973,13 +10083,12 @@
                                 if (res && res.status === 'success') {
                                     // Bagikan hasil segera supaya perangkat lain bisa
                                     // menyiapkan roda mendarat di menu yang sama.
-                                    try {
-                                        DB.setMasakLive({
-                                            grup: group, status: 'result',
-                                            menuId: res.menuId, menuNama: res.menuNama, urutan: res.urutan,
-                                            mulai: liveMulai, pembuka: this.masakLiveId
-                                        }, this.userEmail, this.userPassword);
-                                    } catch (e) { /* abaikan */ }
+                                    this._masakLiveResult = {
+                                        menuId: res.menuId,
+                                        menuNama: res.menuNama,
+                                        urutan: res.urutan
+                                    };
+                                    this._broadcastMasakLiveState();
                                 }
                             })
                             .catch(() => { serverResult = { status: 'error', message: 'Gagal mengundi menu. Periksa koneksi.' }; })
@@ -9999,7 +10108,13 @@
                                         this.masakSpinning = false;
                                         this.masakLoading = false;
                                         this.masakSpinError = (serverResult && serverResult.message) || 'Gagal mengundi menu.';
-                                        this._scheduleClearMasakLive(0);
+                                        // Kembali ke status terbuka: peserta tetap di spinner,
+                                        // tidak ditutup paksa hanya karena undian gagal.
+                                        this._masakLiveResult = null;
+                                        this._masakLiveMulai = 0;
+                                        this.masakWheelRotation = 0;
+                                        this.masakWheelTransition = 'none';
+                                        this._broadcastMasakLiveState();
                                         resolve();
                                         return;
                                     }
@@ -10013,7 +10128,11 @@
                                         this.masakSpinning = false;
                                         this.masakLoading = false;
                                         this.masakSpinError = 'Data menu belum sinkron. Muat ulang lalu coba lagi.';
-                                        this._scheduleClearMasakLive(0);
+                                        this._masakLiveResult = null;
+                                        this._masakLiveMulai = 0;
+                                        this.masakWheelRotation = 0;
+                                        this.masakWheelTransition = 'none';
+                                        this._broadcastMasakLiveState();
                                         resolve();
                                         return;
                                     }
@@ -10047,8 +10166,18 @@
 
                         await spinPromise;
                         try { await this.fetchData(); } catch (e) { /* abaikan */ }
-                        // Biarkan papan menampilkan hasil ±2 detik sebelum dibersihkan.
-                        this._scheduleClearMasakLive(4500);
+                        // Hasil tetap tayang (di admin maupun perangkat lain) selama
+                        // spinner dibiarkan terbuka; tidak ada timer tutup otomatis.
+                        if (this.masakSpinnerGroup === group) {
+                            if (this.masakSpinResult && !this._masakLiveResult) {
+                                this._masakLiveResult = {
+                                    menuId: this.masakSpinResult.menuId,
+                                    menuNama: this.masakSpinResult.menuNama,
+                                    urutan: this.masakSpinResult.urutan
+                                };
+                            }
+                            this._broadcastMasakLiveState();
+                        }
                     },
                     async undoMasakGroupAction(name) {
                         if (!await appDialog.confirm('Batalkan hasil undian ' + name + '?')) return;
@@ -10057,7 +10186,7 @@
                             const result = await DB.undoMasakUndian(name, this.userEmail, this.userPassword);
                             if (result.status === 'success') {
                                 await this.fetchData();
-                                this._scheduleClearMasakLive(0);
+                                this._clearMasakLiveNow();
                                 if (this.masakSpinnerGroup === name) {
                                     this.masakSpinnerGroup = '';
                                     this.masakSpinResult = null;
