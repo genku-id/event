@@ -4928,7 +4928,7 @@
                 </div>
             </template>
 
-            <!-- Popup tambah/kurang gelang (admin): Pink kiri, Biru kanan, satu tombol Kirim.
+            <!-- Popup tambah/kurang gelang (admin): Biru kiri, Pink kanan, satu tombol Kirim.
                  Kotak warna itu sendiri yang menjadi kotak isian nomor. -->
             <template x-if="bandManagePopup">
                 <div
@@ -4950,16 +4950,16 @@
                         </div>
                         <p class="text-[11px] text-white" x-text="bandManagePopup === 'tambah' ? 'Ketik nomor gelang yang datang, lalu Kirim.' : 'Ketik nomor gelang yang pulang, lalu Kirim.'"></p>
                         <div class="grid grid-cols-2 gap-2">
-                            <div class="rounded-xl bg-[#db2777] p-2 space-y-1">
-                                <label for="band-manage-pink" class="block text-[9px] font-black uppercase tracking-wider text-white/85">Pink</label>
-                                <input id="band-manage-pink" x-ref="bandManagePinkInput" type="text" inputmode="numeric" autocomplete="off" x-model="bandManagePinkNum" @input="bandManagePinkNum = ($event.target.value || '').replace(/[^0-9]/g, '').slice(0, 4)" @keydown.enter.prevent="submitBandManage()" placeholder="151" aria-label="Nomor gelang Pink" class="w-full min-w-0 rounded-lg bg-black/25 px-2 py-2 text-center text-lg font-black text-white placeholder:text-white/60" />
-                            </div>
                             <div class="rounded-xl bg-[#2563eb] p-2 space-y-1">
                                 <label for="band-manage-blue" class="block text-[9px] font-black uppercase tracking-wider text-white/85">Biru</label>
                                 <input id="band-manage-blue" type="text" inputmode="numeric" autocomplete="off" x-model="bandManageBlueNum" @input="bandManageBlueNum = ($event.target.value || '').replace(/[^0-9]/g, '').slice(0, 4)" @keydown.enter.prevent="submitBandManage()" placeholder="126" aria-label="Nomor gelang Biru" class="w-full min-w-0 rounded-lg bg-black/25 px-2 py-2 text-center text-lg font-black text-white placeholder:text-white/60" />
                             </div>
+                            <div class="rounded-xl bg-[#db2777] p-2 space-y-1">
+                                <label for="band-manage-pink" class="block text-[9px] font-black uppercase tracking-wider text-white/85">Pink</label>
+                                <input id="band-manage-pink" x-ref="bandManagePinkInput" type="text" inputmode="numeric" autocomplete="off" x-model="bandManagePinkNum" @input="bandManagePinkNum = ($event.target.value || '').replace(/[^0-9]/g, '').slice(0, 4)" @keydown.enter.prevent="submitBandManage()" placeholder="151" aria-label="Nomor gelang Pink" class="w-full min-w-0 rounded-lg bg-black/25 px-2 py-2 text-center text-lg font-black text-white placeholder:text-white/60" />
+                            </div>
                         </div>
-                        <button type="button" @click="submitBandManage()" :disabled="bandManageBusy" :class="bandManagePopup === 'kurang' ? 'bg-red-500/90' : 'bg-emerald-500/90'" class="w-full rounded-xl px-3 py-2.5 text-sm font-black text-white transition disabled:opacity-50">Kirim</button>
+                        <button type="button" @click="submitBandManage()" :disabled="bandManageBusy" class="w-full rounded-xl bg-emerald-700/80 px-3 py-2.5 text-sm font-black text-white transition disabled:opacity-50">Kirim</button>
                         <p x-show="bandManageMsg" x-text="bandManageMsg" :class="bandManageOk ? 'text-emerald-300' : 'text-red-300'" class="text-[11px] font-bold"></p>
                     </div>
                 </div>
@@ -5531,7 +5531,7 @@
                                 </svg>
                                 <span>Timer</span>
                             </button>
-                            <span class="text-[9px] font-black text-gray-600 shrink-0 select-none" title="Versi tampilan">v105</span>
+                            <span class="text-[9px] font-black text-gray-600 shrink-0 select-none" title="Versi tampilan">v106</span>
                         </div>
                     </div>
 
@@ -5688,7 +5688,7 @@
                                 </svg>
                                 <span x-text="masakTimerFullscreen ? 'Keluar Layar Penuh' : 'Layar Penuh'"></span>
                             </button>
-                            <span class="masak-timer-ver" title="Versi tampilan">v105</span>
+                            <span class="masak-timer-ver" title="Versi tampilan">v106</span>
                         </div>
                     </div>
 
@@ -7663,7 +7663,7 @@
 
                     // ========== TAMBAH/KURANG GELANG MANUAL (ADMIN) ==========
                     // Dua kolom pemicu membuka popup (mode tambah/kurang). Di popup,
-                    // kotak Pink (kiri) & Biru (kanan) adalah kotak isian nomornya,
+                    // kotak Biru (kiri) & Pink (kanan) adalah kotak isian nomornya,
                     // dan cukup satu tombol Kirim untuk warna yang diisi.
                     openBandManagePopup(mode) {
                         if (!this.isAdmin) return;
