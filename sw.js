@@ -7,10 +7,11 @@
  *   lewat apa adanya — data harus selalu segar.
  */
 
-const CACHE = "pat2026-v121";
+const CACHE = "pat2026-v122";
 const SHELL = [
     "/",
     "/index.html",
+    "/home.html",
     "/manifest.json",
     "/assets/icon-192.png",
     "/assets/icon-512.png",
@@ -55,17 +56,19 @@ self.addEventListener("fetch", (event) => {
     if (url.origin !== self.location.origin) return;
 
     if (request.mode === "navigate") {
+        // "/" dan "/home.html" adalah Home; halaman aplikasi tetap "/index.html".
+        const cacheKey = url.pathname === "/" || url.pathname === "/home.html" ? "/home.html" : url.pathname;
         event.respondWith(
             fetch(request)
                 .then((response) => {
                     if (response && response.ok) {
                         const copy = response.clone();
-                        caches.open(CACHE).then((cache) => cache.put("/index.html", copy)).catch(() => undefined);
+                        caches.open(CACHE).then((cache) => cache.put(cacheKey, copy)).catch(() => undefined);
                     }
                     return response;
                 })
                 .catch(async () => {
-                    const cached = await caches.match("/index.html");
+                    const cached = (await caches.match(cacheKey)) || (await caches.match("/index.html"));
                     if (cached) return cached;
                     return new Response("Offline", { status: 503, headers: { "content-type": "text/plain" } });
                 })

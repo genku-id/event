@@ -421,6 +421,29 @@
             .header-island:hover {
                 opacity: 0.8;
             }
+            /* Tombol kembali ke Home (home.html) di tepi kanan header */
+            .header-home {
+                pointer-events: auto;
+                position: absolute;
+                right: 12px;
+                top: calc(4px + env(safe-area-inset-top, 0px));
+                width: 34px;
+                height: 34px;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                border-radius: 999px;
+                background: rgba(24, 23, 23, 0.55);
+                border: 1px solid rgba(255, 255, 255, 0.14);
+                color: #ffffff;
+                text-decoration: none;
+                -webkit-backdrop-filter: blur(12px) saturate(130%);
+                backdrop-filter: blur(12px) saturate(130%);
+                transition: transform 0.15s ease, opacity 0.15s ease;
+            }
+            .header-home:hover { opacity: 0.85; }
+            .header-home:active { transform: scale(0.96); }
+            .header-home svg { width: 18px; height: 18px; }
             .header-logo {
                 display: block;
                 height: 20px;
@@ -2879,6 +2902,9 @@
                     </template>
                     <span x-show="isAdmin || isJuri || isPanitia" class="header-status-dot" aria-hidden="true"></span>
                 </button>
+                <a class="header-home" href="/" aria-label="Ke halaman utama" title="Home">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                </a>
             </header>
 
             <!-- Menu akun: muncul saat pil logo ditekan dalam keadaan login -->
@@ -3149,7 +3175,7 @@
                                 </template>
                             </div>
                         </div>
-                        <button x-show="isAdmin" @click="generateGroups()" :disabled="isLoading" class="px-3 py-1.5 bg-blue-600 text-white rounded-lg font-bold text-[10px] shadow-sm hover:bg-blue-700 transition-colors disabled:opacity-50">Acak & Simpan Baru</button>
+                        <button id="acak-simpan-btn" x-show="isAdmin" @click="generateGroups()" :disabled="isLoading" class="px-3 py-1.5 bg-blue-600 text-white rounded-lg font-bold text-[10px] shadow-sm hover:bg-blue-700 transition-colors disabled:opacity-50">Acak & Simpan Baru</button>
                         <template x-if="isAdmin && !editingConfig">
                             <button @click="startEditConfig()" class="p-1 text-gray-400 hover:text-blue-600 transition-colors" title="Edit konfigurasi">
                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
@@ -3240,7 +3266,7 @@
 
                     <!-- Juri: menu yang dinilai & progres -->
                     <template x-if="isJuri && (masak.juri || []).length">
-                        <div class="rounded-xl border border-indigo-500/30 bg-indigo-500/10 px-3 py-2.5 space-y-1">
+                        <div data-juri-card="1" class="rounded-xl border border-indigo-500/30 bg-indigo-500/10 px-3 py-2.5 space-y-1">
                             <template x-if="masakJuriMenu">
                                 <div>
                                     <p class="text-[10px] font-bold uppercase tracking-wider text-indigo-300">Menu yang Anda nilai</p>
@@ -5552,7 +5578,7 @@
                                 </svg>
                                 <span>Timer</span>
                             </button>
-                            <span class="text-[9px] font-black text-gray-600 shrink-0 select-none" title="Versi tampilan">v121</span>
+                            <span class="text-[9px] font-black text-gray-600 shrink-0 select-none" title="Versi tampilan">v122</span>
                         </div>
                     </div>
 
@@ -5709,7 +5735,7 @@
                                 </svg>
                                 <span x-text="masakTimerFullscreen ? 'Keluar Layar Penuh' : 'Layar Penuh'"></span>
                             </button>
-                            <span class="masak-timer-ver" title="Versi tampilan">v121</span>
+                            <span class="masak-timer-ver" title="Versi tampilan">v122</span>
                         </div>
                     </div>
 
@@ -6549,6 +6575,9 @@
 
                         // QR Kuis (?kuis_pin=...): buka app Kuis begitu gelang siap.
                         this._maybeAutoOpenQuiz();
+
+                        // Kartu Home (?tab=... / ?open=...): terapkan sekali.
+                        this._maybeHandleHomeLink();
 
                         // Nilai input pengaturan hanya disegarkan bila tidak sedang diedit admin.
                         if (!this.editingConfig) {
@@ -10886,6 +10915,57 @@
                         if (this._needsBand()) { this.promptBand("quiz"); return; }
                         this._quizAutoOpened = true;
                         this.openQuiz();
+                    },
+
+                    // Dibuka dari kartu Home (home.html): ?tab=... / ?open=...
+                    // Diterapkan sekali setelah data & sesi siap; izin tiap tujuan
+                    // tetap diperiksa di sini (target tanpa izin tidak dibuka).
+                    _maybeHandleHomeLink() {
+                        if (this._homeLinkHandled || !this.tabInitialized) return;
+                        this._homeLinkHandled = true;
+                        let params;
+                        try { params = new URLSearchParams(location.search); } catch (e) { return; }
+                        const tab = String(params.get("tab") || "").trim().toLowerCase();
+                        const open = String(params.get("open") || "").trim().toLowerCase();
+                        const toInfoMain = () => { this.currentTab = "grup"; this.infoView = "main"; };
+
+                        if (tab === "kuis" && this.quizUrl) this.currentTab = "kuis";
+                        else if (tab === "anon") this.currentTab = "anon";
+                        else if (tab === "kesan") this.currentTab = "kesan";
+                        else if (tab === "setting" && this.isAdmin) this.openSettingsTab();
+                        else if (tab === "rundown") { this.currentTab = "grup"; this._openRundown(); }
+                        else if (tab === "info" || tab === "grup") toInfoMain();
+
+                        if (open === "instan") this.openInstant();
+                        else if (open === "denah") this.openDenah();
+                        else if (open === "pengumuman") this.openInfoPopup();
+                        else if (open === "proyektor" && this.isAdmin) this.openMasakPage();
+                        else if (open === "tambah-gelang" || open === "kurang-gelang") {
+                            if (this.isAdmin || this.isPanitia) {
+                                toInfoMain();
+                                this.openBandManagePopup(open === "kurang-gelang" ? "kurang" : "tambah");
+                            }
+                        } else if (open === "cari-gelang") {
+                            if (this.isAdmin || this.isPanitia) {
+                                toInfoMain();
+                                this.$nextTick(() => requestAnimationFrame(() => {
+                                    const el = document.getElementById("gelang-search");
+                                    if (el) el.focus();
+                                }));
+                            }
+                        } else if (open === "acak" && this.isAdmin) {
+                            toInfoMain();
+                            this.$nextTick(() => requestAnimationFrame(() => {
+                                const el = document.getElementById("acak-simpan-btn");
+                                if (el) el.scrollIntoView({ block: "center" });
+                            }));
+                        } else if (open === "penilaian" && this.isJuri) {
+                            toInfoMain();
+                            this.$nextTick(() => requestAnimationFrame(() => {
+                                const el = document.querySelector("[data-juri-card]");
+                                if (el) el.scrollIntoView({ block: "center" });
+                            }));
+                        }
                     },
 
                     closeQuiz() {
