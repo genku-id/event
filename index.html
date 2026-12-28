@@ -2441,6 +2441,29 @@
                 -webkit-backdrop-filter: blur(12px) saturate(120%);
                 backdrop-filter: blur(12px) saturate(120%);
             }
+            /* Agenda yang sedang berlangsung: aksen sedikit lebih tegas mengikuti
+               warna gelang (biru/pink/abu), titik timeline membesar & berdenyut halus */
+            .mobile-container .accent-follow.agenda-tab .rundown-item.rundown-active {
+                border-color: rgba(var(--accent-rgb), 0.65) !important;
+                box-shadow: 0 10px 28px rgba(0, 0, 0, 0.32), 0 0 0 1px rgba(var(--accent-rgb), 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
+            }
+            .mobile-container .accent-follow.agenda-tab .rundown-dot-active {
+                width: 12px !important;
+                height: 12px !important;
+                left: 3px !important;
+                background-color: var(--accent) !important;
+                animation: rundownDotPulse 1.8s ease-in-out infinite;
+            }
+            @keyframes rundownDotPulse {
+                0%, 100% { box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.28); }
+                50% { box-shadow: 0 0 0 6px rgba(var(--accent-rgb), 0.10); }
+            }
+            @media (prefers-reduced-motion: reduce) {
+                .mobile-container .accent-follow.agenda-tab .rundown-dot-active {
+                    animation: none;
+                    box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.28);
+                }
+            }
             /* Peramban tanpa backdrop-filter: latar lebih pekat agar teks tetap terbaca */
             @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
                 .mobile-container .accent-follow.agenda-tab .bg-blue-50\/55,
@@ -3067,7 +3090,7 @@
                             </button>
                             <template x-if="adminMenuOpen">
                                 <div class="admin-menu absolute left-0 top-full mt-1 z-50">
-                                    <button type="button" @click="adminMenuOpen = false; currentTab = 'grup'; infoView = 'rundown'" class="admin-menu-item">
+                                    <button type="button" @click="adminMenuOpen = false; currentTab = 'grup'; _openRundown()" class="admin-menu-item">
                                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
                                             <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
                                         </svg>
@@ -3381,7 +3404,7 @@
                     <button
                         type="button"
                         x-show="!isAdmin && config.showRundown"
-                        @click="infoView = 'rundown'"
+                        @click="_openRundown()"
                         class="denah-entry"
                         aria-label="Buka rundown acara"
                     >
@@ -3436,11 +3459,13 @@
                                     ></div>
                                     <div
                                         class="absolute left-[5px] top-[14px] w-2 h-2 bg-blue-300 rounded-full ring-2 ring-[#fbfbfa]"
+                                        :class="isActiveRundownItem(index) ? 'rundown-dot-active' : ''"
                                     ></div>
                                 </div>
                                 <div
-                                    class="p-3 rounded-xl border space-y-1 transition-all min-w-0"
-                                    :class="isActiveRundownItem(index) ? 'border-2 border-blue-300 bg-blue-50/75 shadow-sm' : (isRundownPast(index) ? 'border-gray-200 bg-gray-50 opacity-55' : 'border-blue-100 bg-blue-50/55')"
+                                    class="rundown-item p-3 rounded-xl border space-y-1 transition-all min-w-0"
+                                    :data-rundown-card="index"
+                                    :class="isActiveRundownItem(index) ? 'border-2 border-blue-300 bg-blue-50/75 shadow-sm rundown-active' : (isRundownPast(index) ? 'border-gray-200 bg-gray-50 opacity-55' : 'border-blue-100 bg-blue-50/55')"
                                 >
                                     <div class="flex flex-wrap gap-2 items-center">
                                         <template x-if="editingRundownIndex !== index">
@@ -5528,7 +5553,7 @@
                                 </svg>
                                 <span>Timer</span>
                             </button>
-                            <span class="text-[9px] font-black text-gray-600 shrink-0 select-none" title="Versi tampilan">v119</span>
+                            <span class="text-[9px] font-black text-gray-600 shrink-0 select-none" title="Versi tampilan">v120</span>
                         </div>
                     </div>
 
@@ -5685,7 +5710,7 @@
                                 </svg>
                                 <span x-text="masakTimerFullscreen ? 'Keluar Layar Penuh' : 'Layar Penuh'"></span>
                             </button>
-                            <span class="masak-timer-ver" title="Versi tampilan">v119</span>
+                            <span class="masak-timer-ver" title="Versi tampilan">v120</span>
                         </div>
                     </div>
 
@@ -6301,11 +6326,16 @@
                         this._startRundownClock();
                         // Pesan anonim memakai Firestore (bila aktif) hanya saat tabnya dibuka.
                         try { this.$watch("currentTab", (tab) => this._onTabChange(tab)); } catch (e) { /* diabaikan */ }
-                        // Pindah tampilan di dalam tab Info (Beranda <-> Rundown)
-                        // juga harus mulai dari atas; cek info saat kembali ke beranda.
+                        // Pindah tampilan di dalam tab Info (Beranda <-> Rundown):
+                        // Rundown langsung menyorot agenda yang sedang berlangsung
+                        // di tengah layar; beranda cek info seperti biasa.
                         try {
                             this.$watch("infoView", () => {
-                                this._restoreTabScroll();
+                                if (this.infoView === "rundown") {
+                                    this._centerActiveRundownSoon();
+                                } else {
+                                    this._restoreTabScroll();
+                                }
                                 if (this.infoView === "main") this._checkInfoNow();
                             });
                         } catch (e) { /* diabaikan */ }
@@ -9188,6 +9218,55 @@
                         if (timeline.now === null) return false;
                         const range = timeline.ranges[index];
                         return !!range && timeline.now >= range.end;
+                    },
+
+                    // Buka Rundown: agenda yang sedang berlangsung ditaruh di tengah layar.
+                    _openRundown() {
+                        this.infoView = "rundown";
+                        this._centerActiveRundownSoon();
+                    },
+
+                    _centerActiveRundownSoon() {
+                        const seq = (this._rundownCenterSeq = (this._rundownCenterSeq || 0) + 1);
+                        // Posisi ingatan Rundown tidak dipakai lagi: setiap kunjungan
+                        // mulai dari agenda yang sedang berlangsung.
+                        if (this._scrollPositions) delete this._scrollPositions["grup|rundown"];
+                        requestAnimationFrame(() => requestAnimationFrame(() => {
+                            if (seq !== this._rundownCenterSeq) return;
+                            if (this.currentTab !== "grup" || this.infoView !== "rundown") return;
+                            if (!this._centerActiveRundown()) {
+                                const scroller = document.querySelector(".mobile-container");
+                                if (scroller) {
+                                    this._restoringScroll = true;
+                                    scroller.scrollTop = 0;
+                                    requestAnimationFrame(() => { this._restoringScroll = false; });
+                                }
+                                // Data/layout mungkin baru selesai: coba sekali lagi sebentar.
+                                setTimeout(() => {
+                                    if (seq !== this._rundownCenterSeq) return;
+                                    if (this.currentTab !== "grup" || this.infoView !== "rundown") return;
+                                    this._centerActiveRundown();
+                                }, 120);
+                            }
+                        }));
+                    },
+
+                    _centerActiveRundown() {
+                        const idx = this.activeRundownIndex;
+                        if (idx < 0) return false;
+                        const scroller = document.querySelector(".mobile-container");
+                        if (!scroller) return false;
+                        const card = scroller.querySelector('[data-rundown-card="' + idx + '"]');
+                        if (!card) return false;
+                        const sRect = scroller.getBoundingClientRect();
+                        const cRect = card.getBoundingClientRect();
+                        const delta = (cRect.top + cRect.height / 2) - (sRect.top + sRect.height / 2);
+                        if (Math.abs(delta) > 1) {
+                            this._restoringScroll = true;
+                            scroller.scrollTop += delta;
+                            requestAnimationFrame(() => { this._restoringScroll = false; });
+                        }
+                        return true;
                     },
 
                     _startRundownClock() {
