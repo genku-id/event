@@ -3200,37 +3200,36 @@
                     </div>
 
                     <!-- Kelola gelang manual (admin): tambah/kurang tanpa acak ulang -->
-                    <div x-show="isAdmin" class="rounded-xl border border-white/10 bg-white/[0.04] p-2.5 space-y-2 text-left">
-                        <div class="grid grid-cols-2 gap-2">
-                            <div class="space-y-1.5">
-                                <p class="text-[9px] font-bold uppercase tracking-wider text-white/70">Tambah gelang</p>
-                                <div class="flex items-center gap-1.5">
-                                    <span class="shrink-0 rounded-md bg-[#2563eb] px-1 py-1 text-[9px] font-black text-white">Biru</span>
-                                    <input type="text" inputmode="numeric" autocomplete="off" x-model="addBandBlueNum" @input="addBandBlueNum = ($event.target.value || '').replace(/[^0-9]/g, '').slice(0, 4)" @keydown.enter="addBandManual('Biru')" placeholder="126" aria-label="Nomor gelang Biru untuk ditambah" class="w-full min-w-0 rounded-lg border border-white/20 bg-black/25 px-1.5 py-1 text-[11px] font-bold text-white placeholder:text-white/40" />
-                                    <button type="button" @click="addBandManual('Biru')" :disabled="bandManageBusy" class="shrink-0 rounded-lg bg-emerald-500/90 px-2 py-1 text-[10px] font-bold text-white disabled:opacity-50">Kirim</button>
-                                </div>
-                                <div class="flex items-center gap-1.5">
-                                    <span class="shrink-0 rounded-md bg-[#db2777] px-1 py-1 text-[9px] font-black text-white">Pink</span>
-                                    <input type="text" inputmode="numeric" autocomplete="off" x-model="addBandPinkNum" @input="addBandPinkNum = ($event.target.value || '').replace(/[^0-9]/g, '').slice(0, 4)" @keydown.enter="addBandManual('Pink')" placeholder="151" aria-label="Nomor gelang Pink untuk ditambah" class="w-full min-w-0 rounded-lg border border-white/20 bg-black/25 px-1.5 py-1 text-[11px] font-bold text-white placeholder:text-white/40" />
-                                    <button type="button" @click="addBandManual('Pink')" :disabled="bandManageBusy" class="shrink-0 rounded-lg bg-emerald-500/90 px-2 py-1 text-[10px] font-bold text-white disabled:opacity-50">Kirim</button>
-                                </div>
+                    <div x-show="isAdmin" class="rounded-xl border border-white/10 bg-white/[0.04] p-3 space-y-2.5 text-left">
+                        <div class="space-y-1.5">
+                            <p class="text-[9px] font-bold uppercase tracking-wider text-white/70">Tambah gelang</p>
+                            <div class="flex items-center gap-1.5">
+                                <span class="shrink-0 rounded-md bg-[#2563eb] px-1.5 py-1 text-[10px] font-black text-white">Biru</span>
+                                <input type="text" inputmode="numeric" autocomplete="off" x-model="addBandBlueNum" @input="addBandBlueNum = ($event.target.value || '').replace(/[^0-9]/g, '').slice(0, 4)" @keydown.enter="addBandManual('Biru')" placeholder="126" aria-label="Nomor gelang Biru untuk ditambah" class="flex-1 min-w-0 rounded-lg border border-white/20 bg-black/25 px-2 py-1.5 text-sm font-bold text-white placeholder:text-white/40" />
+                                <button type="button" @click="addBandManual('Biru')" :disabled="bandManageBusy" class="shrink-0 rounded-lg bg-emerald-500/90 px-2.5 py-1.5 text-[11px] font-bold text-white disabled:opacity-50">Kirim</button>
                             </div>
-                            <div class="space-y-1.5">
-                                <p class="text-[9px] font-bold uppercase tracking-wider text-white/70">Kurang gelang</p>
-                                <div class="flex items-center gap-1.5">
-                                    <span class="shrink-0 rounded-md bg-[#2563eb] px-1 py-1 text-[9px] font-black text-white">Biru</span>
-                                    <input type="text" inputmode="numeric" autocomplete="off" x-model="removeBandBlueNum" @input="removeBandBlueNum = ($event.target.value || '').replace(/[^0-9]/g, '').slice(0, 4)" @keydown.enter="removeBandManual('Biru')" placeholder="126" aria-label="Nomor gelang Biru untuk dihapus" class="w-full min-w-0 rounded-lg border border-white/20 bg-black/25 px-1.5 py-1 text-[11px] font-bold text-white placeholder:text-white/40" />
-                                    <button type="button" @click="removeBandManual('Biru')" :disabled="bandManageBusy" class="shrink-0 rounded-lg bg-red-500/90 px-2 py-1 text-[10px] font-bold text-white disabled:opacity-50">Kirim</button>
-                                </div>
-                                <div class="flex items-center gap-1.5">
-                                    <span class="shrink-0 rounded-md bg-[#db2777] px-1 py-1 text-[9px] font-black text-white">Pink</span>
-                                    <input type="text" inputmode="numeric" autocomplete="off" x-model="removeBandPinkNum" @input="removeBandPinkNum = ($event.target.value || '').replace(/[^0-9]/g, '').slice(0, 4)" @keydown.enter="removeBandManual('Pink')" placeholder="151" aria-label="Nomor gelang Pink untuk dihapus" class="w-full min-w-0 rounded-lg border border-white/20 bg-black/25 px-1.5 py-1 text-[11px] font-bold text-white placeholder:text-white/40" />
-                                    <button type="button" @click="removeBandManual('Pink')" :disabled="bandManageBusy" class="shrink-0 rounded-lg bg-red-500/90 px-2 py-1 text-[10px] font-bold text-white disabled:opacity-50">Kirim</button>
-                                </div>
+                            <div class="flex items-center gap-1.5">
+                                <span class="shrink-0 rounded-md bg-[#db2777] px-1.5 py-1 text-[10px] font-black text-white">Pink</span>
+                                <input type="text" inputmode="numeric" autocomplete="off" x-model="addBandPinkNum" @input="addBandPinkNum = ($event.target.value || '').replace(/[^0-9]/g, '').slice(0, 4)" @keydown.enter="addBandManual('Pink')" placeholder="151" aria-label="Nomor gelang Pink untuk ditambah" class="flex-1 min-w-0 rounded-lg border border-white/20 bg-black/25 px-2 py-1.5 text-sm font-bold text-white placeholder:text-white/40" />
+                                <button type="button" @click="addBandManual('Pink')" :disabled="bandManageBusy" class="shrink-0 rounded-lg bg-emerald-500/90 px-2.5 py-1.5 text-[11px] font-bold text-white disabled:opacity-50">Kirim</button>
+                            </div>
+                        </div>
+                        <div class="space-y-1.5 border-t border-white/10 pt-2.5">
+                            <p class="text-[9px] font-bold uppercase tracking-wider text-white/70">Kurang gelang</p>
+                            <div class="flex items-center gap-1.5">
+                                <span class="shrink-0 rounded-md bg-[#2563eb] px-1.5 py-1 text-[10px] font-black text-white">Biru</span>
+                                <input type="text" inputmode="numeric" autocomplete="off" x-model="removeBandBlueNum" @input="removeBandBlueNum = ($event.target.value || '').replace(/[^0-9]/g, '').slice(0, 4)" @keydown.enter="removeBandManual('Biru')" placeholder="126" aria-label="Nomor gelang Biru untuk dihapus" class="flex-1 min-w-0 rounded-lg border border-white/20 bg-black/25 px-2 py-1.5 text-sm font-bold text-white placeholder:text-white/40" />
+                                <button type="button" @click="removeBandManual('Biru')" :disabled="bandManageBusy" class="shrink-0 rounded-lg bg-red-500/90 px-2.5 py-1.5 text-[11px] font-bold text-white disabled:opacity-50">Kirim</button>
+                            </div>
+                            <div class="flex items-center gap-1.5">
+                                <span class="shrink-0 rounded-md bg-[#db2777] px-1.5 py-1 text-[10px] font-black text-white">Pink</span>
+                                <input type="text" inputmode="numeric" autocomplete="off" x-model="removeBandPinkNum" @input="removeBandPinkNum = ($event.target.value || '').replace(/[^0-9]/g, '').slice(0, 4)" @keydown.enter="removeBandManual('Pink')" placeholder="151" aria-label="Nomor gelang Pink untuk dihapus" class="flex-1 min-w-0 rounded-lg border border-white/20 bg-black/25 px-2 py-1.5 text-sm font-bold text-white placeholder:text-white/40" />
+                                <button type="button" @click="removeBandManual('Pink')" :disabled="bandManageBusy" class="shrink-0 rounded-lg bg-red-500/90 px-2.5 py-1.5 text-[11px] font-bold text-white disabled:opacity-50">Kirim</button>
                             </div>
                         </div>
                         <p x-show="bandManageMsg" x-text="bandManageMsg" :class="bandManageOk ? 'text-emerald-300' : 'text-red-300'" class="text-[11px] font-bold"></p>
                     </div>
+
                     <!-- Juri: menu yang dinilai & progres -->
                     <template x-if="isJuri && (masak.juri || []).length">
                         <div class="rounded-xl border border-indigo-500/30 bg-indigo-500/10 px-3 py-2.5 space-y-1">
@@ -5514,7 +5513,7 @@
                                 </svg>
                                 <span>Timer</span>
                             </button>
-                            <span class="text-[9px] font-black text-gray-600 shrink-0 select-none" title="Versi tampilan">v103</span>
+                            <span class="text-[9px] font-black text-gray-600 shrink-0 select-none" title="Versi tampilan">v104</span>
                         </div>
                     </div>
 
@@ -5671,7 +5670,7 @@
                                 </svg>
                                 <span x-text="masakTimerFullscreen ? 'Keluar Layar Penuh' : 'Layar Penuh'"></span>
                             </button>
-                            <span class="masak-timer-ver" title="Versi tampilan">v103</span>
+                            <span class="masak-timer-ver" title="Versi tampilan">v104</span>
                         </div>
                     </div>
 
