@@ -197,10 +197,11 @@
                 opacity: .4;
                 background-color: var(--app-bg);
                 background-image:
-                    /* gradasi hanya di 1/4 bawah ilustrasi, bagian atas bersih */
+                    /* gradasi tipis 30% atas (tampak ±opacity 30%) + gradasi 1/4 bawah ilustrasi */
                     linear-gradient(
                         180deg,
-                        rgba(11, 11, 11, 0) 0%,
+                        rgba(11, 11, 11, 0.25) 0%,
+                        rgba(11, 11, 11, 0) 30%,
                         rgba(11, 11, 11, 0) 74%,
                         rgba(11, 11, 11, 0.18) 84%,
                         rgba(11, 11, 11, 0.5) 93%,
@@ -212,7 +213,8 @@
                 background-image:
                     linear-gradient(
                         180deg,
-                        rgba(11, 11, 11, 0) 0%,
+                        rgba(11, 11, 11, 0.25) 0%,
+                        rgba(11, 11, 11, 0) 30%,
                         rgba(11, 11, 11, 0) 74%,
                         rgba(11, 11, 11, 0.18) 84%,
                         rgba(11, 11, 11, 0.5) 93%,
@@ -2088,7 +2090,8 @@
                     background-image:
                         linear-gradient(
                             180deg,
-                            rgba(11, 11, 11, 0) 0%,
+                            rgba(11, 11, 11, 0.25) 0%,
+                            rgba(11, 11, 11, 0) 30%,
                             rgba(11, 11, 11, 0) 74%,
                             rgba(11, 11, 11, 0.18) 84%,
                             rgba(11, 11, 11, 0.5) 93%,
@@ -5525,7 +5528,7 @@
                                 </svg>
                                 <span>Timer</span>
                             </button>
-                            <span class="text-[9px] font-black text-gray-600 shrink-0 select-none" title="Versi tampilan">v118</span>
+                            <span class="text-[9px] font-black text-gray-600 shrink-0 select-none" title="Versi tampilan">v119</span>
                         </div>
                     </div>
 
@@ -5682,7 +5685,7 @@
                                 </svg>
                                 <span x-text="masakTimerFullscreen ? 'Keluar Layar Penuh' : 'Layar Penuh'"></span>
                             </button>
-                            <span class="masak-timer-ver" title="Versi tampilan">v118</span>
+                            <span class="masak-timer-ver" title="Versi tampilan">v119</span>
                         </div>
                     </div>
 
