@@ -1937,9 +1937,8 @@ const DB = {
     try {
       const user = await this._verifyCredentials(email, password);
       if (!user || user.Role !== "admin") return { status: "error", message: "Unauthorized" };
-      if (String(user.Email || "").trim().toLowerCase() === "panitia") {
-        return { status: "error", message: "Hanya admin yang bisa menambah gelang." };
-      }
+      // Panitia (Role admin, akun layanan "panitia") juga boleh tambah/kurang
+      // gelang saat acara: pendatang terlambat & peserta pulang duluan.
       const info = this._manualBandInfo(colorInput, numInput);
       if (info.error) return { status: "error", message: info.error };
       const color = info.color, num = info.num, numStr = info.numStr;
@@ -2023,9 +2022,8 @@ const DB = {
     try {
       const user = await this._verifyCredentials(email, password);
       if (!user || user.Role !== "admin") return { status: "error", message: "Unauthorized" };
-      if (String(user.Email || "").trim().toLowerCase() === "panitia") {
-        return { status: "error", message: "Hanya admin yang bisa mengurangi gelang." };
-      }
+      // Panitia (Role admin, akun layanan "panitia") juga boleh tambah/kurang
+      // gelang saat acara: pendatang terlambat & peserta pulang duluan.
       const info = this._manualBandInfo(colorInput, numInput);
       if (info.error) return { status: "error", message: info.error };
       const color = info.color, num = info.num, numStr = info.numStr;

@@ -60,7 +60,7 @@
                 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
         <!-- Firebase Config & DB Service -->
         <script src="firebase-config.js?v=20261215a"></script>
-        <script src="firebase-db.js?v=20261228b"></script>
+        <script src="firebase-db.js?v=20261228c"></script>
         <script src="firestore-anon.js?v=20261223a"></script>
         <script src="firestore-kesan.js?v=20261223a"></script>
         <script src="instant-config.js?v=20261212e"></script>
@@ -3205,8 +3205,8 @@
                         </div>
                     </div>
 
-                    <!-- Kelola gelang manual (admin): dua kolom pemicu, popup saat diklik -->
-                    <div x-show="isAdmin" class="grid grid-cols-2 gap-2">
+                    <!-- Kelola gelang manual (admin & panitia): dua kolom pemicu, popup saat diklik -->
+                    <div x-show="isAdmin || isPanitia" class="grid grid-cols-2 gap-2">
                         <button type="button" @click="openBandManagePopup('tambah')" class="rounded-xl border border-white/10 bg-white/[0.04] px-3 py-3 text-center text-[11px] font-black uppercase tracking-wide text-white transition active:scale-[0.98]">Tambah Gelang</button>
                         <button type="button" @click="openBandManagePopup('kurang')" class="rounded-xl border border-white/10 bg-white/[0.04] px-3 py-3 text-center text-[11px] font-black uppercase tracking-wide text-white transition active:scale-[0.98]">Kurang Gelang</button>
                     </div>
@@ -5525,7 +5525,7 @@
                                 </svg>
                                 <span>Timer</span>
                             </button>
-                            <span class="text-[9px] font-black text-gray-600 shrink-0 select-none" title="Versi tampilan">v112</span>
+                            <span class="text-[9px] font-black text-gray-600 shrink-0 select-none" title="Versi tampilan">v113</span>
                         </div>
                     </div>
 
@@ -5682,7 +5682,7 @@
                                 </svg>
                                 <span x-text="masakTimerFullscreen ? 'Keluar Layar Penuh' : 'Layar Penuh'"></span>
                             </button>
-                            <span class="masak-timer-ver" title="Versi tampilan">v112</span>
+                            <span class="masak-timer-ver" title="Versi tampilan">v113</span>
                         </div>
                     </div>
 
@@ -7660,7 +7660,7 @@
                     // kotak Biru (kiri) & Pink (kanan) adalah kotak isian nomornya,
                     // dan cukup satu tombol Kirim untuk warna yang diisi.
                     openBandManagePopup(mode) {
-                        if (!this.isAdmin) return;
+                        if (!this.isAdmin && !this.isPanitia) return;
                         this.bandManagePopup = mode === 'kurang' ? 'kurang' : 'tambah';
                         this.bandManageBlueNum = '';
                         this.bandManagePinkNum = '';
@@ -7674,7 +7674,7 @@
                         this.bandManagePopup = "";
                     },
                     async submitBandManage() {
-                        if (!this.isAdmin || this.bandManageBusy || !this.bandManagePopup) return;
+                        if ((!this.isAdmin && !this.isPanitia) || this.bandManageBusy || !this.bandManagePopup) return;
                         const mode = this.bandManagePopup;
                         const jobs = [];
                         const pinkNum = parseInt(String(this.bandManagePinkNum || '').replace(/\D/g, ''), 10);
