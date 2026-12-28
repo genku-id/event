@@ -556,7 +556,7 @@
                 transform: scale(0.94);
                 background: #f3f3f3;
             }
-            /* Toast ringan: dipakai untuk petunjuk "tekan back sekali lagi" */
+            /* Toast ringan di atas nav bawah */
             .app-toast {
                 position: fixed;
                 left: 50%;
@@ -5578,7 +5578,7 @@
                                 </svg>
                                 <span>Timer</span>
                             </button>
-                            <span class="text-[9px] font-black text-gray-600 shrink-0 select-none" title="Versi tampilan">v123</span>
+                            <span class="text-[9px] font-black text-gray-600 shrink-0 select-none" title="Versi tampilan">v124</span>
                         </div>
                     </div>
 
@@ -5735,7 +5735,7 @@
                                 </svg>
                                 <span x-text="masakTimerFullscreen ? 'Keluar Layar Penuh' : 'Layar Penuh'"></span>
                             </button>
-                            <span class="masak-timer-ver" title="Versi tampilan">v123</span>
+                            <span class="masak-timer-ver" title="Versi tampilan">v124</span>
                         </div>
                     </div>
 
@@ -5984,7 +5984,6 @@
                     _lastBackAt: 0,
                     _gestureAt: 0,
                     _gestureHandled: false,
-                    _lastExitPromptAt: 0,
                     showPanelConfig: true,
                     showAkunPanel: false,
                     showKriteriaPenilaian: false,
@@ -6924,8 +6923,9 @@
                     },
 
                     // ===== Gestur kembali (swipe dari tepi kiri) =====
-                    // Satu pintu untuk semua lapisan: overlay, popup, sub-halaman,
-                    // lalu tab. Mengembalikan true bila ada yang ditutup.
+                    // Satu pintu untuk semua lapisan: overlay & popup ditutup lebih
+                    // dulu. Tanpa lapisan terbuka _back() mengembalikan false, lalu
+                    // _handleHistoryBack langsung kembali ke Home (tidak ke Info dulu).
                     _back() {
                         if (this.pwaInstallOpen) { this.closePwaPrompt(); return true; }
                         if (this.bandPopupOpen) { this.closeBandPopup(); return true; }
@@ -6945,16 +6945,6 @@
                         if (this.selectedAnonShare) { this.selectedAnonShare = null; return true; }
                         if (this.adminMenuOpen) { this.adminMenuOpen = false; return true; }
                         if (this.showLogin) { this.showLogin = false; return true; }
-                        if (this.currentTab === "setting") { this.closeSettingsTab(); return true; }
-                        if (this.currentTab === "grup" && this.infoView !== "main") {
-                            this.infoView = "main";
-                            return true;
-                        }
-                        if (this.currentTab !== "grup") {
-                            this.currentTab = "grup";
-                            this.infoView = "main";
-                            return true;
-                        }
                         return false;
                     },
 
@@ -6971,7 +6961,7 @@
                     // ===== Penjaga history =====
                     // Satu entri dummy selalu berada di atas halaman. Saat back ditekan,
                     // entri itu habis lalu langsung dipasang lagi: app tidak ikut mundur.
-                    // Di Info (root), back pertama hanya memberi petunjuk, back kedua keluar.
+                    // Tanpa lapisan terbuka, back langsung kembali ke Home.
                     _armHistoryGuard() {
                         if (typeof window === "undefined" || !window.history) return;
                         try {
@@ -7002,26 +6992,19 @@
                             const closed = this._back();
                             if (closed) { this._armHistoryGuard(); return; }
 
-                            // Sudah di Info (root): back kedua langsung keluar.
-                            if (now - this._lastExitPromptAt < 2600) {
-                                this._exitApp();
-                                return;
-                            }
-                            this._lastExitPromptAt = now;
-                            this.showToast("Tekan back sekali lagi untuk keluar");
+                            // Tidak ada lapisan terbuka (tab/sub-halaman mana pun):
+                            // langsung ke Home, tidak ke Info dulu dan tidak dua kali back.
+                            this._goHome();
+                            return;
                         }
                         // Pastikan penjaga selalu ada, termasuk saat gestur ganda.
                         this._armHistoryGuard();
                     },
 
-                    // Keluar dari app: tutup jendela PWA bila memungkinkan,
-                    // kalau tidak mundur ke halaman sebelumnya.
-                    _exitApp() {
-                        this._lastExitPromptAt = 0;
-                        try { window.close(); } catch (e) { /* diabaikan */ }
-                        setTimeout(() => {
-                            try { window.history.back(); } catch (e) { /* diabaikan */ }
-                        }, 90);
+                    // Ke halaman utama (Home). replace dipakai supaya Home tidak
+                    // menumpuk entri baru di atas aplikasi.
+                    _goHome() {
+                        try { window.location.replace("/"); } catch (e) { /* diabaikan */ }
                     },
 
                     // Semua jalur back (gestur) lewat history agar sama dengan tombol back browser.

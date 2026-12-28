@@ -235,11 +235,6 @@
                     <span class="card-title">Kuis PAT 2026</span>
                     <span class="card-desc">Uji kemampuan dan menangkan kompetisi.</span>
                 </a>
-                <a class="card" data-feature="podium" href="/app.html?tab=kuis">
-                    <span class="card-top"><span class="card-icon fill"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20v-6h5v6H3zm6.5 0V7h5v13h-5zM16 20v-9h5v9h-5zM2 21.5h20V23H2z"/></svg></span><svg class="card-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></span>
-                    <span class="card-title">Podium Kuis</span>
-                    <span class="card-desc">Hasil kuis terakhir dan menu pilihan pemenang.</span>
-                </a>
                 <a class="card" data-feature="instan" href="/app.html?open=instan">
                     <span class="card-top"><span class="card-icon fill"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3l2-3h6l2 3h3a1 1 0 011 1v11a1 1 0 01-1 1H4a1 1 0 01-1-1V8a1 1 0 011-1z"/><circle cx="12" cy="13" r="4" fill="#141313"/></svg></span><svg class="card-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></span>
                     <span class="card-title">Instan</span>
@@ -352,7 +347,7 @@
                 }
 
                 // Kartu Kuis/Instan hanya bila URL layanannya terisi (sama seperti aplikasi).
-                if (!((window.PAT_QUIZ_URL || "").trim() || overrideUrl("kuis"))) hideAll('[data-feature="kuis"], [data-feature="podium"]');
+                if (!((window.PAT_QUIZ_URL || "").trim() || overrideUrl("kuis"))) hideAll('[data-feature="kuis"]');
                 if (!((window.PAT_INSTANT_URL || "").trim() || overrideUrl("instan"))) hideAll('[data-feature="instan"]');
 
                 // Visibilitas mengikuti pengaturan admin (gagal baca = semua kartu tetap tampil).
