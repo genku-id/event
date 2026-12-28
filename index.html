@@ -4098,8 +4098,8 @@
                                             <p class="text-[9px] font-bold uppercase tracking-wide text-white/40">Menu</p>
                                             <p
                                                 class="max-w-[112px] truncate text-[11px] font-black"
-                                                :class="row.menuNama ? 'text-emerald-300' : 'text-amber-300'"
-                                                x-text="row.menuNama ? row.menuNama : (row.isWinner ? 'Belum pilih' : '—')"
+                                                :class="row.menuNama ? 'text-emerald-300' : ((row.isWinner && (isAdmin || isPanitia)) ? 'text-amber-300' : 'text-white/40')"
+                                                x-text="row.menuNama ? row.menuNama : ((row.isWinner && (isAdmin || isPanitia)) ? 'Belum pilih' : '—')"
                                             ></p>
                                         </div>
                                     </div>
@@ -4109,7 +4109,7 @@
                             </div>
                         </template>
 
-                        <p x-show="quizResult.error" class="mt-2 text-[10px] font-bold text-amber-300" x-text="quizResult.error"></p>
+                        <p x-show="quizResult.error && (isAdmin || isPanitia)" class="mt-2 text-[10px] font-bold text-amber-300" x-text="quizResult.error"></p>
                     </section>
                 </div>
 
@@ -5525,7 +5525,7 @@
                                 </svg>
                                 <span>Timer</span>
                             </button>
-                            <span class="text-[9px] font-black text-gray-600 shrink-0 select-none" title="Versi tampilan">v111</span>
+                            <span class="text-[9px] font-black text-gray-600 shrink-0 select-none" title="Versi tampilan">v112</span>
                         </div>
                     </div>
 
@@ -5682,7 +5682,7 @@
                                 </svg>
                                 <span x-text="masakTimerFullscreen ? 'Keluar Layar Penuh' : 'Layar Penuh'"></span>
                             </button>
-                            <span class="masak-timer-ver" title="Versi tampilan">v111</span>
+                            <span class="masak-timer-ver" title="Versi tampilan">v112</span>
                         </div>
                     </div>
 
