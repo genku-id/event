@@ -19,9 +19,9 @@
       desc: "Aula utama pelaksanaan kegiatan. Terletak di pusat denah dengan Panggung di sisi utara dan pintu masuk utama dari arah Teras Registrasi di sisi selatan.",
       specs: [
         { label: "Posisi", val: "Tengah Kompleks" },
-        { label: "Sisi Utara", val: "Panggung, Ruang VIP & R. Tidur P" },
+        { label: "Sisi Utara", val: "Panggung, Ruang VIP & R. Tidur Putri" },
         { label: "Sisi Selatan", val: "Teras (Tempat Registrasi)" },
-        { label: "Barat / Timur", val: "Jalan Akses / Parkir Perempuan" }
+        { label: "Barat / Timur", val: "Jalan Akses / Parkir Putri" }
       ]
     },
     "panggung": {
@@ -31,10 +31,10 @@
       color: "#F2C97E",
       bg: "rgba(196,138,44,.16)",
       tags: ["utama"],
-      desc: "Area panggung yang menempel tepat di sisi utara Pendopo, membelakangi Ruang VIP dan Ruang Tidur Perempuan.",
+      desc: "Area panggung yang menempel tepat di sisi utara Pendopo, membelakangi Ruang VIP dan Ruang Tidur Putri.",
       specs: [
         { label: "Posisi", val: "Sisi Utara Pendopo" },
-        { label: "Belakang Panggung", val: "Ruang VIP & Ruang Tidur Perempuan" }
+        { label: "Belakang Panggung", val: "Ruang VIP & Ruang Tidur Putri" }
       ]
     },
     "teras": {
@@ -60,30 +60,30 @@
       desc: "Ruangan khusus tamu VIP atau transit pengisi acara yang terletak di sudut barat laut kompleks, tepat di belakang panggung sisi barat.",
       specs: [
         { label: "Posisi", val: "Barat Laut (Belakang Panggung)" },
-        { label: "Toilet Terdekat", val: "KM Perempuan (Sisi Utara VIP)" }
+        { label: "Toilet Terdekat", val: "KM Putri (Sisi Utara VIP)" }
       ]
     },
     "ruang-tidur-p": {
-      title: "Ruang Tidur Perempuan",
-      kicker: "ZONA ISTIRAHAT PEREMPUAN",
-      category: "Khusus Perempuan",
+      title: "Ruang Tidur Putri",
+      kicker: "ZONA ISTIRAHAT PUTRI",
+      category: "Khusus Putri",
       color: "#FF7AB8",
       bg: "rgba(219,39,119,.16)",
-      tags: ["perempuan"],
-      desc: "Area istirahat/menginap khusus perempuan di bagian utara-timur laut, tepat di belakang panggung dengan pintu di sudut tenggara.",
+      tags: ["putri"],
+      desc: "Area istirahat/menginap khusus putri di bagian utara-timur laut, tepat di belakang panggung dengan pintu di sudut tenggara.",
       specs: [
         { label: "Posisi", val: "Timur Laut (Belakang Panggung)" },
-        { label: "Fasilitas Dalam", val: "KM Perempuan (Pojok Timur Laut)" }
+        { label: "Fasilitas Dalam", val: "KM Putri (Pojok Timur Laut)" }
       ]
     },
     "parkir-laki": {
-      title: "Tempat Parkir Laki-Laki",
+      title: "Tempat Parkir Putra",
       kicker: "ZONA PARKIR BARAT",
-      category: "Khusus Laki-Laki",
+      category: "Khusus Putra",
       color: "#7EA6FF",
       bg: "rgba(37,99,235,.16)",
-      tags: ["laki", "parkir"],
-      desc: "Area parkir kendaraan tamu/peserta laki-laki di sisi barat, dipisahkan oleh jalan akses dari bangunan Pendopo.",
+      tags: ["putra", "parkir"],
+      desc: "Area parkir kendaraan tamu/peserta putra di sisi barat, dipisahkan oleh jalan akses dari bangunan Pendopo.",
       specs: [
         { label: "Posisi", val: "Sisi Barat (Seberang Jalan)" },
         { label: "Parkir Cadangan", val: "Lapangan Voli (Sisi Selatan)" }
@@ -95,24 +95,24 @@
       category: "Opsi Parkir",
       color: "#7EA6FF",
       bg: "rgba(37,99,235,.16)",
-      tags: ["laki", "parkir"],
+      tags: ["putra", "parkir"],
       desc: "Area lapangan voli di sudut barat daya yang difungsikan sebagai opsi tempat parkir tambahan apabila area parkir utama penuh.",
       specs: [
-        { label: "Posisi", val: "Sudut Barat Daya (Selatan Parkir L)" },
+        { label: "Posisi", val: "Sudut Barat Daya (Selatan Parkir Putra)" },
         { label: "Status", val: "Opsi / Cadangan Tempat Parkir" }
       ]
     },
-    "parkir-perempuan": {
-      title: "Tempat Parkir Perempuan",
+    "parkir-putri": {
+      title: "Tempat Parkir Putri",
       kicker: "ZONA PARKIR TIMUR",
-      category: "Khusus Perempuan",
+      category: "Khusus Putri",
       color: "#FF7AB8",
       bg: "rgba(219,39,119,.16)",
-      tags: ["perempuan", "parkir"],
-      desc: "Jalur area parkir memanjang khusus kendaraan perempuan di sisi timur (kanan) bangunan Pendopo.",
+      tags: ["putri", "parkir"],
+      desc: "Jalur area parkir memanjang khusus kendaraan putri di sisi timur (kanan) bangunan Pendopo.",
       specs: [
         { label: "Posisi", val: "Sisi Timur (Menempel Dinding Timur)" },
-        { label: "Akses Terdekat", val: "Teras Registrasi & KM Perempuan Luar" }
+        { label: "Akses Terdekat", val: "Teras Registrasi & KM Putri Luar" }
       ]
     },
     "jalan": {
@@ -122,62 +122,62 @@
       color: "#D8D5CD",
       bg: "rgba(255,255,255,.08)",
       tags: ["parkir", "utama"],
-      desc: "Jalan penghubung membujur utara-selatan di sisi barat Pendopo yang memisahkan area Parkir Laki-laki dengan kompleks Pendopo.",
+      desc: "Jalan penghubung membujur utara-selatan di sisi barat Pendopo yang memisahkan area Parkir Putra dengan kompleks Pendopo.",
       specs: [
         { label: "Orientasi", val: "Membujur Utara - Selatan" },
-        { label: "Posisi", val: "Antara Parkir Laki-laki & Pendopo" }
+        { label: "Posisi", val: "Antara Parkir Putra & Pendopo" }
       ]
     },
     "km-p-selatan": {
-      title: "Kamar Mandi Perempuan (Utama)",
-      kicker: "SANITASI PEREMPUAN",
-      category: "Khusus Perempuan",
+      title: "Kamar Mandi Putri (Utama)",
+      kicker: "SANITASI PUTRI",
+      category: "Khusus Putri",
       color: "#FF7AB8",
       bg: "rgba(219,39,119,.16)",
-      tags: ["perempuan"],
-      desc: "Unit kamar mandi khusus perempuan di area luar bagian tenggara, berdekatan dengan Teras Registrasi dan Parkir Perempuan.",
+      tags: ["putri"],
+      desc: "Unit kamar mandi khusus putri di area luar bagian tenggara, berdekatan dengan Teras Registrasi dan Parkir Putri.",
       specs: [
-        { label: "Posisi", val: "Tenggara (Selatan Parkir Perempuan)" },
-        { label: "Peruntukan", val: "Khusus Tamu / Peserta Perempuan" }
+        { label: "Posisi", val: "Tenggara (Selatan Parkir Putri)" },
+        { label: "Peruntukan", val: "Khusus Tamu / Peserta Putri" }
       ]
     },
     "km-p-barat": {
-      title: "KM Perempuan (Sisi VIP)",
-      kicker: "SANITASI PEREMPUAN",
-      category: "Khusus Perempuan",
+      title: "KM Putri (Sisi VIP)",
+      kicker: "SANITASI PUTRI",
+      category: "Khusus Putri",
       color: "#FF7AB8",
       bg: "rgba(219,39,119,.16)",
-      tags: ["perempuan"],
-      desc: "Kamar mandi khusus perempuan di ujung paling barat laut, tepat di sebelah utara Ruang VIP.",
+      tags: ["putri"],
+      desc: "Kamar mandi khusus putri di ujung paling barat laut, tepat di sebelah utara Ruang VIP.",
       specs: [
         { label: "Posisi", val: "Pojok Barat Laut (Utara Ruang VIP)" },
-        { label: "Peruntukan", val: "Khusus Perempuan / VIP" }
+        { label: "Peruntukan", val: "Khusus Putri / VIP" }
       ]
     },
     "km-p-timur": {
-      title: "KM Perempuan (Dalam R. Tidur)",
-      kicker: "SANITASI PEREMPUAN",
-      category: "Khusus Perempuan",
+      title: "KM Putri (Dalam R. Tidur)",
+      kicker: "SANITASI PUTRI",
+      category: "Khusus Putri",
       color: "#FF7AB8",
       bg: "rgba(219,39,119,.16)",
-      tags: ["perempuan"],
-      desc: "Kamar mandi khusus perempuan di sudut timur laut yang terintegrasi dengan area Ruang Tidur Perempuan.",
+      tags: ["putri"],
+      desc: "Kamar mandi khusus putri di sudut timur laut yang terintegrasi dengan area Ruang Tidur Putri.",
       specs: [
-        { label: "Posisi", val: "Pojok Timur Laut (Utara R. Tidur P)" },
-        { label: "Peruntukan", val: "Khusus Perempuan" }
+        { label: "Posisi", val: "Pojok Timur Laut (Utara R. Tidur Putri)" },
+        { label: "Peruntukan", val: "Khusus Putri" }
       ]
     },
     "km-laki-note": {
-      title: "Kamar Mandi Laki-Laki",
-      kicker: "KETENTUAN SANITASI LAKI-LAKI",
-      category: "Khusus Laki-Laki",
+      title: "Kamar Mandi Putra",
+      kicker: "KETENTUAN SANITASI PUTRA",
+      category: "Khusus Putra",
       color: "#7EA6FF",
       bg: "rgba(37,99,235,.16)",
-      tags: ["laki"],
-      desc: "Sesuai catatan pada denah: seluruh sisa kamar mandi lain yang tersedia di lokasi (di luar 3 kamar mandi khusus perempuan) dialokasikan untuk kamar mandi laki-laki.",
+      tags: ["putra"],
+      desc: "Sesuai catatan pada denah: seluruh sisa kamar mandi lain yang tersedia di lokasi (di luar 3 kamar mandi khusus putri) dialokasikan untuk kamar mandi putra.",
       specs: [
         { label: "Aturan Denah", val: "Sisa kamar mandi yang bisa digunakan" },
-        { label: "Pengecualian", val: "Bukan KM bertanda Khusus Perempuan" }
+        { label: "Pengecualian", val: "Bukan KM bertanda Khusus Putri" }
       ]
     }
   };
@@ -879,8 +879,8 @@
     <nav class="filters" aria-label="Filter Zonasi">
       <button type="button" class="chip active" data-filter="all" role="tab" aria-selected="true">Semua Area</button>
       <button type="button" class="chip" data-filter="utama" role="tab" aria-selected="false"><span class="dot" style="background: var(--z-pendopo-bd);"></span>Area Utama</button>
-      <button type="button" class="chip" data-filter="perempuan" role="tab" aria-selected="false"><span class="dot" style="background: var(--z-female-bd);"></span>Perempuan</button>
-      <button type="button" class="chip" data-filter="laki" role="tab" aria-selected="false"><span class="dot" style="background: var(--z-male-bd);"></span>Laki-Laki</button>
+      <button type="button" class="chip" data-filter="putri" role="tab" aria-selected="false"><span class="dot" style="background: var(--z-female-bd);"></span>Putri</button>
+      <button type="button" class="chip" data-filter="putra" role="tab" aria-selected="false"><span class="dot" style="background: var(--z-male-bd);"></span>Putra</button>
       <button type="button" class="chip" data-filter="parkir" role="tab" aria-selected="false"><span class="dot" style="background: #d8d5cd;"></span>Parkir &amp; Jalan</button>
       <button type="button" class="chip" data-filter="vip" role="tab" aria-selected="false"><span class="dot" style="background: var(--z-vip-bd);"></span>VIP</button>
     </nav>
@@ -910,21 +910,21 @@
           </div>
 
           <div class="north-complex">
-            <button type="button" class="zone zone--female pos-km-p1" data-zone="km-p-barat" data-tags="perempuan">
+            <button type="button" class="zone zone--female pos-km-p1" data-zone="km-p-barat" data-tags="putri">
               <span class="zone-badge">KM 1</span>
-              <span class="zone-title">KM Perempuan</span>
+              <span class="zone-title">KM Putri</span>
             </button>
-            <button type="button" class="zone zone--female pos-km-p2" data-zone="km-p-timur" data-tags="perempuan">
+            <button type="button" class="zone zone--female pos-km-p2" data-zone="km-p-timur" data-tags="putri">
               <span class="zone-badge">KM 2</span>
-              <span class="zone-title">KM Perempuan</span>
+              <span class="zone-title">KM Putri</span>
             </button>
             <button type="button" class="zone zone--vip pos-vip" data-zone="ruang-vip" data-tags="vip utama">
               <span class="zone-badge">VIP</span>
               <span class="zone-title">Ruang VIP</span>
             </button>
-            <button type="button" class="zone zone--female pos-tidur-p" data-zone="ruang-tidur-p" data-tags="perempuan">
+            <button type="button" class="zone zone--female pos-tidur-p" data-zone="ruang-tidur-p" data-tags="putri">
               <span class="zone-badge">ISTIRAHAT</span>
-              <span class="zone-title">Ruang Tidur Perempuan</span>
+              <span class="zone-title">Ruang Tidur Putri</span>
               <span class="door-notch" aria-hidden="true"></span>
             </button>
             <button type="button" class="zone zone--pendopo pos-panggung" data-zone="panggung" data-tags="utama">
@@ -933,9 +933,9 @@
             </button>
           </div>
 
-          <button type="button" class="zone zone--male pos-parkir-l" data-zone="parkir-laki" data-tags="laki parkir">
-            <span class="zone-badge">PARKIR L</span>
-            <span class="zone-title">Tempat Parkir Laki-Laki</span>
+          <button type="button" class="zone zone--male pos-parkir-l" data-zone="parkir-laki" data-tags="putra parkir">
+            <span class="zone-badge">PUTRA</span>
+            <span class="zone-title">Tempat Parkir Putra</span>
           </button>
 
           <button type="button" class="zone zone--road pos-jalan" data-zone="jalan" data-tags="parkir utama">JALAN</button>
@@ -946,11 +946,11 @@
             <span class="zone-sub">Aula Utama Acara</span>
           </button>
 
-          <button type="button" class="zone zone--female pos-parkir-p" data-zone="parkir-perempuan" data-tags="perempuan parkir">
-            <span class="vertical-text">Tempat Parkir Perempuan</span>
+          <button type="button" class="zone zone--female pos-parkir-p" data-zone="parkir-putri" data-tags="putri parkir">
+            <span class="vertical-text">Tempat Parkir Putri</span>
           </button>
 
-          <button type="button" class="zone zone--male pos-voli" data-zone="lapangan-voli" data-tags="laki parkir">
+          <button type="button" class="zone zone--male pos-voli" data-zone="lapangan-voli" data-tags="putra parkir">
             <span class="zone-badge">CADANGAN</span>
             <span class="zone-title">Lapangan Voli</span>
             <span class="zone-sub">(Opsi Tempat Parkir)</span>
@@ -961,17 +961,17 @@
             <span class="zone-title">Teras (Tempat Registrasi)</span>
           </button>
 
-          <button type="button" class="zone zone--female pos-km-p3" data-zone="km-p-selatan" data-tags="perempuan">
+          <button type="button" class="zone zone--female pos-km-p3" data-zone="km-p-selatan" data-tags="putri">
             <span class="zone-badge">KM 3 • LUAR</span>
-            <span class="zone-title">Kamar Mandi Perempuan</span>
+            <span class="zone-title">Kamar Mandi Putri</span>
           </button>
         </div>
 
-        <div class="note" id="noteCallout" role="button" tabindex="0" aria-label="Lihat ketentuan kamar mandi laki-laki">
+        <div class="note" id="noteCallout" role="button" tabindex="0" aria-label="Lihat ketentuan kamar mandi putra">
           <div class="note-icon">!</div>
           <div>
-            <strong>Ketentuan Kamar Mandi Laki-Laki</strong>
-            <p>"Sisa kamar mandi yang bisa digunakan adalah untuk kamar mandi laki-laki" (selain 3 titik KM khusus Perempuan).</p>
+            <strong>Ketentuan Kamar Mandi Putra</strong>
+            <p>"Sisa kamar mandi yang bisa digunakan adalah untuk kamar mandi putra" (selain 3 titik KM khusus Putri).</p>
           </div>
         </div>
       </section>
