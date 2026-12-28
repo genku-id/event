@@ -2483,16 +2483,10 @@ const DB = {
   _parseMasakLive(raw) {
     const lRaw = raw || {};
     const diperbarui = parseInt(lRaw.Diperbarui || 0, 10) || 0;
-    // Pengganti onDisconnect: bila perangkat admin hilang tanpa menutup
-    // spinner, status dianggap kedaluwarsa setelah 3 menit tanpa heartbeat.
-    // Selama admin masih membuka spinner, heartbeat tiap 15 detik menjaga
-    // status tetap hidup; TTL ini hanya jaring pengaman bila tab crash.
-    if (diperbarui && (Date.now() - diperbarui) > 180000) {
-      return {
-        grup: '', status: '', menuId: '', menuNama: '',
-        urutan: 0, mulai: 0, pembuka: '', diperbarui: diperbarui, kedaluwarsa: true
-      };
-    }
+    // Tanpa batas waktu kedaluwarsa: status Live dipertahankan apa adanya
+    // selama admin membiarkan spinner terbuka, dan baru hilang saat admin
+    // menutupnya (clearMasakLive / pagehide). Diperbarui hanya dipakai
+    // sebagai stempel waktu hasil bagi perangkat yang baru bergabung.
     return {
       grup: lRaw.Grup || '',
       status: lRaw.Status || '',
