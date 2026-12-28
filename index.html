@@ -4888,7 +4888,6 @@
                                 <template x-if="!infoText">
                                     <p class="papan-info-empty">Belum ada info dari panitia.</p>
                                 </template>
-                                <p x-show="infoUpdatedLabel" class="mt-2 text-[10px] text-white/35 font-semibold" x-text="'Terakhir diperbarui ' + infoUpdatedLabel"></p>
                             </div>
                         </template>
                         <template x-if="infoEditing">
@@ -5553,7 +5552,7 @@
                                 </svg>
                                 <span>Timer</span>
                             </button>
-                            <span class="text-[9px] font-black text-gray-600 shrink-0 select-none" title="Versi tampilan">v120</span>
+                            <span class="text-[9px] font-black text-gray-600 shrink-0 select-none" title="Versi tampilan">v121</span>
                         </div>
                     </div>
 
@@ -5710,7 +5709,7 @@
                                 </svg>
                                 <span x-text="masakTimerFullscreen ? 'Keluar Layar Penuh' : 'Layar Penuh'"></span>
                             </button>
-                            <span class="masak-timer-ver" title="Versi tampilan">v120</span>
+                            <span class="masak-timer-ver" title="Versi tampilan">v121</span>
                         </div>
                     </div>
 
@@ -8885,17 +8884,6 @@
                     },
 
                     // ===== PAPAN PENGUMUMAN =====
-                    get infoUpdatedLabel() {
-                        if (!this.infoDiperbarui) return "";
-                        const t = Date.parse(this.infoDiperbarui);
-                        if (!isFinite(t)) return "";
-                        const d = new Date(t);
-                        const bulan = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
-                        const jam = String(d.getHours()).padStart(2, "0");
-                        const menit = String(d.getMinutes()).padStart(2, "0");
-                        return d.getDate() + " " + bulan[d.getMonth()] + " · " + jam + ":" + menit;
-                    },
-
                     _infoCacheKey() {
                         const node = (typeof DB !== "undefined" && DB.INFO_NODE) || "Info";
                         return node === "Info_DEV" ? "pat_info_dev_v1" : "pat_info_v1";
