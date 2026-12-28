@@ -40,6 +40,22 @@
                 } catch (e) { /* diabaikan */ }
             })();
         </script>
+        <script>
+            // Warna aksen kartu mengikuti gelang tersimpan, sama seperti tab Info
+            // (biru/pink); belum ada gelang = abu-abu mode tamu.
+            (function () {
+                try {
+                    var saved = JSON.parse(localStorage.getItem("pat_band_v1") || "null");
+                    if (saved && saved.color === "Pink") {
+                        document.documentElement.style.setProperty("--accent-rgb", "219, 39, 119");
+                        document.documentElement.style.setProperty("--accent-soft", "#ff7ab8");
+                    } else if (saved && saved.color === "Biru") {
+                        document.documentElement.style.setProperty("--accent-rgb", "37, 99, 235");
+                        document.documentElement.style.setProperty("--accent-soft", "#7ea6ff");
+                    }
+                } catch (e) { /* diabaikan */ }
+            })();
+        </script>
         <script src="instant-config.js?v=20261212e"></script>
         <script src="quiz-config.js?v=20261213a"></script>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -54,8 +70,9 @@
                 --pink: #db2777;
                 --pink-rgb: 219, 39, 119;
                 --pink-soft: #ff7ab8;
-                --accent-rgb: var(--blue-rgb);
-                --accent-soft: var(--blue-soft);
+                --border: #2a2a2a;
+                --accent-rgb: 148, 148, 148;
+                --accent-soft: #d2d2d2;
             }
             * { box-sizing: border-box; }
             html, body { margin: 0; padding: 0; background: #000; }
@@ -127,11 +144,10 @@
                 padding: 14px 16px;
                 margin-bottom: 22px;
                 border-radius: 18px;
-                border: 1px solid rgba(var(--accent-rgb), .45);
-                background: linear-gradient(135deg, rgba(24, 23, 23, .55), rgba(24, 23, 23, .42));
-                -webkit-backdrop-filter: blur(14px) saturate(140%);
-                backdrop-filter: blur(14px) saturate(140%);
-                box-shadow: 0 10px 28px rgba(0, 0, 0, .3), inset 0 1px 0 rgba(255, 255, 255, .1);
+                border: 1px solid var(--border);
+                background: linear-gradient(135deg, rgba(var(--accent-rgb), 0.2), rgba(18, 17, 17, 0.7) 62%);
+                -webkit-backdrop-filter: blur(14px) saturate(130%);
+                backdrop-filter: blur(14px) saturate(130%);
                 color: inherit;
                 text-decoration: none;
             }
@@ -158,8 +174,8 @@
                 min-height: 122px;
                 padding: 14px;
                 border-radius: 18px;
-                border: 1px solid rgba(255, 255, 255, .1);
-                background: linear-gradient(135deg, rgba(24, 23, 23, .5), rgba(24, 23, 23, .38));
+                border: 1px solid var(--border);
+                background: linear-gradient(135deg, rgba(var(--accent-rgb), 0.2), rgba(18, 17, 17, 0.7) 62%);
                 -webkit-backdrop-filter: blur(14px) saturate(130%);
                 backdrop-filter: blur(14px) saturate(130%);
                 color: inherit;
@@ -167,6 +183,7 @@
                 transition: transform .15s ease;
             }
             .card:active { transform: scale(.98); }
+            .card:hover { border-color: rgba(var(--accent-rgb), 0.5); }
             .card-top { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 10px; }
             .card-icon {
                 width: 42px;
@@ -175,13 +192,12 @@
                 display: inline-flex;
                 align-items: center;
                 justify-content: center;
-                background: rgba(var(--accent-rgb), .16);
-                border: 1px solid rgba(var(--accent-rgb), .28);
-                color: #fff;
+                background: rgba(var(--accent-rgb), 0.2);
+                color: var(--accent-soft);
             }
             .card-icon svg { width: 22px; height: 22px; }
             .card-icon.fill svg { fill: currentColor; stroke: none; }
-            .card-chev { width: 16px; height: 16px; color: rgba(255, 255, 255, .35); margin-top: 4px; }
+            .card-chev { width: 16px; height: 16px; color: #6f6f6f; margin-top: 4px; }
             .card-title { display: block; font-size: 15px; font-weight: 800; line-height: 1.25; color: #fff; }
             .card-desc { display: block; font-size: 12px; line-height: 1.5; color: rgba(255, 255, 255, .62); margin-top: 4px; }
             .foot {
