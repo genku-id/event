@@ -1335,6 +1335,8 @@
                 border-color: rgba(245, 158, 11, 0.4);
                 color: #fde68a;
             }
+            /* Slot kosong ("Kosong") diredupkan agar kontras dengan slot terisi jelas */
+            .papan-slot:not(.filled) { opacity: 0.45; }
             .papan-slot .num {
                 width: 20px;
                 height: 20px;
@@ -2960,7 +2962,7 @@
                             <div class="flex items-start justify-between gap-2">
                                 <div class="min-w-0 flex-1">
                                     <p class="text-[9px] uppercase tracking-[0.18em] text-white font-semibold" x-text="config.heroKicker || 'GENERUS KULON PROGO'"></p>
-                                    <h2 class="hero-title text-white text-[20px] min-[360px]:text-[24px] leading-[1.05] mt-1" x-text="config.heroTitle || 'GenAwards'"></h2>
+                                    <h2 class="hero-title text-white text-[20px] min-[360px]:text-[24px] leading-[1.05] mt-1"><span x-text="heroTitlePart('pre')"></span><em x-show="heroTitlePart('mid')" x-text="heroTitlePart('mid')"></em><span x-text="heroTitlePart('post')"></span></h2>
                                     <p class="text-[11px] text-white mt-1" x-text="config.heroDesc || 'Pengajian Akhir Tahun 2026'"></p>
                                 </div>
                                 <!-- Ringkasan peserta di sisi kanan hero -->
@@ -5578,7 +5580,7 @@
                                 </svg>
                                 <span>Timer</span>
                             </button>
-                            <span class="text-[9px] font-black text-gray-600 shrink-0 select-none" title="Versi tampilan">v126</span>
+                            <span class="text-[9px] font-black text-gray-600 shrink-0 select-none" title="Versi tampilan">v127</span>
                         </div>
                     </div>
 
@@ -5735,7 +5737,7 @@
                                 </svg>
                                 <span x-text="masakTimerFullscreen ? 'Keluar Layar Penuh' : 'Layar Penuh'"></span>
                             </button>
-                            <span class="masak-timer-ver" title="Versi tampilan">v126</span>
+                            <span class="masak-timer-ver" title="Versi tampilan">v127</span>
                         </div>
                     </div>
 
@@ -7566,6 +7568,16 @@
                             else { appDialog.alert(result.message); }
                         } catch (error) { appDialog.alert("Gagal menyimpan subjudul."); }
                         finally { this.isLoading = false; }
+                    },
+
+                    // Judul hero: kata "Awards" (bila ada) ditampilkan italic.
+                    heroTitlePart(part) {
+                        const title = String((this.config && this.config.heroTitle) || 'GenAwards');
+                        const idx = title.toLowerCase().indexOf('awards');
+                        if (idx < 0) return part === 'pre' ? title : '';
+                        if (part === 'pre') return title.slice(0, idx);
+                        if (part === 'mid') return title.slice(idx, idx + 6);
+                        return title.slice(idx + 6);
                     },
 
                     startEditHero() {
