@@ -469,7 +469,7 @@ const DB = {
     const defaultConfig = {
       title: "Acak Grup Event", subtitle: "Live System", totalBlue: 0, totalPink: 0, rule: 6,
       heroKicker: "GENERUS KULON PROGO", heroTitle: "GenAwards", heroDesc: "Pengajian Akhir Tahun 2026",
-      excludeBlue: "", excludePink: "", includeBlue: "", includePink: "",
+      excludeBlue: "", excludePink: "", includeBlue: "", includePink: "", removeBlue: "", removePink: "",
       dataVersion: 0, showRundown: true, showOverthink: false, showKesan: true, showJuri: false, showGrup: true,
       bukaGelang: false, logoHeader: "",
       shuffleMode: "BY_MEMBER_COUNT", targetGroupCount: 0
@@ -490,6 +490,8 @@ const DB = {
         heroDesc: c.Hero_Desc !== undefined && c.Hero_Desc !== null ? c.Hero_Desc : "Pengajian Akhir Tahun 2026",
         includeBlue: c.Tambah_Biru || "",
         includePink: c.Tambah_Pink || "",
+        removeBlue: c.Kurangi_Biru || "",
+        removePink: c.Kurangi_Pink || "",
         dataVersion: c.Data_Version ? parseInt(c.Data_Version) : 0,
         showRundown: c.Show_Rundown !== false && c.Show_Rundown !== "false",
         showOverthink: c.Show_Overthink === true || c.Show_Overthink === "true",
@@ -1766,6 +1768,8 @@ const DB = {
       const exclPink = this._parseNumberList(config.excludePink);
       const inclBlue = this._parseNumberList(config.includeBlue);
       const inclPink = this._parseNumberList(config.includePink);
+      const remBlue = this._parseNumberList(config.removeBlue);
+      const remPink = this._parseNumberList(config.removePink);
 
       let participantsBlue = [];
       let participantsPink = [];
@@ -1773,28 +1777,32 @@ const DB = {
 
       for (let i = 1; i <= totalBlue; i++) {
         let numStr = i.toString().padStart(2, '0');
-        if (exclBlue.includes(numStr)) {
+        if (remBlue.includes(numStr)) {
+          continue;
+        } else if (exclBlue.includes(numStr)) {
           panitiaList.push({ No_Gelang: parseInt(numStr, 10), Warna: "Biru", Gender: "Putra", Grup_ID: "PANITIA", Status: "Panitia" });
         } else {
           participantsBlue.push({ num: numStr, type: "Biru", gender: "Putra" });
         }
       }
       inclBlue.forEach(numStr => {
-        if (numStr && !participantsBlue.some(p => p.num === numStr) && !exclBlue.includes(numStr)) {
+        if (numStr && !participantsBlue.some(p => p.num === numStr) && !exclBlue.includes(numStr) && !remBlue.includes(numStr)) {
           participantsBlue.push({ num: numStr, type: "Biru", gender: "Putra" });
         }
       });
 
       for (let i = 1; i <= totalPink; i++) {
         let numStr = i.toString().padStart(2, '0');
-        if (exclPink.includes(numStr)) {
+        if (remPink.includes(numStr)) {
+          continue;
+        } else if (exclPink.includes(numStr)) {
           panitiaList.push({ No_Gelang: parseInt(numStr, 10), Warna: "Pink", Gender: "Putri", Grup_ID: "PANITIA", Status: "Panitia" });
         } else {
           participantsPink.push({ num: numStr, type: "Pink", gender: "Putri" });
         }
       }
       inclPink.forEach(numStr => {
-        if (numStr && !participantsPink.some(p => p.num === numStr) && !exclPink.includes(numStr)) {
+        if (numStr && !participantsPink.some(p => p.num === numStr) && !exclPink.includes(numStr) && !remPink.includes(numStr)) {
           participantsPink.push({ num: numStr, type: "Pink", gender: "Putri" });
         }
       });
@@ -1878,6 +1886,8 @@ const DB = {
           Judul_Event: title,
           Tambah_Biru: config.includeBlue || "",
           Tambah_Pink: config.includePink || "",
+          Kurangi_Biru: config.removeBlue || "",
+          Kurangi_Pink: config.removePink || "",
           Data_Version: newVer,
           Show_Rundown: config.showRundown !== false,
           Show_Overthink: config.showOverthink === true,
@@ -1895,6 +1905,160 @@ const DB = {
       await this._ref().update(updates);
 
       return { status: "success", message: "Berhasil mengacak kelompok!", dataVersion: newVer };
+    } catch (error) {
+      return { status: "error", message: error.toString() };
+    }
+  },
+
+  // -------- TAMBAH/KURANG GELANG MANUAL (SAAT ACARA BERLANGSUNG) --------
+  // Admin memasukkan nomor gelang yang datang terlambat (tambah) atau pulang
+  // duluan (kurang) tanpa mengacak ulang kelompok. Tambahan masuk ke grup
+  // dengan warna itu paling sedikit (seri -> total anggota paling sedikit ->
+  // nomor grup terkecil); anggota lain tidak berpindah. Config ikut
+  // diselaraskan (Total/Tambah/Kurangi) supaya acak ulang berikutnya memakai
+  // daftar ini: tambah ya tambah, kurang ya kurang.
+
+  _manualBandInfo(colorInput, numInput) {
+    const w = String(colorInput || '').trim();
+    if (!/^(biru|pink|blue)$/i.test(w)) return { error: "Pilih warna gelang Biru atau Pink." };
+    const color = w.toLowerCase() === 'pink' ? 'Pink' : 'Biru';
+    const n = parseInt(String(numInput === undefined || numInput === null ? '' : numInput).replace(/\D/g, ''), 10);
+    if (!n || n < 1 || n > 9999) return { error: "Nomor gelang belum diisi dengan benar." };
+    return { color: color, num: n, numStr: this._bandKey(color, n).slice(2) };
+  },
+
+  _manualBandListText(list) {
+    const uniq = [...new Set((list || []).filter(x => /^\d+$/.test(String(x))))];
+    uniq.sort((a, b) => parseInt(a, 10) - parseInt(b, 10));
+    return uniq.join(",");
+  },
+
+  async addBandManual(colorInput, numInput, email, password) {
+    try {
+      const user = await this._verifyCredentials(email, password);
+      if (!user || user.Role !== "admin") return { status: "error", message: "Unauthorized" };
+      if (String(user.Email || "").trim().toLowerCase() === "panitia") {
+        return { status: "error", message: "Hanya admin yang bisa menambah gelang." };
+      }
+      const info = this._manualBandInfo(colorInput, numInput);
+      if (info.error) return { status: "error", message: info.error };
+      const color = info.color, num = info.num, numStr = info.numStr;
+
+      const rows = this._entries(await this._once('Hasil_Acak'));
+      const existing = rows.find(r => String(r.Warna || '').toLowerCase() === color.toLowerCase() && parseInt(r.No_Gelang, 10) === num);
+      if (existing) {
+        const g = String(existing.Grup_ID || '').trim();
+        if (g === 'PANITIA' || String(existing.Status || '').toLowerCase() === 'panitia') {
+          return { status: "error", message: "Gelang " + color + " " + numStr + " sudah dipakai panitia." };
+        }
+        return { status: "error", message: "Gelang " + color + " " + numStr + " sudah ada di " + (g || 'grupnya') + "." };
+      }
+
+      const stats = {};
+      rows.forEach(r => {
+        const g = String(r.Grup_ID || '').trim();
+        if (!g || g === 'PANITIA' || String(r.Status || '').toLowerCase() === 'panitia') return;
+        if (!stats[g]) stats[g] = { name: g, Biru: 0, Pink: 0, total: 0 };
+        const w = String(r.Warna || '').trim();
+        if (w === 'Biru') stats[g].Biru++;
+        else if (w === 'Pink') stats[g].Pink++;
+        stats[g].total++;
+      });
+      const groupList = Object.values(stats);
+      if (!groupList.length) return { status: "error", message: "Belum ada kelompok peserta. Acak kelompok dulu sebelum menambah gelang." };
+      const groupIndex = (name) => {
+        const m = String(name).match(/(\d+)\s*$/);
+        return m ? parseInt(m[1], 10) : 9999;
+      };
+      groupList.sort((a, b) =>
+        (a[color] - b[color]) ||
+        (a.total - b.total) ||
+        (groupIndex(a.name) - groupIndex(b.name)) ||
+        a.name.localeCompare(b.name)
+      );
+      const chosen = groupList[0].name;
+
+      const configArr = this._toArray(await this._once('Config'));
+      const c = configArr[0] || {};
+      const isBiru = color === 'Biru';
+      const totalField = isBiru ? 'Total_Biru' : 'Total_Pink';
+      const tambahField = isBiru ? 'Tambah_Biru' : 'Tambah_Pink';
+      const kurangiField = isBiru ? 'Kurangi_Biru' : 'Kurangi_Pink';
+      const total = this._toNonNegativeInt(c[totalField], 0);
+      let newTotal = total;
+      let tambahList = this._parseNumberList(c[tambahField]).filter(x => x !== numStr);
+      if (num === total + 1) {
+        newTotal = num;
+      } else if (num > total) {
+        tambahList.push(numStr);
+      }
+      const kurangiList = this._parseNumberList(c[kurangiField]).filter(x => x !== numStr);
+
+      const newVer = Date.now();
+      const key = this._bandKey(color, num);
+      const updates = {};
+      updates[`Hasil_Acak/${key}`] = {
+        No_Gelang: num,
+        Warna: color,
+        Gender: color === 'Biru' ? 'Putra' : 'Putri',
+        Grup_ID: chosen,
+        Status: "Peserta"
+      };
+      updates[this.VERSION_NODE] = newVer;
+      const configKey = await this._configKey();
+      if (configKey) {
+        updates[`Config/${configKey}/${totalField}`] = newTotal;
+        updates[`Config/${configKey}/${tambahField}`] = this._manualBandListText(tambahList);
+        updates[`Config/${configKey}/${kurangiField}`] = this._manualBandListText(kurangiList);
+        updates[`Config/${configKey}/Data_Version`] = newVer;
+      }
+      await this._ref().update(updates);
+      return { status: "success", message: "Gelang " + color + " " + numStr + " masuk " + chosen + ".", dataVersion: newVer, data: { color: color, num: String(num), key: key, group: chosen } };
+    } catch (error) {
+      return { status: "error", message: error.toString() };
+    }
+  },
+
+  async removeBandManual(colorInput, numInput, email, password) {
+    try {
+      const user = await this._verifyCredentials(email, password);
+      if (!user || user.Role !== "admin") return { status: "error", message: "Unauthorized" };
+      if (String(user.Email || "").trim().toLowerCase() === "panitia") {
+        return { status: "error", message: "Hanya admin yang bisa mengurangi gelang." };
+      }
+      const info = this._manualBandInfo(colorInput, numInput);
+      if (info.error) return { status: "error", message: info.error };
+      const color = info.color, num = info.num, numStr = info.numStr;
+
+      const rows = this._entries(await this._once('Hasil_Acak'));
+      const existing = rows.find(r => String(r.Warna || '').toLowerCase() === color.toLowerCase() && parseInt(r.No_Gelang, 10) === num);
+      if (!existing) return { status: "error", message: "Gelang " + color + " " + numStr + " tidak ditemukan." };
+      const groupName = String(existing.Grup_ID || '').trim();
+      if (groupName === 'PANITIA' || String(existing.Status || '').toLowerCase() === 'panitia') {
+        return { status: "error", message: "Gelang " + color + " " + numStr + " adalah gelang panitia dan tidak bisa dihapus di sini." };
+      }
+
+      const configArr = this._toArray(await this._once('Config'));
+      const c = configArr[0] || {};
+      const isBiru = color === 'Biru';
+      const tambahField = isBiru ? 'Tambah_Biru' : 'Tambah_Pink';
+      const kurangiField = isBiru ? 'Kurangi_Biru' : 'Kurangi_Pink';
+      const tambahList = this._parseNumberList(c[tambahField]).filter(x => x !== numStr);
+      const kurangiList = this._parseNumberList(c[kurangiField]);
+      kurangiList.push(numStr);
+
+      const newVer = Date.now();
+      const updates = {};
+      updates[`Hasil_Acak/${existing._key}`] = null;
+      updates[this.VERSION_NODE] = newVer;
+      const configKey = await this._configKey();
+      if (configKey) {
+        updates[`Config/${configKey}/${tambahField}`] = this._manualBandListText(tambahList);
+        updates[`Config/${configKey}/${kurangiField}`] = this._manualBandListText(kurangiList);
+        updates[`Config/${configKey}/Data_Version`] = newVer;
+      }
+      await this._ref().update(updates);
+      return { status: "success", message: "Gelang " + color + " " + numStr + " dihapus dari " + (groupName || 'grupnya') + ".", dataVersion: newVer, data: { color: color, num: String(num), group: groupName } };
     } catch (error) {
       return { status: "error", message: error.toString() };
     }
