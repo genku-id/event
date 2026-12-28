@@ -3009,6 +3009,7 @@
                         </template>
                         <button
                             type="button"
+                            x-show="!isAdmin"
                             @click="openInfoPopup()"
                             class="denah-entry h-full"
                             style="grid-column-start: 2;"
@@ -3028,16 +3029,15 @@
                         </button>
                     </div>
 
-                    <!-- Pintu papan pembagian menu (admin): sekali ketuk, di luar menu titik 3 -->
-                    <button x-show="isAdmin" type="button" @click="openMasakPage()" class="denah-entry" aria-label="Buka papan pembagian menu masak">
+                    <!-- Pintu layar proyektor (admin): sekali ketuk, di luar menu titik 3 -->
+                    <button x-show="isAdmin" type="button" @click="openMasakPage()" class="denah-entry" aria-label="Buka layar proyektor">
                         <span class="denah-entry-icon" aria-hidden="true">
                             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
                             </svg>
                         </span>
                         <span class="denah-entry-copy">
-                            <span class="denah-entry-title">Bagi Menu Masak</span>
-                            <span class="denah-entry-sub">Papan pembagian menu · ketuk untuk membuka</span>
+                            <span class="denah-entry-title">Layar Proyektor</span>
                         </span>
                         <svg class="denah-entry-arrow" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
@@ -3074,6 +3074,12 @@
                                             <path stroke-linecap="round" stroke-linejoin="round" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />
                                         </svg>
                                         Denah Lokasi
+                                    </button>
+                                    <button type="button" @click="adminMenuOpen = false; openInfoPopup()" class="admin-menu-item">
+                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75v-.7V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0" />
+                                        </svg>
+                                        Pengumuman
                                     </button>
                                 </div>
                             </template>
@@ -3199,35 +3205,10 @@
                         </div>
                     </div>
 
-                    <!-- Kelola gelang manual (admin): tambah/kurang tanpa acak ulang -->
-                    <div x-show="isAdmin" class="rounded-xl border border-white/10 bg-white/[0.04] p-3 space-y-2.5 text-left">
-                        <div class="space-y-1.5">
-                            <p class="text-[9px] font-bold uppercase tracking-wider text-white/70">Tambah gelang</p>
-                            <div class="flex items-center gap-1.5">
-                                <span class="shrink-0 rounded-md bg-[#2563eb] px-1.5 py-1 text-[10px] font-black text-white">Biru</span>
-                                <input type="text" inputmode="numeric" autocomplete="off" x-model="addBandBlueNum" @input="addBandBlueNum = ($event.target.value || '').replace(/[^0-9]/g, '').slice(0, 4)" @keydown.enter="addBandManual('Biru')" placeholder="126" aria-label="Nomor gelang Biru untuk ditambah" class="flex-1 min-w-0 rounded-lg border border-white/20 bg-black/25 px-2 py-1.5 text-sm font-bold text-white placeholder:text-white/40" />
-                                <button type="button" @click="addBandManual('Biru')" :disabled="bandManageBusy" class="shrink-0 rounded-lg bg-emerald-500/90 px-2.5 py-1.5 text-[11px] font-bold text-white disabled:opacity-50">Kirim</button>
-                            </div>
-                            <div class="flex items-center gap-1.5">
-                                <span class="shrink-0 rounded-md bg-[#db2777] px-1.5 py-1 text-[10px] font-black text-white">Pink</span>
-                                <input type="text" inputmode="numeric" autocomplete="off" x-model="addBandPinkNum" @input="addBandPinkNum = ($event.target.value || '').replace(/[^0-9]/g, '').slice(0, 4)" @keydown.enter="addBandManual('Pink')" placeholder="151" aria-label="Nomor gelang Pink untuk ditambah" class="flex-1 min-w-0 rounded-lg border border-white/20 bg-black/25 px-2 py-1.5 text-sm font-bold text-white placeholder:text-white/40" />
-                                <button type="button" @click="addBandManual('Pink')" :disabled="bandManageBusy" class="shrink-0 rounded-lg bg-emerald-500/90 px-2.5 py-1.5 text-[11px] font-bold text-white disabled:opacity-50">Kirim</button>
-                            </div>
-                        </div>
-                        <div class="space-y-1.5 border-t border-white/10 pt-2.5">
-                            <p class="text-[9px] font-bold uppercase tracking-wider text-white/70">Kurang gelang</p>
-                            <div class="flex items-center gap-1.5">
-                                <span class="shrink-0 rounded-md bg-[#2563eb] px-1.5 py-1 text-[10px] font-black text-white">Biru</span>
-                                <input type="text" inputmode="numeric" autocomplete="off" x-model="removeBandBlueNum" @input="removeBandBlueNum = ($event.target.value || '').replace(/[^0-9]/g, '').slice(0, 4)" @keydown.enter="removeBandManual('Biru')" placeholder="126" aria-label="Nomor gelang Biru untuk dihapus" class="flex-1 min-w-0 rounded-lg border border-white/20 bg-black/25 px-2 py-1.5 text-sm font-bold text-white placeholder:text-white/40" />
-                                <button type="button" @click="removeBandManual('Biru')" :disabled="bandManageBusy" class="shrink-0 rounded-lg bg-red-500/90 px-2.5 py-1.5 text-[11px] font-bold text-white disabled:opacity-50">Kirim</button>
-                            </div>
-                            <div class="flex items-center gap-1.5">
-                                <span class="shrink-0 rounded-md bg-[#db2777] px-1.5 py-1 text-[10px] font-black text-white">Pink</span>
-                                <input type="text" inputmode="numeric" autocomplete="off" x-model="removeBandPinkNum" @input="removeBandPinkNum = ($event.target.value || '').replace(/[^0-9]/g, '').slice(0, 4)" @keydown.enter="removeBandManual('Pink')" placeholder="151" aria-label="Nomor gelang Pink untuk dihapus" class="flex-1 min-w-0 rounded-lg border border-white/20 bg-black/25 px-2 py-1.5 text-sm font-bold text-white placeholder:text-white/40" />
-                                <button type="button" @click="removeBandManual('Pink')" :disabled="bandManageBusy" class="shrink-0 rounded-lg bg-red-500/90 px-2.5 py-1.5 text-[11px] font-bold text-white disabled:opacity-50">Kirim</button>
-                            </div>
-                        </div>
-                        <p x-show="bandManageMsg" x-text="bandManageMsg" :class="bandManageOk ? 'text-emerald-300' : 'text-red-300'" class="text-[11px] font-bold"></p>
+                    <!-- Kelola gelang manual (admin): dua kolom pemicu, popup saat diklik -->
+                    <div x-show="isAdmin" class="grid grid-cols-2 gap-2">
+                        <button type="button" @click="openBandManagePopup('tambah')" class="rounded-xl border border-white/10 bg-white/[0.04] px-3 py-3 text-center text-[11px] font-black uppercase tracking-wide text-white transition active:scale-[0.98]">Tambah Gelang</button>
+                        <button type="button" @click="openBandManagePopup('kurang')" class="rounded-xl border border-white/10 bg-white/[0.04] px-3 py-3 text-center text-[11px] font-black uppercase tracking-wide text-white transition active:scale-[0.98]">Kurang Gelang</button>
                     </div>
 
                     <!-- Juri: menu yang dinilai & progres -->
@@ -4947,6 +4928,43 @@
                 </div>
             </template>
 
+            <!-- Popup tambah/kurang gelang (admin): Pink kiri, Biru kanan, satu tombol Kirim.
+                 Kotak warna itu sendiri yang menjadi kotak isian nomor. -->
+            <template x-if="bandManagePopup">
+                <div
+                    class="fixed inset-0 z-[67] flex items-center justify-center p-4"
+                    role="dialog"
+                    aria-modal="true"
+                    :aria-label="bandManagePopup === 'tambah' ? 'Tambah gelang' : 'Kurang gelang'"
+                    @keydown.escape.window="closeBandManagePopup()"
+                >
+                    <div class="absolute inset-0 bg-black/65" @click="closeBandManagePopup()"></div>
+                    <div class="modal-panel relative w-full max-w-xs rounded-2xl border border-white/15 p-4 space-y-3">
+                        <div class="flex items-center justify-between gap-2">
+                            <h3 class="text-sm font-black text-white" x-text="bandManagePopup === 'tambah' ? 'Tambah Gelang' : 'Kurang Gelang'"></h3>
+                            <button type="button" @click="closeBandManagePopup()" class="shrink-0 rounded-lg p-1.5 text-white/70 hover:text-white hover:bg-white/10 transition-colors" aria-label="Tutup tambah/kurang gelang">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                                </svg>
+                            </button>
+                        </div>
+                        <p class="text-[11px] text-white" x-text="bandManagePopup === 'tambah' ? 'Ketik nomor gelang yang datang, lalu Kirim.' : 'Ketik nomor gelang yang pulang, lalu Kirim.'"></p>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div class="rounded-xl bg-[#db2777] p-2 space-y-1">
+                                <label for="band-manage-pink" class="block text-[9px] font-black uppercase tracking-wider text-white/85">Pink</label>
+                                <input id="band-manage-pink" x-ref="bandManagePinkInput" type="text" inputmode="numeric" autocomplete="off" x-model="bandManagePinkNum" @input="bandManagePinkNum = ($event.target.value || '').replace(/[^0-9]/g, '').slice(0, 4)" @keydown.enter.prevent="submitBandManage()" placeholder="151" aria-label="Nomor gelang Pink" class="w-full min-w-0 rounded-lg bg-black/25 px-2 py-2 text-center text-lg font-black text-white placeholder:text-white/60" />
+                            </div>
+                            <div class="rounded-xl bg-[#2563eb] p-2 space-y-1">
+                                <label for="band-manage-blue" class="block text-[9px] font-black uppercase tracking-wider text-white/85">Biru</label>
+                                <input id="band-manage-blue" type="text" inputmode="numeric" autocomplete="off" x-model="bandManageBlueNum" @input="bandManageBlueNum = ($event.target.value || '').replace(/[^0-9]/g, '').slice(0, 4)" @keydown.enter.prevent="submitBandManage()" placeholder="126" aria-label="Nomor gelang Biru" class="w-full min-w-0 rounded-lg bg-black/25 px-2 py-2 text-center text-lg font-black text-white placeholder:text-white/60" />
+                            </div>
+                        </div>
+                        <button type="button" @click="submitBandManage()" :disabled="bandManageBusy" :class="bandManagePopup === 'kurang' ? 'bg-red-500/90' : 'bg-emerald-500/90'" class="w-full rounded-xl px-3 py-2.5 text-sm font-black text-white transition disabled:opacity-50">Kirim</button>
+                        <p x-show="bandManageMsg" x-text="bandManageMsg" :class="bandManageOk ? 'text-emerald-300' : 'text-red-300'" class="text-[11px] font-bold"></p>
+                    </div>
+                </div>
+            </template>
+
             <!-- Popup gelang: muncul saat kartu grup / ikut kuis diklik tamu -->
             <template x-if="bandGateActive">
             <div
@@ -5513,7 +5531,7 @@
                                 </svg>
                                 <span>Timer</span>
                             </button>
-                            <span class="text-[9px] font-black text-gray-600 shrink-0 select-none" title="Versi tampilan">v104</span>
+                            <span class="text-[9px] font-black text-gray-600 shrink-0 select-none" title="Versi tampilan">v105</span>
                         </div>
                     </div>
 
@@ -5670,7 +5688,7 @@
                                 </svg>
                                 <span x-text="masakTimerFullscreen ? 'Keluar Layar Penuh' : 'Layar Penuh'"></span>
                             </button>
-                            <span class="masak-timer-ver" title="Versi tampilan">v104</span>
+                            <span class="masak-timer-ver" title="Versi tampilan">v105</span>
                         </div>
                     </div>
 
@@ -5941,10 +5959,9 @@
                     editingConfig: false,
                     editBlueValue: 0,
                     editPinkValue: 0,
-                    addBandBlueNum: "",
-                    addBandPinkNum: "",
-                    removeBandBlueNum: "",
-                    removeBandPinkNum: "",
+                    bandManagePopup: "",
+                    bandManageBlueNum: "",
+                    bandManagePinkNum: "",
                     bandManageBusy: false,
                     bandManageMsg: "",
                     bandManageOk: true,
@@ -6799,6 +6816,7 @@
                             this.instantOpen ||
                             this.denahOpen ||
                             this.infoPopupOpen ||
+                            this.bandManagePopup ||
                             this.adminMenuOpen ||
                             this.showMasakPage ||
                             this.selectedGroupDialogName ||
@@ -6856,6 +6874,7 @@
                     _back() {
                         if (this.pwaInstallOpen) { this.closePwaPrompt(); return true; }
                         if (this.bandPopupOpen) { this.closeBandPopup(); return true; }
+                        if (this.bandManagePopup) { this.closeBandManagePopup(); return true; }
                         if (this.headerMenuOpen) { this.headerMenuOpen = false; return true; }
                         if (this.quizOpen) { this.closeQuiz(); return true; }
                         if (this.instantOpen) { this.closeInstant(); return true; }
@@ -7643,42 +7662,59 @@
                     },
 
                     // ========== TAMBAH/KURANG GELANG MANUAL (ADMIN) ==========
-                    async addBandManual(color) {
-                        if (!this.isAdmin || this.bandManageBusy) return;
-                        const raw = color === 'Pink' ? this.addBandPinkNum : this.addBandBlueNum;
-                        const num = parseInt(String(raw || '').replace(/\D/g, ''), 10);
-                        if (!num || num < 1) { this.bandManageOk = false; this.bandManageMsg = 'Isi nomor gelang ' + color + ' dulu.'; return; }
-                        this.bandManageBusy = true;
-                        try {
-                            const result = await DB.addBandManual(color, num, this._authEmail(), this._authPassword());
-                            this.bandManageOk = result.status === 'success';
-                            this.bandManageMsg = result.message;
-                            if (result.status === 'success') {
-                                if (color === 'Pink') this.addBandPinkNum = ''; else this.addBandBlueNum = '';
-                                await this.fetchData();
-                            }
-                        } catch (e) {
-                            this.bandManageOk = false; this.bandManageMsg = 'Gagal menambah gelang.';
-                        } finally { this.bandManageBusy = false; }
+                    // Dua kolom pemicu membuka popup (mode tambah/kurang). Di popup,
+                    // kotak Pink (kiri) & Biru (kanan) adalah kotak isian nomornya,
+                    // dan cukup satu tombol Kirim untuk warna yang diisi.
+                    openBandManagePopup(mode) {
+                        if (!this.isAdmin) return;
+                        this.bandManagePopup = mode === 'kurang' ? 'kurang' : 'tambah';
+                        this.bandManageBlueNum = '';
+                        this.bandManagePinkNum = '';
+                        this.bandManageMsg = '';
+                        this.bandManageOk = true;
+                        this.$nextTick(() => {
+                            try { if (this.$refs.bandManagePinkInput) this.$refs.bandManagePinkInput.focus({ preventScroll: true }); } catch (e) { /* diabaikan */ }
+                        });
                     },
-                    async removeBandManual(color) {
-                        if (!this.isAdmin || this.bandManageBusy) return;
-                        const raw = color === 'Pink' ? this.removeBandPinkNum : this.removeBandBlueNum;
-                        const num = parseInt(String(raw || '').replace(/\D/g, ''), 10);
-                        if (!num || num < 1) { this.bandManageOk = false; this.bandManageMsg = 'Isi nomor gelang ' + color + ' dulu.'; return; }
-                        this.bandManageBusy = true;
-                        try {
-                            const result = await DB.removeBandManual(color, num, this._authEmail(), this._authPassword());
-                            this.bandManageOk = result.status === 'success';
-                            this.bandManageMsg = result.message;
-                            if (result.status === 'success') {
-                                if (color === 'Pink') this.removeBandPinkNum = ''; else this.removeBandBlueNum = '';
-                                await this.fetchData();
-                            }
-                        } catch (e) {
-                            this.bandManageOk = false; this.bandManageMsg = 'Gagal mengurangi gelang.';
-                        } finally { this.bandManageBusy = false; }
+                    closeBandManagePopup() {
+                        this.bandManagePopup = "";
                     },
+                    async submitBandManage() {
+                        if (!this.isAdmin || this.bandManageBusy || !this.bandManagePopup) return;
+                        const mode = this.bandManagePopup;
+                        const jobs = [];
+                        const pinkNum = parseInt(String(this.bandManagePinkNum || '').replace(/\D/g, ''), 10);
+                        if (pinkNum) jobs.push({ color: 'Pink', num: pinkNum, field: 'bandManagePinkNum' });
+                        const blueNum = parseInt(String(this.bandManageBlueNum || '').replace(/\D/g, ''), 10);
+                        if (blueNum) jobs.push({ color: 'Biru', num: blueNum, field: 'bandManageBlueNum' });
+                        if (!jobs.length) {
+                            this.bandManageOk = false;
+                            this.bandManageMsg = 'Isi nomor gelang Pink atau Biru dulu.';
+                            return;
+                        }
+                        this.bandManageBusy = true;
+                        const msgs = [];
+                        let allOk = true;
+                        let anySuccess = false;
+                        for (const job of jobs) {
+                            try {
+                                const result = mode === 'kurang'
+                                    ? await DB.removeBandManual(job.color, job.num, this._authEmail(), this._authPassword())
+                                    : await DB.addBandManual(job.color, job.num, this._authEmail(), this._authPassword());
+                                msgs.push(result.message);
+                                if (result.status === 'success') { this[job.field] = ''; anySuccess = true; }
+                                else allOk = false;
+                            } catch (e) {
+                                allOk = false;
+                                msgs.push('Gagal memproses gelang ' + job.color + ' ' + job.num + '.');
+                            }
+                        }
+                        this.bandManageOk = allOk;
+                        this.bandManageMsg = msgs.join(' ');
+                        this.bandManageBusy = false;
+                        if (anySuccess) await this.fetchData();
+                    },
+
                     // ========== SWAP ==========
                     async swapAction() {
                         if (this.selectedPeople.length !== 2) return;
