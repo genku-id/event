@@ -165,16 +165,21 @@
                 color: rgba(255, 255, 255, .5);
             }
             .grid {
-                display: grid;
+                display: flex;
+                flex-wrap: wrap;
+                justify-content: center;
                 /* Kartu mengisi lebar layar: 2 kolom di HP portrait,
-                   bertambah otomatis di layar lebar/landscape. */
-                grid-template-columns: repeat(auto-fit, minmax(min(100%, 168px), 1fr));
-                gap: clamp(10px, 1.6vw, 18px);
+                   bertambah otomatis di layar lebar/landscape. Baris
+                   terakhir yang tidak penuh otomatis di tengah. */
+                column-gap: clamp(10px, 1.6vw, 18px);
+                row-gap: clamp(10px, 1.6vw, 18px);
                 margin-bottom: clamp(18px, 3vh, 28px);
             }
             .card {
                 display: flex;
                 flex-direction: column;
+                flex: 1 1 min(100%, 168px);
+                max-width: 280px;
                 min-width: 0;
                 min-height: 122px;
                 padding: 14px;
@@ -226,7 +231,7 @@
             @media (orientation: landscape) {
                 .home-bg {
                     background-size: 100% 100%, auto 150%;
-                    background-position: top left, 85% calc(100% + 55vh);
+                    background-position: top left, 90% calc(100% + 55vh);
                 }
             }
             @media (prefers-reduced-motion: reduce) {
