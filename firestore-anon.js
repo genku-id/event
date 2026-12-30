@@ -6,8 +6,9 @@
 //     (yang membuat semua perangkat mengunduh seluruh data).
 //  2. Unduhan hanya sebesar pesan yang berubah, bukan seluruh node.
 //
-// Bila Firestore belum aktif / rules menolak, modul ini menonaktifkan
-// diri dan aplikasi tetap memakai RTDB seperti sebelumnya.
+// Hanya Firestore yang dipakai. Bila Firestore belum aktif / rules
+// menolak, modul ini menonaktifkan diri dan tab Anon tidak tersedia
+// (tidak ada fallback ke RTDB).
 // ============================================================
 const FSAnon = {
   COL: 'anon_messages',
@@ -147,8 +148,8 @@ const FSAnon = {
     return code === 'resource-exhausted' || code === 'permission-denied';
   },
 
-  // Kuota habis / rules menolak: kembalikan aplikasi ke RTDB supaya
-  // pengguna tidak terblokir di tengah acara.
+  // Kuota habis / rules menolak: matikan sinkronisasi. Tab Anon berhenti
+  // memakai data; tidak ada fallback ke RTDB.
   _disable(e) {
     if (!this.active) return;
     this.active = false;
@@ -158,7 +159,7 @@ const FSAnon = {
       this._pollTimer = null;
     }
     try { sessionStorage.removeItem(this.READY_KEY); } catch (err) { /* diabaikan */ }
-    console.warn('[FSAnon] dinonaktifkan, kembali ke RTDB:', e && e.message);
+    console.warn('[FSAnon] dinonaktifkan:', e && e.message);
     if (typeof this.onDisable === 'function') {
       try { this.onDisable(e); } catch (err) { /* diabaikan */ }
     }
@@ -603,59 +604,7 @@ const FSAnon = {
     }
   },
 
-  // -------- MIGRASI DARI RTDB (sekali saja) --------
-  // Hanya dijalankan admin saat koleksi Firestore masih kosong, supaya
-  // pesan lama (sebelum pindah) tidak hilang.
-  async migrateFromRTDB(DBLayer) {
-    try {
-      if (!this.active || !DBLayer || !DBLayer._once) return { migrated: 0 };
-      const existing = await this.db.collection(this.COL).limit(1).get();
-      if (!existing.empty) return { migrated: 0 };
 
-      const raw = await DBLayer._once('Anon_Message');
-      if (!raw) return { migrated: 0 };
-      const rows = Object.keys(raw).map(k => Object.assign({ _key: k }, raw[k]));
-      if (!rows.length) return { migrated: 0 };
-
-      const batch = this.db.batch();
-      rows.forEach(row => {
-        const ts = Date.parse(row.Timestamp) || Date.now();
-        const id = row.Message_Id ? String(row.Message_Id) : ('ANON-' + ts + '-' + Math.floor(Math.random() * 100000));
-        batch.set(this.db.collection(this.COL).doc(id), {
-          timestamp: ts,
-          target: row.Target || '',
-          message: row.Message || '',
-          clientId: row.Client_Id || '',
-          bandColor: row.Band_Color || '',
-          hidden: row.Hidden === true,
-          deleted: false,
-          // Rules hanya mengizinkan pesan baru mulai dari 0 auw; jumlah auw
-          // lama ditambahkan satu per satu di bawah (aturan +1 per update).
-          cieCount: 0,
-          editedAt: 0
-        });
-      });
-      await batch.commit();
-
-      let toppedUp = 0;
-      for (const row of rows) {
-        const target = Math.min(parseInt(row.Cie_Count || 0, 10) || 0, 500);
-        if (!target) continue;
-        const ts = Date.parse(row.Timestamp) || Date.now();
-        const id = row.Message_Id ? String(row.Message_Id) : '';
-        if (!id) continue;
-        const ref = this.db.collection(this.COL).doc(id);
-        for (let i = 1; i <= target; i++) {
-          await ref.update({ cieCount: i, editedAt: Date.now() });
-          toppedUp++;
-        }
-      }
-
-      return { migrated: rows.length, cieToppedUp: toppedUp };
-    } catch (e) {
-      return { migrated: 0, error: e.message };
-    }
-  }
 };
 
 if (typeof window !== 'undefined') window.FSAnon = FSAnon;

@@ -395,7 +395,7 @@
                     var isFalse = function (v) { return v === false || v === "false"; };
                     if (isFalse(c.Show_Grup)) hideAll('[data-feature="grup"]');
                     if (isFalse(c.Show_Rundown)) { hideAll('[data-feature="rundown"]'); document.getElementById("now-card").hidden = true; }
-                    if (!(c.Show_Overthink === true || c.Show_Overthink === "true")) hideAll('[data-feature="anon"]');
+                    if (!(c.Show_Anon === true || c.Show_Anon === "true")) hideAll('[data-feature="anon"]');
                     if (isFalse(c.Show_Kesan)) hideAll('[data-feature="kesan"]');
                 }).catch(function () { /* diabaikan */ });
 

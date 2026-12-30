@@ -5,9 +5,9 @@
 // setiap kiriman kesan tidak menaikkan Data_Version (yang membuat
 // semua perangkat mengunduh ulang seluruh data).
 //
-// Peserta hanya menulis; daftar kesan dibaca admin. Kalau Firestore
-// belum aktif / rules menolak, modul ini menonaktifkan diri dan
-// aplikasi tetap memakai RTDB seperti sebelumnya.
+// Peserta hanya menulis; daftar kesan dibaca admin. Hanya Firestore
+// yang dipakai: bila belum aktif / rules menolak, modul ini menonaktifkan
+// diri dan tab Kesan tidak tersedia (tidak ada fallback ke RTDB).
 // ============================================================
 const FSKesan = {
   COL: 'kesan_messages',
@@ -145,7 +145,7 @@ const FSKesan = {
       this._pollTimer = null;
     }
     try { sessionStorage.removeItem(this.READY_KEY); } catch (err) { /* diabaikan */ }
-    console.warn('[FSKesan] dinonaktifkan, kembali ke RTDB:', e && e.message);
+    console.warn('[FSKesan] dinonaktifkan:', e && e.message);
     if (typeof this.onDisable === 'function') {
       try { this.onDisable(e); } catch (err) { /* diabaikan */ }
     }
@@ -406,38 +406,7 @@ const FSKesan = {
     }
   },
 
-  // -------- MIGRASI DARI RTDB (sekali saja) --------
-  // Dijalankan admin saat koleksi Firestore masih kosong.
-  async migrateFromRTDB(DBLayer) {
-    try {
-      if (!this.active || !DBLayer || !DBLayer._once) return { migrated: 0 };
-      const existing = await this.db.collection(this.COL).limit(1).get();
-      if (!existing.empty) return { migrated: 0 };
 
-      const raw = await DBLayer._once('Kesan_Message');
-      if (!raw) return { migrated: 0 };
-      const rows = Object.keys(raw).map(k => Object.assign({ _key: k }, raw[k]));
-      if (!rows.length) return { migrated: 0 };
-
-      const batch = this.db.batch();
-      rows.forEach(row => {
-        const ts = Date.parse(row.Timestamp) || Date.now();
-        const id = row.Message_Id ? String(row.Message_Id) : ('KESAN-' + ts + '-' + Math.floor(Math.random() * 100000));
-        batch.set(this.db.collection(this.COL).doc(id), {
-          timestamp: ts,
-          message: row.Message || '',
-          clientId: row.Client_Id || '',
-          favorite: row.Favorite === true,
-          deleted: false,
-          editedAt: 0
-        });
-      });
-      await batch.commit();
-      return { migrated: rows.length };
-    } catch (e) {
-      return { migrated: 0, error: e.message };
-    }
-  }
 };
 
 if (typeof window !== 'undefined') window.FSKesan = FSKesan;
