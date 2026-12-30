@@ -220,12 +220,13 @@
             @media (max-width: 340px) {
                 .wrap { padding-left: 12px; padding-right: 12px; }
             }
-            /* Landscape: gambar diturunkan lebih jauh & diperbesar agar
-               alas hitam di bawah ilustrasi tertutup gradasi bawah. */
+            /* Landscape: gambar digeser ke kanan, diturunkan lebih jauh &
+               diperbesar agar alas hitam di bawah ilustrasi tertutup
+               gradasi bawah dan judul/konten kiri tetap bersih. */
             @media (orientation: landscape) {
                 .home-bg {
                     background-size: 100% 100%, auto 150%;
-                    background-position: top left, center calc(100% + 55vh);
+                    background-position: top left, 85% calc(100% + 55vh);
                 }
             }
             @media (prefers-reduced-motion: reduce) {
