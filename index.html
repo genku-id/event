@@ -81,17 +81,16 @@
                 color: #f5f5f5;
                 min-height: 100vh;
                 min-height: 100dvh;
+                overflow-x: hidden;
                 -webkit-font-smoothing: antialiased;
             }
             [hidden] { display: none !important; }
-            /* Latar patung sama seperti aplikasi (opacity .4 + gradasi) */
+            /* Latar patung sama seperti aplikasi (opacity .4 + gradasi).
+               Lebar mengikuti viewport penuh (semua ukuran & orientasi). */
             .home-bg {
                 position: fixed;
-                top: 0;
-                left: 50%;
-                transform: translateX(-50%);
+                inset: 0;
                 width: 100%;
-                max-width: 430px;
                 height: 100vh;
                 height: 100dvh;
                 z-index: 0;
@@ -101,16 +100,20 @@
                 background-image:
                     linear-gradient(180deg, rgba(11, 11, 11, 0.25) 0%, rgba(11, 11, 11, 0) 30%, rgba(11, 11, 11, 0) 74%, rgba(11, 11, 11, 0.18) 84%, rgba(11, 11, 11, 0.5) 93%, rgba(11, 11, 11, 0.75) 100%),
                     image-set(url("assets/bg-statue.avif") type("image/avif"), url("assets/bg-statue.webp") type("image/webp"));
-                background-size: 100% 100%, auto 100%;
+                background-size: 100% 100%, cover;
                 background-position: top left, center calc(100% + 24vh);
                 background-repeat: no-repeat;
             }
+            /* Konten fluid: tanpa batas lebar; padding samping mengecil di layar
+               sempit dan membesar seperlunya di layar lebar (tanpa ruang kosong). */
             .wrap {
                 position: relative;
                 z-index: 1;
-                max-width: 430px;
+                width: 100%;
+                max-width: none;
                 margin: 0 auto;
-                padding: calc(28px + env(safe-area-inset-top, 0px)) 16px calc(28px + env(safe-area-inset-bottom, 0px));
+                box-sizing: border-box;
+                padding: calc(28px + env(safe-area-inset-top, 0px)) clamp(16px, 4vw, 64px) calc(28px + env(safe-area-inset-bottom, 0px));
             }
             .kicker {
                 text-align: center;
@@ -163,9 +166,11 @@
             }
             .grid {
                 display: grid;
-                grid-template-columns: repeat(2, minmax(0, 1fr));
-                gap: 10px;
-                margin-bottom: 22px;
+                /* Kartu mengisi lebar layar: 2 kolom di HP portrait,
+                   bertambah otomatis di layar lebar/landscape. */
+                grid-template-columns: repeat(auto-fit, minmax(min(100%, 168px), 1fr));
+                gap: clamp(10px, 1.6vw, 18px);
+                margin-bottom: clamp(18px, 3vh, 28px);
             }
             .card {
                 display: flex;
@@ -206,11 +211,14 @@
                 color: rgba(255, 255, 255, .35);
                 margin-top: 4px;
             }
+            /* Penyesuaian tipografi & jarak halus mengikuti ukuran viewport. */
             @media (min-width: 821px) {
-                .home-bg { max-width: 1280px; }
-                .wrap { max-width: 980px; padding-top: 48px; }
-                .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
-                h1 { font-size: 38px; }
+                .wrap { padding-top: calc(48px + env(safe-area-inset-top, 0px)); }
+                h1 { font-size: clamp(30px, 4.5vw, 52px); }
+                .card { min-height: 132px; }
+            }
+            @media (max-width: 340px) {
+                .wrap { padding-left: 12px; padding-right: 12px; }
             }
             @media (prefers-reduced-motion: reduce) {
                 .card { transition: none; }
