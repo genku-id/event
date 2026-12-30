@@ -178,10 +178,11 @@
             .card {
                 display: flex;
                 flex-direction: column;
-                flex: 1 1 min(100%, 168px);
-                max-width: 280px;
+                /* Semua kartu kotak sama besar (1:1) di semua baris. */
+                flex: 0 0 auto;
+                width: clamp(140px, 44vw, 184px);
+                aspect-ratio: 1;
                 min-width: 0;
-                min-height: 122px;
                 padding: 14px;
                 border-radius: 18px;
                 border: 1px solid var(--border);
@@ -220,7 +221,6 @@
             @media (min-width: 821px) {
                 .wrap { padding-top: calc(48px + env(safe-area-inset-top, 0px)); }
                 h1 { font-size: clamp(30px, 4.5vw, 52px); }
-                .card { min-height: 132px; }
             }
             @media (max-width: 340px) {
                 .wrap { padding-left: 12px; padding-right: 12px; }
