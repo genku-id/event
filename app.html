@@ -2126,8 +2126,10 @@
                             url("assets/bg-statue.avif") type("image/avif"),
                             url("assets/bg-statue.webp") type("image/webp")
                         );
-                    background-size: 100% 100%, auto 100%;
-                    background-position: top left, center calc(100% + 24vh);
+                    /* Landscape: gambar diturunkan lebih jauh & diperbesar agar
+                       alas hitam di bawah ilustrasi tertutup gradasi bawah. */
+                    background-size: 100% 100%, auto 150%;
+                    background-position: top left, center calc(100% + 55vh);
                 }
                 .app-header {
                     max-width: 1280px;
@@ -5580,7 +5582,7 @@
                                 </svg>
                                 <span>Timer</span>
                             </button>
-                            <span class="text-[9px] font-black text-gray-600 shrink-0 select-none" title="Versi tampilan">v128</span>
+                            <span class="text-[9px] font-black text-gray-600 shrink-0 select-none" title="Versi tampilan">v129</span>
                         </div>
                     </div>
 
@@ -5737,7 +5739,7 @@
                                 </svg>
                                 <span x-text="masakTimerFullscreen ? 'Keluar Layar Penuh' : 'Layar Penuh'"></span>
                             </button>
-                            <span class="masak-timer-ver" title="Versi tampilan">v128</span>
+                            <span class="masak-timer-ver" title="Versi tampilan">v129</span>
                         </div>
                     </div>
 
