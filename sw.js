@@ -7,7 +7,7 @@
  *   lewat apa adanya — data harus selalu segar.
  */
 
-const CACHE = "pat2026-v141";
+const CACHE = "pat2026-v142";
 const SHELL = [
     "/",
     "/index.html",

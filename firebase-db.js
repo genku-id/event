@@ -727,14 +727,15 @@ const DB = {
       }
 
       const configKey = await this._configKey();
-
-      if (configKey) {
-        await this._ref(`Config/${configKey}`).update({
-          Hero_Kicker: kicker || "",
-          Hero_Judul: title || "",
-          Hero_Desc: desc || ""
-        });
+      if (!configKey) {
+        return { status: "error", message: "Kunci konfigurasi tidak ditemukan. Muat ulang halaman lalu coba lagi." };
       }
+
+      await this._ref(`Config/${configKey}`).update({
+        Hero_Kicker: kicker || "",
+        Hero_Judul: title || "",
+        Hero_Desc: desc || ""
+      });
 
       const newVer = await this._updateDataVersionAndReturn();
       return { status: "success", message: "Kartu utama berhasil diperbarui!", dataVersion: newVer };
@@ -751,13 +752,14 @@ const DB = {
       }
 
       const configKey = await this._configKey();
-
-      if (configKey) {
-        await this._ref(`Config/${configKey}`).update({
-          Kuis_Judul: judul || "",
-          Kuis_Deskripsi: deskripsi || ""
-        });
+      if (!configKey) {
+        return { status: "error", message: "Kunci konfigurasi tidak ditemukan. Muat ulang halaman lalu coba lagi." };
       }
+
+      await this._ref(`Config/${configKey}`).update({
+        Kuis_Judul: judul || "",
+        Kuis_Deskripsi: deskripsi || ""
+      });
 
       const newVer = await this._updateDataVersionAndReturn();
       return { status: "success", message: "Judul & deskripsi kuis berhasil diperbarui!", dataVersion: newVer };

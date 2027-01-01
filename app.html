@@ -1973,7 +1973,7 @@
                         <span class="header-brand" x-text="config && config.title ? config.title : 'PAT2026'">PAT2026</span>
                     </template>
                     <span x-show="isAdmin || isJuri || isPanitia" class="header-status-dot" aria-hidden="true"></span>
-                    <span class="text-[9px] font-black text-white/40 shrink-0 select-none" title="Versi tampilan">v141</span>
+                    <span class="text-[9px] font-black text-white/40 shrink-0 select-none" title="Versi tampilan">v142</span>
                 </button>
                 <a class="header-home" href="/" aria-label="Ke halaman utama" title="Home">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
@@ -2039,9 +2039,9 @@
                                     </button>
                                 </template>
                                 <div class="min-w-0 flex-1">
-                                    <p class="text-[9px] uppercase tracking-[0.18em] text-white font-semibold" x-show="config.heroKicker"><template x-for="(seg, idx) in heroSegments(config.heroKicker)" :key="'hk' + idx"><template x-if="seg.i && seg.b"><strong><em x-text="seg.t"></em></strong></template><template x-if="seg.i && !seg.b"><em x-text="seg.t"></em></template><template x-if="!seg.i && seg.b"><strong x-text="seg.t"></strong></template><template x-if="!seg.i && !seg.b"><span x-text="seg.t"></span></template></template></p>
-                                    <h2 class="hero-title text-white text-[20px] min-[360px]:text-[24px] leading-[1.05] mt-1" x-show="config.heroTitle"><template x-for="(seg, idx) in heroSegments(config.heroTitle)" :key="'ht' + idx"><template x-if="seg.i && seg.b"><strong><em x-text="seg.t"></em></strong></template><template x-if="seg.i && !seg.b"><em x-text="seg.t"></em></template><template x-if="!seg.i && seg.b"><strong x-text="seg.t"></strong></template><template x-if="!seg.i && !seg.b"><span x-text="seg.t"></span></template></template></h2>
-                                    <p class="text-[11px] text-white mt-1" x-show="config.heroDesc"><template x-for="(seg, idx) in heroSegments(config.heroDesc)" :key="'hd' + idx"><template x-if="seg.i && seg.b"><strong><em x-text="seg.t"></em></strong></template><template x-if="seg.i && !seg.b"><em x-text="seg.t"></em></template><template x-if="!seg.i && seg.b"><strong x-text="seg.t"></strong></template><template x-if="!seg.i && !seg.b"><span x-text="seg.t"></span></template></template></p>
+                                    <p class="text-[9px] uppercase tracking-[0.18em] text-white font-semibold" x-show="config.heroKicker" x-html="heroHtml(config.heroKicker)"></p>
+                                    <h2 class="hero-title text-white text-[20px] min-[360px]:text-[24px] leading-[1.05] mt-1" x-show="config.heroTitle" x-html="heroHtml(config.heroTitle)"></h2>
+                                    <p class="text-[11px] text-white mt-1" x-show="config.heroDesc" x-html="heroHtml(config.heroDesc)"></p>
                                 </div>
                                 <!-- Ringkasan peserta di sisi kanan hero -->
                                 <div x-show="isAdmin || isPanitia" class="hero-stats min-w-0 pl-2.5 border-l border-white/10 text-[10px] space-y-1 self-center">
@@ -3968,7 +3968,7 @@
             >
                 <div class="w-full max-w-xs space-y-4">
                     <div class="text-center space-y-1">
-                        <p class="text-[9px] uppercase tracking-[0.18em] text-white font-semibold" x-show="config.heroKicker"><template x-for="(seg, idx) in heroSegments(config.heroKicker)" :key="'hk' + idx"><template x-if="seg.i && seg.b"><strong><em x-text="seg.t"></em></strong></template><template x-if="seg.i && !seg.b"><em x-text="seg.t"></em></template><template x-if="!seg.i && seg.b"><strong x-text="seg.t"></strong></template><template x-if="!seg.i && !seg.b"><span x-text="seg.t"></span></template></template></p>
+                        <p class="text-[9px] uppercase tracking-[0.18em] text-white font-semibold" x-show="config.heroKicker" x-html="heroHtml(config.heroKicker)"></p>
                         <h2 class="text-2xl font-black text-white leading-tight">Masukkan Gelang</h2>
                         <p class="text-[11px] text-white">Pilih warna dan nomor gelang.</p>
                     </div>
@@ -5969,6 +5969,16 @@
                         }
                         flush();
                         return segs.length ? segs : [{ t: '', i: false, b: false }];
+                    },
+                                        heroHtml(raw) {
+                        const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+                        return this.heroSegments(raw).map(seg => {
+                            const t = esc(seg.t);
+                            if (seg.i && seg.b) return '<strong><em>' + t + '</em></strong>';
+                            if (seg.i) return '<em>' + t + '</em>';
+                            if (seg.b) return '<strong>' + t + '</strong>';
+                            return t;
+                        }).join('');
                     },
                     onHeroFieldKeydown(e, field) {
                         if (!e || !(e.ctrlKey || e.metaKey)) return;
