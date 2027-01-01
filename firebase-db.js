@@ -433,6 +433,7 @@ const DB = {
       title: "Acak Grup Event", subtitle: "Live System", totalBlue: 0, totalPink: 0, rule: 6,
       heroKicker: "", heroTitle: "", heroDesc: "",
       kuisJudul: "Kuis PAT 2026", kuisDeskripsi: "Uji kemampuan dan menangkan kompetisi",
+      pwaJudul: "Bawa acaranya di layar utama", pwaDeskripsi: "Sekali pasang, info grup, kuis, dan galeri terbuka penuh tanpa address bar.",
       excludeBlue: "", excludePink: "", includeBlue: "", includePink: "", removeBlue: "", removePink: "",
       dataVersion: 0, showRundown: true, showAnon: false, showKesan: true, showJuri: false, showGrup: true,
       bukaGelang: false, logoHeader: "",
@@ -454,6 +455,8 @@ const DB = {
         heroDesc: c.Hero_Desc !== undefined && c.Hero_Desc !== null ? String(c.Hero_Desc) : "",
         kuisJudul: c.Kuis_Judul !== undefined && c.Kuis_Judul !== null ? String(c.Kuis_Judul) : "Kuis PAT 2026",
         kuisDeskripsi: c.Kuis_Deskripsi !== undefined && c.Kuis_Deskripsi !== null ? String(c.Kuis_Deskripsi) : "Uji kemampuan dan menangkan kompetisi",
+        pwaJudul: c.Pwa_Judul !== undefined && c.Pwa_Judul !== null ? String(c.Pwa_Judul) : "Bawa acaranya di layar utama",
+        pwaDeskripsi: c.Pwa_Deskripsi !== undefined && c.Pwa_Deskripsi !== null ? String(c.Pwa_Deskripsi) : "Sekali pasang, info grup, kuis, dan galeri terbuka penuh tanpa address bar.",
         includeBlue: c.Tambah_Biru || "",
         includePink: c.Tambah_Pink || "",
         removeBlue: c.Kurangi_Biru || "",
@@ -763,6 +766,30 @@ const DB = {
 
       const newVer = await this._updateDataVersionAndReturn();
       return { status: "success", message: "Judul & deskripsi kuis berhasil diperbarui!", dataVersion: newVer };
+    } catch (error) {
+      return { status: "error", message: error.toString() };
+    }
+  },
+
+  async savePwaTextOnly(judul, deskripsi, email, password) {
+    try {
+      const user = await this._verifyCredentials(email, password);
+      if (!user || user.Role !== "admin") {
+        return { status: "error", message: "Unauthorized" };
+      }
+
+      const configKey = await this._configKey();
+      if (!configKey) {
+        return { status: "error", message: "Kunci konfigurasi tidak ditemukan. Muat ulang halaman lalu coba lagi." };
+      }
+
+      await this._ref(`Config/${configKey}`).update({
+        Pwa_Judul: judul || "",
+        Pwa_Deskripsi: deskripsi || ""
+      });
+
+      const newVer = await this._updateDataVersionAndReturn();
+      return { status: "success", message: "Teks popup pasang aplikasi berhasil diperbarui!", dataVersion: newVer };
     } catch (error) {
       return { status: "error", message: error.toString() };
     }

@@ -1973,7 +1973,7 @@
                         <span class="header-brand" x-text="config && config.title ? config.title : 'PAT2026'">PAT2026</span>
                     </template>
                     <span x-show="isAdmin || isJuri || isPanitia" class="header-status-dot" aria-hidden="true"></span>
-                    <span x-show="isAdmin" class="text-[9px] font-black text-white/40 shrink-0 select-none" title="Versi tampilan">v147</span>
+                    <span x-show="isAdmin" class="text-[9px] font-black text-white/40 shrink-0 select-none" title="Versi tampilan">v148</span>
                 </button>
                 <a class="header-home" href="/" aria-label="Ke halaman utama" title="Home">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
@@ -4504,8 +4504,35 @@
                     </div>
 
                     <p class="pwa-kicker">PAT 2026 <span>·</span> APP</p>
-                    <h3 id="pwa-install-title" class="pwa-title">Bawa acaranya<br />di layar utama</h3>
-                    <p class="pwa-copy">Sekali pasang, info grup, kuis, dan galeri terbuka penuh tanpa address bar.</p>
+                    <template x-if="!editingPwaText">
+                        <div>
+                            <h3 id="pwa-install-title" class="pwa-title" x-show="config.pwaJudul" x-text="config.pwaJudul || ''"></h3>
+                            <p class="pwa-copy" x-show="config.pwaDeskripsi" x-text="config.pwaDeskripsi || ''"></p>
+                            <template x-if="isAdmin">
+                                <button type="button" @click="startEditPwaText()" class="mx-auto block text-[#5f5f5f] hover:text-white transition-colors p-1" title="Edit teks popup pasang aplikasi" aria-label="Edit teks popup pasang aplikasi">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+                                    </svg>
+                                </button>
+                            </template>
+                        </div>
+                    </template>
+                    <template x-if="editingPwaText">
+                        <div class="space-y-2 text-left">
+                            <div>
+                                <label class="text-[9px] font-bold uppercase tracking-wider text-white">Judul</label>
+                                <input type="text" x-model="editPwaJudul" class="w-full mt-0.5 p-1.5 border border-white/25 rounded-lg text-[13px] bg-black/25 text-white" />
+                            </div>
+                            <div>
+                                <label class="text-[9px] font-bold uppercase tracking-wider text-white">Deskripsi</label>
+                                <input type="text" x-model="editPwaDeskripsi" class="w-full mt-0.5 p-1.5 border border-white/25 rounded-lg text-[13px] bg-black/25 text-white" />
+                            </div>
+                            <div class="flex justify-end gap-1.5 pt-0.5">
+                                <button type="button" @click="savePwaText()" :disabled="isLoading" class="btn-primary px-2.5 py-1 rounded-lg text-[10px] font-bold disabled:opacity-50">Simpan</button>
+                                <button type="button" @click="cancelEditPwaText()" class="px-2.5 py-1 rounded-lg bg-white/10 text-white text-[10px] font-bold">Batal</button>
+                            </div>
+                        </div>
+                    </template>
 
                     <button
                         type="button"
@@ -4561,6 +4588,9 @@
                     headerMenuOpen: false,
                     // Tawaran pasang PWA: tampil sekali per muat halaman.
                     pwaInstallOpen: false,
+                    editingPwaText: false,
+                    editPwaJudul: "",
+                    editPwaDeskripsi: "",
                     pwaInstallReady: false,
                     pwaPlatform: "other",
                     pwaInstallHint: "",
@@ -4740,6 +4770,8 @@
                         heroDesc: "",
                         kuisJudul: "Kuis PAT 2026",
                         kuisDeskripsi: "Uji kemampuan dan menangkan kompetisi",
+                        pwaJudul: "Bawa acaranya di layar utama",
+                        pwaDeskripsi: "Sekali pasang, info grup, kuis, dan galeri terbuka penuh tanpa address bar.",
                         totalBlue: 0,
                         totalPink: 0,
                         rule: 6,
@@ -6076,6 +6108,32 @@
                         finally { this.isLoading = false; }
                     },
 
+                    startEditPwaText() {
+                        this.editPwaJudul = this.config.pwaJudul || "";
+                        this.editPwaDeskripsi = this.config.pwaDeskripsi || "";
+                        this.editingPwaText = true;
+                    },
+                    cancelEditPwaText() {
+                        this.editingPwaText = false;
+                    },
+                    async savePwaText() {
+                        const judul = this.editPwaJudul.trim();
+                        const deskripsi = this.editPwaDeskripsi.trim();
+                        this.isLoading = true;
+                        try {
+                            const result = await DB.savePwaTextOnly(judul, deskripsi, this.userEmail, this.userPassword);
+                            if (result.status === "success") {
+                                this.config.pwaJudul = judul;
+                                this.config.pwaDeskripsi = deskripsi;
+                                this.editingPwaText = false;
+                                this.fetchData();
+                            } else {
+                                appDialog.alert(result.message);
+                            }
+                        } catch (error) { appDialog.alert("Gagal menyimpan teks popup pasang aplikasi."); }
+                        finally { this.isLoading = false; }
+                    },
+
                     async saveVisibilitySettings() {
                         this.isLoading = true;
                         try {
@@ -7261,7 +7319,7 @@
                     // true jika user sedang mengetik / mengedit sesuatu.
                     // Refresh otomatis ditunda agar isian yang sedang diketik tidak hilang.
                     _isUserBusy() {
-                        if (this.editingTitle || this.editingSubtitle || this.editingHero || this.editingConfig || this.editingKuisText) return true;
+                        if (this.editingTitle || this.editingSubtitle || this.editingHero || this.editingConfig || this.editingKuisText || this.editingPwaText) return true;
                         if (this.editingMyNama || this.addingKrit || this.editingKritId) return true;
                         if (this.editingRundownIndex >= 0) return true;
                         if (this.editAnonBanner || this.editKesanBanner) return true;
