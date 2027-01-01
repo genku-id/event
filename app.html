@@ -6,7 +6,7 @@
             name="viewport"
             content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
         />
-        <title>PAT 2026 — GenAwards Cook Edition</title>
+        <title>PAT 2026 — GenAwards</title>
         <link rel="manifest" href="/manifest.json" />
         <meta name="theme-color" content="#0b0b0c" />
         <meta name="mobile-web-app-capable" content="yes" />
@@ -19,7 +19,7 @@
         <!-- Preview tautan (WhatsApp/Telegram/Facebook): gambar landscape 1200x630 -->
         <meta property="og:type" content="website" />
         <meta property="og:site_name" content="PAT 2026" />
-        <meta property="og:title" content="PAT 2026 — GenAwards Cook Edition" />
+        <meta property="og:title" content="PAT 2026 — GenAwards" />
         <meta property="og:description" content="Info grup, kuis, foto Instan, pesan Anon, dan kesan untuk Pengajian Akhir Tahun 2026." />
         <meta property="og:url" content="https://pat2026.vercel.app/" />
         <meta property="og:image" content="https://pat2026.vercel.app/assets/share-cover.jpg" />
@@ -27,13 +27,13 @@
         <meta property="og:image:type" content="image/jpeg" />
         <meta property="og:image:width" content="1200" />
         <meta property="og:image:height" content="630" />
-        <meta property="og:image:alt" content="PAT 2026 GenAwards Cook Edition" />
+        <meta property="og:image:alt" content="PAT 2026 GenAwards" />
         <meta property="og:locale" content="id_ID" />
         <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content="PAT 2026 — GenAwards Cook Edition" />
+        <meta name="twitter:title" content="PAT 2026 — GenAwards" />
         <meta name="twitter:description" content="Info grup, kuis, foto Instan, pesan Anon, dan kesan untuk Pengajian Akhir Tahun 2026." />
         <meta name="twitter:image" content="https://pat2026.vercel.app/assets/share-cover.jpg" />
-        <meta name="twitter:image:alt" content="PAT 2026 GenAwards Cook Edition" />
+        <meta name="twitter:image:alt" content="PAT 2026 GenAwards" />
         <script src="https://cdn.tailwindcss.com"></script>
         <script>
             tailwind.config = {
@@ -344,8 +344,6 @@
             .mobile-container textarea::placeholder {
                 color: #ffffff !important;
             }
-            /* Pengecualian timer terang: placeholder tetap abu di atas latar terang */
-            .mobile-container .masak-timer-field input::placeholder { color: #6f6f6f !important; }
 
             /* input nilai juri: besar & kontras, nyaman untuk pengguna lanjut usia */
             .juri-score-input {
@@ -952,7 +950,6 @@
             .stat-card-blue,
             .stat-card-pink,
             .stat-card-gray,
-            .masak-card,
             .modal-panel {
                 -webkit-backdrop-filter: blur(14px) saturate(130%);
                 backdrop-filter: blur(14px) saturate(130%);
@@ -1098,936 +1095,6 @@
             }
             @media (min-width: 640px) {
                 .denah-overlay { padding: 16px; }
-            }
-
-            /* ---------- Pembagian menu masak ---------- */
-            .masak-page {
-                position: fixed;
-                inset: 0;
-                z-index: 60;
-                background: #0b0b0b;
-                color: var(--text);
-                overflow-y: auto;
-                overflow-x: hidden;
-                overscroll-behavior: contain;
-                -webkit-overflow-scrolling: touch;
-            }
-            .masak-page::-webkit-scrollbar { display: none; }
-            .masak-page { scrollbar-width: none; }
-            .masak-shell {
-                width: 100%;
-                max-width: 1180px;
-                margin: 0 auto;
-                padding: calc(14px + env(safe-area-inset-top, 0px)) 16px
-                    calc(30px + env(safe-area-inset-bottom, 0px));
-            }
-            .masak-card {
-                background: rgba(22, 21, 21, 0.78);
-                border: 1px solid #2a2a2a;
-                border-radius: 18px;
-            }
-            .masak-label {
-                font-size: 14px;
-                letter-spacing: 0.14em;
-                text-transform: uppercase;
-                color: #ffffff;
-                font-weight: 800;
-            }
-            .masak-input,
-            .masak-select {
-                width: 100%;
-                background: #111010 !important;
-                border: 1px solid #2f2d2d !important;
-                color: #f5f5f5 !important;
-                border-radius: 10px;
-                padding: 8px 10px;
-                font-size: 17px;
-            }
-            .masak-btn {
-                display: inline-flex;
-                align-items: center;
-                justify-content: center;
-                gap: 6px;
-                border-radius: 12px;
-                padding: 10px 14px;
-                font-size: 16px;
-                font-weight: 800;
-                transition: background-color 0.15s ease, border-color 0.15s ease;
-                cursor: pointer;
-            }
-            .masak-btn-primary { background: #f5f5f5; color: #0b0b0b; }
-            .masak-btn-primary:hover { background: #ffffff; }
-            .masak-btn-ghost {
-                background: rgba(255, 255, 255, 0.06);
-                color: #e6e6e6;
-                border: 1px solid #2f2d2d;
-            }
-            .masak-btn-ghost:hover { background: rgba(255, 255, 255, 0.11); }
-            .masak-btn-danger {
-                background: rgba(239, 68, 68, 0.14);
-                color: #fca5a5;
-                border: 1px solid rgba(239, 68, 68, 0.3);
-            }
-            .masak-btn:disabled { opacity: 0.45; cursor: not-allowed; }
-            .masak-chip {
-                display: inline-flex;
-                align-items: center;
-                gap: 5px;
-                border-radius: 999px;
-                padding: 3px 9px;
-                font-size: 14px;
-                font-weight: 800;
-                white-space: nowrap;
-            }
-            .masak-group-row {
-                display: flex;
-                align-items: center;
-                justify-content: space-between;
-                gap: 10px;
-                padding: 10px 12px;
-                border-radius: 12px;
-                background: rgba(255, 255, 255, 0.03);
-                border: 1px solid #262424;
-                transition: border-color 0.15s ease, background-color 0.15s ease;
-            }
-            .masak-group-row:hover {
-                border-color: #3b3939;
-                background: rgba(255, 255, 255, 0.055);
-            }
-            .masak-wheel-wrap {
-                position: relative;
-                width: min(78vw, 340px);
-                aspect-ratio: 1;
-                margin: 0 auto;
-            }
-            .masak-wheel {
-                position: absolute;
-                inset: 0;
-                border-radius: 50%;
-                border: 8px solid #1c1b1b;
-                box-shadow:
-                    0 0 0 1px #333,
-                    0 18px 50px rgba(0, 0, 0, 0.6),
-                    inset 0 0 40px rgba(0, 0, 0, 0.55);
-                transition: transform 3.8s cubic-bezier(0.15, 0.85, 0.16, 1);
-            }
-            .masak-wheel-center {
-                position: absolute;
-                left: 50%;
-                top: 50%;
-                width: 19%;
-                height: 19%;
-                transform: translate(-50%, -50%);
-                border-radius: 50%;
-                background: #0b0b0b;
-                border: 3px solid #333;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                z-index: 2;
-                box-shadow: 0 0 20px rgba(0, 0, 0, 0.8);
-            }
-            /* Pin penunjuk di kanan: saat roda berhenti, teks menu di posisi
-               ini mendatar kiri→kanan dari tengah menuju tepi lingkaran. */
-            .masak-pointer {
-                position: absolute;
-                right: -12px;
-                top: 50%;
-                transform: translateY(-50%);
-                z-index: 3;
-                width: 0;
-                height: 0;
-                border-top: 12px solid transparent;
-                border-bottom: 12px solid transparent;
-                border-right: 20px solid #f5f5f5;
-                filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.6));
-            }
-            .masak-wheel-spoke {
-                position: absolute;
-                inset: 0;
-                pointer-events: none;
-            }
-            /* Teks utuh tanpa elipsis: membentang dari dekat pusat ke tepi. */
-            .masak-wheel-label {
-                position: absolute;
-                left: 60.5%;
-                right: 4%;
-                top: 50%;
-                transform: translateY(-50%);
-                display: block;
-                font-size: 14px;
-                line-height: 1.08;
-                font-weight: 800;
-                color: #fff;
-                text-align: left;
-                white-space: normal;
-                overflow-wrap: break-word;
-                text-shadow:
-                    0 1px 2px rgba(0, 0, 0, 0.9),
-                    0 0 5px rgba(0, 0, 0, 0.55);
-            }
-            .masak-wheel-label.is-full {
-                color: rgba(255, 255, 255, 0.38);
-                text-shadow: none;
-            }
-            .masak-result {
-                border: 1px solid rgba(52, 211, 153, 0.35);
-                background: rgba(16, 185, 129, 0.12);
-                border-radius: 16px;
-            }
-            /* Spinner: di HP roda & hasil bertumpuk; di desktop hasil ke kanan. */
-            .masak-spin-layout {
-                display: flex;
-                flex-direction: column;
-                align-items: center;
-                gap: 16px;
-                width: 100%;
-            }
-            .masak-spin-main {
-                width: 100%;
-                display: flex;
-                flex-direction: column;
-                align-items: center;
-                gap: 12px;
-            }
-            .masak-spin-side { width: 100%; max-width: 340px; }
-            .masak-spin-placeholder { display: none; }
-            @media (min-width: 900px) {
-                .masak-spin-layout {
-                    display: grid;
-                    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
-                    align-items: center;
-                    gap: 36px;
-                    max-width: 1040px;
-                    margin: 0 auto;
-                }
-                .masak-spin-layout .masak-wheel-wrap { width: min(32vw, 380px); }
-                .masak-spin-side { width: 100%; max-width: none; }
-                .masak-spin-side .masak-result { padding: 34px 26px; border-radius: 22px; }
-                .masak-spin-side .masak-result-name { font-size: 48px; line-height: 1.05; }
-                .masak-spin-placeholder { display: block; text-align: center; }
-            }
-            .masak-papan-grid {
-                display: grid;
-                grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-                gap: 12px;
-            }
-            .papan-slot {
-                display: flex;
-                align-items: center;
-                gap: 8px;
-                border-radius: 10px;
-                padding: 8px 10px;
-                font-size: 16px;
-                font-weight: 700;
-                background: rgba(255, 255, 255, 0.04);
-                border: 1px dashed #333;
-                color: #ffffff;
-            }
-            .papan-slot.filled {
-                border-style: solid;
-                color: #f0f0f0;
-                background: rgba(37, 99, 235, 0.16);
-                border-color: rgba(37, 99, 235, 0.35);
-            }
-            .papan-slot.winner {
-                background: rgba(245, 158, 11, 0.16);
-                border-color: rgba(245, 158, 11, 0.4);
-                color: #fde68a;
-            }
-            /* Slot kosong ("Kosong") diredupkan agar kontras dengan slot terisi jelas */
-            .papan-slot:not(.filled) { opacity: 0.45; }
-            .papan-slot .num {
-                width: 20px;
-                height: 20px;
-                border-radius: 999px;
-                background: rgba(255, 255, 255, 0.1);
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                font-size: 14px;
-                flex: 0 0 auto;
-            }
-            @media (min-width: 900px) {
-                .masak-page.papan .masak-shell {
-                    max-width: 1700px;
-                    padding: 22px 28px;
-                }
-            }
-
-            /* ---------- Tombol pintu masuk Timer di papan gelap ---------- */
-            .masak-timer-entry {
-                display: inline-flex;
-                align-items: center;
-                gap: 6px;
-                height: 30px;
-                padding: 0 11px;
-                border-radius: 999px;
-                border: 1px solid #343434;
-                background: rgba(255, 255, 255, 0.06);
-                color: #f0f0f0;
-                font-family: inherit;
-                font-size: 12.5px;
-                font-weight: 800;
-                cursor: pointer;
-                white-space: nowrap;
-                transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
-            }
-            .masak-timer-entry:hover {
-                background: #f5f5f5;
-                border-color: #f5f5f5;
-                color: #0b0b0b;
-            }
-            .masak-timer-entry svg { width: 13px; height: 13px; }
-
-            /* ---------- Timer Masak (tema terang khusus proyektor) ---------- */
-            .masak-page.is-timer {
-                background: #f6f5f1;
-                overflow: hidden;
-            }
-            .masak-timer {
-                --tp-paper: #f6f5f1;
-                --tp-pure: #ffffff;
-                --tp-ink: #111110;
-                --tp-soft-ink: #33312d;
-                --tp-muted: #726f68;
-                --tp-line: rgba(17, 17, 16, 0.12);
-                --tp-line-strong: rgba(17, 17, 16, 0.24);
-                --tp-soft: #eae8e2;
-                --tp-signal: #d92d20;
-                position: absolute;
-                inset: 0;
-                z-index: 4;
-                overflow-y: auto;
-                overflow-x: hidden;
-                background-color: var(--tp-paper);
-                background-image:
-                    radial-gradient(120% 90% at 50% 0%, rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0) 55%),
-                    radial-gradient(140% 120% at 50% 115%, rgba(17, 17, 16, 0.07), rgba(17, 17, 16, 0) 55%);
-                color: var(--tp-ink);
-                font-family: "Raleway", ui-sans-serif, system-ui, sans-serif;
-                -webkit-tap-highlight-color: transparent;
-                isolation: isolate;
-            }
-            .masak-timer::before {
-                content: "";
-                position: absolute;
-                inset: 0;
-                z-index: -1;
-                pointer-events: none;
-                background-image: radial-gradient(rgba(17, 17, 16, 0.16) 1px, transparent 1.4px);
-                background-size: 18px 18px;
-                -webkit-mask-image: radial-gradient(90% 72% at 50% 32%, rgba(0, 0, 0, 0.85), transparent 78%);
-                mask-image: radial-gradient(90% 72% at 50% 32%, rgba(0, 0, 0, 0.85), transparent 78%);
-                opacity: 0.5;
-            }
-            .masak-timer::-webkit-scrollbar { display: none; }
-            .masak-timer { scrollbar-width: none; }
-
-            .masak-timer-top {
-                position: relative;
-                z-index: 6;
-                display: flex;
-                align-items: center;
-                justify-content: space-between;
-                gap: 12px;
-                padding: calc(16px + env(safe-area-inset-top, 0px)) clamp(16px, 3vw, 36px) 10px;
-                box-shadow: inset 0 -1px 0 var(--tp-line);
-            }
-            .masak-timer-top-left {
-                display: flex;
-                align-items: center;
-                gap: 12px;
-                min-width: 0;
-            }
-            .masak-timer-back {
-                width: 42px;
-                height: 42px;
-                flex: 0 0 auto;
-                display: grid;
-                place-items: center;
-                border-radius: 999px;
-                border: 1px solid var(--tp-line-strong);
-                background: var(--tp-pure);
-                color: var(--tp-ink);
-                cursor: pointer;
-                transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease, transform 0.16s ease;
-            }
-            .masak-timer-back:hover { background: var(--tp-ink); color: #fff; border-color: var(--tp-ink); }
-            .masak-timer-back:active { transform: scale(0.95); }
-            .masak-timer-back svg { width: 18px; height: 18px; }
-            .masak-timer-brand {
-                display: flex;
-                align-items: center;
-                gap: 12px;
-                min-width: 0;
-            }
-            .masak-timer-logo {
-                height: 28px;
-                width: auto;
-                display: block;
-                flex: 0 0 auto;
-                filter: brightness(0);
-            }
-            .masak-timer-divider {
-                width: 1px;
-                height: 28px;
-                background: var(--tp-line-strong);
-                flex: 0 0 auto;
-            }
-            .masak-timer-heading { min-width: 0; }
-            .masak-timer-eyebrow {
-                margin: 0;
-                font-size: 11px;
-                font-weight: 800;
-                line-height: 1.2;
-                letter-spacing: 0.16em;
-                text-transform: uppercase;
-                color: var(--tp-muted);
-            }
-            .masak-timer-title {
-                margin: 2px 0 0;
-                font-size: 15px;
-                font-weight: 900;
-                line-height: 1.15;
-                color: var(--tp-ink);
-                white-space: nowrap;
-            }
-            .masak-timer-top-right {
-                display: flex;
-                align-items: center;
-                gap: 10px;
-                flex: 0 0 auto;
-            }
-            .masak-timer-ghost {
-                display: inline-flex;
-                align-items: center;
-                gap: 6px;
-                padding: 8px 13px;
-                border-radius: 999px;
-                border: 1px solid var(--tp-line-strong);
-                background: var(--tp-pure);
-                color: var(--tp-ink);
-                font-family: inherit;
-                font-size: 12.5px;
-                font-weight: 800;
-                cursor: pointer;
-                white-space: nowrap;
-                transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
-            }
-            .masak-timer-ghost:hover { background: var(--tp-ink); color: #fff; border-color: var(--tp-ink); }
-            .masak-timer-ghost svg { width: 14px; height: 14px; }
-            .masak-timer-ver {
-                font-size: 11px;
-                font-weight: 900;
-                color: #a6a39b;
-                user-select: none;
-            }
-            .masak-timer-back:focus-visible,
-            .masak-timer-ghost:focus-visible,
-            .masak-timer-preset:focus-visible,
-            .masak-timer-start:focus-visible,
-            .masak-timer-stop:focus-visible,
-            .masak-timer-entry:focus-visible {
-                outline: 2px solid var(--tp-ink);
-                outline-offset: 3px;
-            }
-            .masak-timer-entry:focus-visible { outline-color: #f5f5f5; }
-
-            /* Pengaturan sebelum mulai */
-            .masak-timer-setup {
-                position: relative;
-                z-index: 2;
-                width: 100%;
-                max-width: 1320px;
-                margin: 0 auto;
-                padding: clamp(8px, 1.6vw, 22px) clamp(16px, 3.4vw, 44px) clamp(26px, 4vh, 46px);
-                display: grid;
-                grid-template-columns: minmax(0, 1.1fr) minmax(330px, 430px);
-                gap: clamp(22px, 4vw, 64px);
-                align-items: center;
-            }
-            .masak-timer-hero {
-                position: relative;
-                min-width: 0;
-                display: flex;
-                align-items: flex-end;
-                justify-content: space-between;
-                gap: 12px;
-            }
-            .masak-timer-hero-copy {
-                flex: 1 1 300px;
-                min-width: 0;
-                align-self: center;
-                padding: 6px 0 14px;
-            }
-            .masak-timer-kicker {
-                display: inline-flex;
-                align-items: center;
-                gap: 9px;
-                margin: 0 0 14px;
-                font-size: 11.5px;
-                font-weight: 800;
-                letter-spacing: 0.18em;
-                text-transform: uppercase;
-                color: var(--tp-muted);
-            }
-            .masak-timer-kicker::before {
-                content: "";
-                width: 26px;
-                height: 2px;
-                border-radius: 2px;
-                background: var(--tp-signal);
-            }
-            .masak-timer-h1 {
-                margin: 0;
-                font-size: clamp(42px, 5vw, 76px);
-                font-weight: 900;
-                line-height: 0.95;
-                letter-spacing: -0.035em;
-                color: var(--tp-ink);
-            }
-            .masak-timer-h1-dot { color: var(--tp-signal); }
-            .masak-timer-lede {
-                margin: 18px 0 0;
-                max-width: 450px;
-                font-size: clamp(14px, 1.15vw, 16px);
-                line-height: 1.55;
-                font-weight: 600;
-                color: var(--tp-soft-ink);
-            }
-            .masak-timer-lede strong { font-weight: 900; color: var(--tp-ink); }
-            .masak-timer-rules {
-                list-style: none;
-                margin: 18px 0 0;
-                padding: 0;
-                display: grid;
-                gap: 9px;
-                max-width: 450px;
-            }
-            .masak-timer-rules li {
-                position: relative;
-                padding-left: 20px;
-                font-size: 13.5px;
-                line-height: 1.45;
-                font-weight: 600;
-                color: var(--tp-muted);
-            }
-            .masak-timer-rules li::before {
-                content: "";
-                position: absolute;
-                left: 1px;
-                top: 0.46em;
-                width: 8px;
-                height: 8px;
-                border-radius: 999px;
-                background: var(--tp-signal);
-            }
-            .masak-timer-hero-art {
-                flex: 0 0 auto;
-                align-self: flex-end;
-                height: clamp(230px, 38vh, 380px);
-                margin-bottom: -34px;
-                pointer-events: none;
-                user-select: none;
-            }
-            .masak-timer-hero-art img {
-                height: 100%;
-                width: auto;
-                display: block;
-                filter: grayscale(1) contrast(1.02);
-            }
-
-            .masak-timer-card {
-                position: relative;
-                z-index: 3;
-                width: 100%;
-                align-self: center;
-                background: var(--tp-pure);
-                border: 1px solid var(--tp-line);
-                border-radius: 26px;
-                padding: clamp(20px, 2.2vw, 28px);
-                box-shadow: 0 24px 60px -30px rgba(17, 17, 16, 0.28);
-            }
-            .masak-timer-card-head {
-                display: flex;
-                align-items: center;
-                justify-content: space-between;
-                gap: 10px;
-            }
-            .masak-timer-caption {
-                display: inline-flex;
-                align-items: center;
-                height: 24px;
-                padding: 0 10px;
-                border-radius: 999px;
-                background: var(--tp-soft);
-                font-size: 11.5px;
-                font-weight: 800;
-                color: var(--tp-soft-ink);
-                white-space: nowrap;
-            }
-            .masak-timer-preview {
-                margin: 14px 0 4px;
-                text-align: center;
-                font-size: clamp(64px, 7vw, 92px);
-                font-weight: 900;
-                line-height: 1;
-                letter-spacing: -0.04em;
-                font-variant-numeric: tabular-nums;
-                color: var(--tp-ink);
-            }
-            .masak-timer-fields {
-                display: grid;
-                grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-                gap: 10px;
-                align-items: end;
-                margin-top: 14px;
-            }
-            .masak-timer-field {
-                display: flex;
-                flex-direction: column;
-                gap: 6px;
-                min-width: 0;
-            }
-            .masak-timer-field span {
-                font-size: 11px;
-                font-weight: 800;
-                letter-spacing: 0.14em;
-                text-transform: uppercase;
-                color: var(--tp-muted);
-            }
-            .masak-timer-field input {
-                width: 100%;
-                height: 54px;
-                padding: 0 8px;
-                border-radius: 14px;
-                border: 1px solid var(--tp-line-strong);
-                background: var(--tp-paper);
-                color: var(--tp-ink);
-                font-family: inherit;
-                font-size: 26px;
-                font-weight: 900;
-                font-variant-numeric: tabular-nums;
-                text-align: center;
-                outline: none;
-                -moz-appearance: textfield;
-                appearance: textfield;
-                transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
-            }
-            .masak-timer-field input::-webkit-outer-spin-button,
-            .masak-timer-field input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
-            .masak-timer-field input:focus {
-                border-color: var(--tp-ink);
-                background: var(--tp-pure);
-                box-shadow: 0 0 0 3px rgba(17, 17, 16, 0.08);
-            }
-            /* Timpa aturan field gelap global (.mobile-container input:not(...) !important);
-               selector :not() disamakan supaya spesifisitasnya lebih tinggi. */
-            .mobile-container .masak-timer-field input:not([type="checkbox"]):not([type="radio"]):not([type="range"]) {
-                background-color: var(--tp-paper) !important;
-                color: var(--tp-ink) !important;
-                border-color: var(--tp-line-strong) !important;
-            }
-            .mobile-container .masak-timer-field input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):focus {
-                background-color: var(--tp-pure) !important;
-                border-color: var(--tp-ink) !important;
-            }
-            .masak-timer-colon {
-                padding-bottom: 11px;
-                font-size: 26px;
-                font-weight: 900;
-                line-height: 1;
-                color: var(--tp-muted);
-            }
-            .masak-timer-presets {
-                display: flex;
-                flex-wrap: wrap;
-                gap: 8px;
-                margin-top: 14px;
-            }
-            .masak-timer-preset {
-                flex: 1 1 0;
-                min-width: 64px;
-                height: 38px;
-                border-radius: 999px;
-                border: 1px solid var(--tp-line-strong);
-                background: var(--tp-pure);
-                color: var(--tp-soft-ink);
-                font-family: inherit;
-                font-size: 13.5px;
-                font-weight: 800;
-                font-variant-numeric: tabular-nums;
-                cursor: pointer;
-                transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
-            }
-            .masak-timer-preset:hover { border-color: var(--tp-ink); color: var(--tp-ink); }
-            .masak-timer-preset.is-active { background: var(--tp-ink); border-color: var(--tp-ink); color: #fff; }
-            .masak-timer-start {
-                width: 100%;
-                height: 56px;
-                margin-top: 16px;
-                display: inline-flex;
-                align-items: center;
-                justify-content: center;
-                gap: 10px;
-                border: 0;
-                border-radius: 16px;
-                background: var(--tp-ink);
-                color: #fff;
-                font-family: inherit;
-                font-size: 17px;
-                font-weight: 900;
-                letter-spacing: 0.01em;
-                cursor: pointer;
-                box-shadow: 0 14px 26px -16px rgba(17, 17, 16, 0.7);
-                transition: background-color 0.16s ease, transform 0.16s ease, opacity 0.16s ease;
-            }
-            .masak-timer-start:hover { background: #000; }
-            .masak-timer-start:active { transform: scale(0.985); }
-            .masak-timer-start:disabled { opacity: 0.35; cursor: not-allowed; box-shadow: none; }
-            .masak-timer-start svg { width: 16px; height: 16px; }
-            .masak-timer-note {
-                margin: 12px 0 0;
-                text-align: center;
-                font-size: 12px;
-                font-weight: 600;
-                line-height: 1.4;
-                color: var(--tp-muted);
-            }
-
-            /* Tampilan berjalan (proyektor) */
-            .masak-timer-run {
-                position: relative;
-                z-index: 2;
-                /* Tinggi penuh dikurangi bar atas (68px + safe-area) supaya tombol Selesai tidak terpotong. */
-                min-height: calc(100% - 68px - env(safe-area-inset-top, 0px));
-                display: flex;
-                flex-direction: column;
-                padding: 0 clamp(16px, 3vw, 40px) calc(22px + env(safe-area-inset-bottom, 0px));
-            }
-            .masak-timer-run-meta {
-                position: relative;
-                z-index: 4;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                flex-wrap: wrap;
-                gap: 10px 16px;
-                padding: 6px 0 2px;
-            }
-            .masak-timer-status {
-                display: inline-flex;
-                align-items: center;
-                gap: 8px;
-                height: 34px;
-                padding: 0 14px;
-                border-radius: 999px;
-                border: 1px solid var(--tp-line-strong);
-                background: var(--tp-pure);
-                font-size: 12.5px;
-                font-weight: 800;
-                letter-spacing: 0.08em;
-                text-transform: uppercase;
-                font-variant-numeric: tabular-nums;
-                color: var(--tp-ink);
-                box-shadow: inset 0 0 0 1px rgba(17, 17, 16, 0.04), 0 8px 18px -12px rgba(17, 17, 16, 0.4);
-                transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
-            }
-            .masak-timer-status-dot {
-                width: 9px;
-                height: 9px;
-                border-radius: 999px;
-                background: var(--tp-ink);
-                animation: tp-dot 1.8s ease-in-out infinite;
-            }
-            .masak-timer-status.is-whistle {
-                background: var(--tp-signal);
-                border-color: var(--tp-signal);
-                color: #fff;
-                box-shadow: 0 10px 24px -10px rgba(217, 45, 32, 0.55);
-            }
-            .masak-timer-status.is-whistle .masak-timer-status-dot {
-                background: #fff;
-                animation: tp-blink 0.55s steps(2, start) infinite;
-            }
-            .masak-timer-stage {
-                position: relative;
-                z-index: 3;
-                flex: 1 1 auto;
-                display: flex;
-                flex-direction: column;
-                align-items: center;
-                justify-content: center;
-                min-height: 0;
-                padding: clamp(10px, 3vh, 36px) 0 clamp(14px, 3vh, 30px);
-            }
-            .masak-timer-digits {
-                font-size: clamp(84px, 24vw, 440px);
-                font-weight: 900;
-                line-height: 0.88;
-                letter-spacing: -0.055em;
-                font-variant-numeric: tabular-nums;
-                color: var(--tp-ink);
-                text-align: center;
-                white-space: nowrap;
-                transition: color 0.18s ease;
-                text-shadow: 0 1px 0 rgba(255, 255, 255, 0.85), 0 18px 36px -12px rgba(17, 17, 16, 0.16), 0 48px 96px -24px rgba(17, 17, 16, 0.18);
-            }
-            .masak-timer.is-whistle .masak-timer-digits {
-                color: var(--tp-signal);
-                animation: tp-pulse 0.6s ease-in-out infinite alternate;
-                text-shadow: 0 18px 36px -12px rgba(217, 45, 32, 0.4), 0 48px 96px -24px rgba(217, 45, 32, 0.32);
-            }
-            .masak-timer-progress {
-                width: min(720px, 86%);
-                height: 8px;
-                margin-top: clamp(20px, 4vh, 38px);
-                border-radius: 999px;
-                background-color: var(--tp-soft);
-                background-image: repeating-linear-gradient(90deg, rgba(17, 17, 16, 0.16) 0, rgba(17, 17, 16, 0.16) 1px, transparent 1px, transparent 44px);
-                box-shadow: inset 0 1px 2px rgba(17, 17, 16, 0.12);
-                overflow: hidden;
-            }
-            .masak-timer-progress-fill {
-                display: block;
-                height: 100%;
-                width: 0;
-                border-radius: inherit;
-                background: var(--tp-ink);
-                box-shadow: 0 1px 6px rgba(17, 17, 16, 0.25);
-                transition: width 0.12s linear, background-color 0.18s ease, box-shadow 0.18s ease;
-            }
-            .masak-timer.is-whistle .masak-timer-progress-fill {
-                background: var(--tp-signal);
-                box-shadow: 0 0 16px rgba(217, 45, 32, 0.5);
-            }
-            .masak-timer-run-foot {
-                position: relative;
-                z-index: 5;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                padding-top: 4px;
-            }
-            .masak-timer-stop {
-                display: inline-flex;
-                align-items: center;
-                justify-content: center;
-                gap: 9px;
-                height: 48px;
-                padding: 0 26px;
-                border-radius: 999px;
-                border: 1px solid var(--tp-ink);
-                background: var(--tp-pure);
-                color: var(--tp-ink);
-                font-family: inherit;
-                font-size: 14px;
-                font-weight: 900;
-                letter-spacing: 0.14em;
-                text-transform: uppercase;
-                cursor: pointer;
-                box-shadow: inset 0 0 0 1px rgba(17, 17, 16, 0.06), 0 12px 28px -14px rgba(17, 17, 16, 0.55);
-                transition: background-color 0.16s ease, color 0.16s ease, transform 0.16s ease;
-            }
-            .masak-timer-stop:hover { background: var(--tp-ink); color: #fff; }
-            .masak-timer-stop:active { transform: scale(0.97); }
-            .masak-timer-stop svg { width: 14px; height: 14px; }
-            .masak-timer-run-art {
-                position: absolute;
-                z-index: 1;
-                bottom: 0;
-                pointer-events: none;
-                user-select: none;
-            }
-            .masak-timer-run-art img {
-                display: block;
-                height: 100%;
-                width: auto;
-                filter: grayscale(1) contrast(1.02);
-                opacity: 0.97;
-                -webkit-mask-image: linear-gradient(to top, transparent 0%, #000 16%);
-                mask-image: linear-gradient(to top, transparent 0%, #000 16%);
-            }
-            .masak-timer-run-art-left {
-                left: clamp(-10px, 1vw, 24px);
-                height: min(46vh, 24vw, 460px);
-            }
-            .masak-timer-run-art-right {
-                right: clamp(-6px, 1.2vw, 28px);
-                height: min(40vh, 20vw, 380px);
-            }
-            /* Bingkai teknis: garis rambut + sudut tegas + label mikro */
-            .masak-timer-frame {
-                position: absolute;
-                inset: 12px clamp(10px, 1.6vw, 22px) calc(12px + env(safe-area-inset-bottom, 0px));
-                border: 1px solid rgba(17, 17, 16, 0.1);
-                pointer-events: none;
-                z-index: 2;
-            }
-            .masak-timer-frame .fc {
-                position: absolute;
-                width: 20px;
-                height: 20px;
-            }
-            .masak-timer-frame .fc-tl { top: -1px; left: -1px; border-top: 2px solid rgba(17, 17, 16, 0.45); border-left: 2px solid rgba(17, 17, 16, 0.45); }
-            .masak-timer-frame .fc-tr { top: -1px; right: -1px; border-top: 2px solid rgba(17, 17, 16, 0.45); border-right: 2px solid rgba(17, 17, 16, 0.45); }
-            .masak-timer-frame .fc-bl { bottom: -1px; left: -1px; border-bottom: 2px solid rgba(17, 17, 16, 0.45); border-left: 2px solid rgba(17, 17, 16, 0.45); }
-            .masak-timer-frame .fc-br { bottom: -1px; right: -1px; border-bottom: 2px solid rgba(17, 17, 16, 0.45); border-right: 2px solid rgba(17, 17, 16, 0.45); }
-            .masak-timer-frame .fl {
-                position: absolute;
-                top: 9px;
-                font-size: 9px;
-                font-weight: 800;
-                letter-spacing: 0.24em;
-                text-transform: uppercase;
-                color: var(--tp-muted);
-                white-space: nowrap;
-            }
-            .masak-timer-frame .fl-l { left: 12px; }
-            @keyframes tp-pulse {
-                from { transform: scale(1); }
-                to { transform: scale(1.015); }
-            }
-            @keyframes tp-blink {
-                0%, 100% { opacity: 1; }
-                50% { opacity: 0.25; }
-            }
-            @keyframes tp-dot {
-                0%, 100% { opacity: 1; transform: scale(1); }
-                50% { opacity: 0.45; transform: scale(0.72); }
-            }
-            @media (prefers-reduced-motion: reduce) {
-                .masak-timer.is-whistle .masak-timer-digits,
-                .masak-timer-status.is-whistle .masak-timer-status-dot,
-                .masak-timer-status-dot { animation: none; }
-            }
-            @media (max-width: 1120px) {
-                .masak-timer-hero-art { height: clamp(200px, 30vh, 300px); }
-            }
-            @media (max-width: 980px) {
-                .masak-timer-setup {
-                    grid-template-columns: minmax(0, 1fr);
-                    gap: 22px;
-                    align-items: start;
-                }
-                .masak-timer-hero { display: block; }
-                .masak-timer-hero-art { display: none; }
-                .masak-timer-hero-copy { max-width: 560px; padding-bottom: 0; }
-                .masak-timer-h1 { font-size: clamp(34px, 8vw, 54px); }
-                .masak-timer-card { max-width: 520px; margin: 0 auto; }
-                .masak-timer-run-art-left { height: min(38vh, 20vw, 320px); }
-                .masak-timer-run-art-right { height: min(32vh, 16vw, 260px); }
-            }
-            @media (max-width: 760px), (max-height: 460px) {
-                .masak-timer-run-art { display: none; }
-                .masak-timer-frame .fl { display: none; }
-            }
-            @media (max-width: 640px) {
-                .masak-timer-logo,
-                .masak-timer-divider { display: none; }
-                .masak-timer-title { font-size: 14px; }
-                .masak-timer-ghost { padding: 8px 11px; }
             }
 
             /* ---------- Tombol & overlay app Instan ---------- */
@@ -2906,6 +1973,7 @@
                         <span class="header-brand" x-text="config && config.title ? config.title : 'PAT2026'">PAT2026</span>
                     </template>
                     <span x-show="isAdmin || isJuri || isPanitia" class="header-status-dot" aria-hidden="true"></span>
+                    <span class="text-[9px] font-black text-white/40 shrink-0 select-none" title="Versi tampilan">v135</span>
                 </button>
                 <a class="header-home" href="/" aria-label="Ke halaman utama" title="Home">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
@@ -3087,21 +2155,6 @@
                         </button>
                     </div>
 
-                    <!-- Pintu layar proyektor (admin): sekali ketuk, di luar menu titik 3 -->
-                    <button x-show="isAdmin" type="button" @click="openMasakPage()" class="denah-entry" aria-label="Buka layar proyektor">
-                        <span class="denah-entry-icon" aria-hidden="true">
-                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
-                            </svg>
-                        </span>
-                        <span class="denah-entry-copy">
-                            <span class="denah-entry-title">Layar Proyektor</span>
-                        </span>
-                        <svg class="denah-entry-arrow" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
-                        </svg>
-                    </button>
-
                     <!-- Pencil toggle + Acak + X (simpan & tutup) -->
                     <div x-show="isAdmin || isPanitia" class="relative flex items-center justify-end gap-2">
                         <!-- Menu titik 3 di tepi kiri: Rundown Acara, Denah Lokasi (khusus admin) -->
@@ -3269,22 +2322,6 @@
                         <button type="button" @click="openBandManagePopup('kurang')" class="rounded-xl border border-white/10 bg-white/[0.04] px-3 py-3 text-center text-[11px] font-black uppercase tracking-wide text-white transition active:scale-[0.98]">Kurang Gelang</button>
                     </div>
 
-                    <!-- Juri: menu yang dinilai & progres -->
-                    <template x-if="isJuri && (masak.juri || []).length">
-                        <div data-juri-card="1" class="rounded-xl border border-indigo-500/30 bg-indigo-500/10 px-3 py-2.5 space-y-1">
-                            <template x-if="masakJuriMenu">
-                                <div>
-                                    <p class="text-[10px] font-bold uppercase tracking-wider text-indigo-300">Menu yang Anda nilai</p>
-                                    <p class="text-sm font-black text-white" x-text="masakJuriMenu.nama"></p>
-                                    <p class="text-[10px] font-bold text-gray-400" x-text="'Sudah menilai ' + masakJuriProgress.done + '/' + masakJuriProgress.total + ' grup'"></p>
-                                </div>
-                            </template>
-                            <template x-if="!masakJuriMenu">
-                                <p class="text-xs font-bold text-amber-300">Anda belum ditugaskan ke menu mana pun. Hubungi admin.</p>
-                            </template>
-                        </div>
-                    </template>
-
                     <!-- Juri: ubah nama sendiri (dulu ada di header) -->
                     <template x-if="isJuri">
                         <div class="rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2">
@@ -3370,13 +2407,8 @@
                                                 </svg>
                                                 <span x-show="group.groupName === 'PANITIA'" class="text-[8px] font-bold bg-amber-100 text-amber-700 px-1 rounded shrink-0">Hidden</span>
                                                 <span x-show="isJuri && skorGrupJuriMap[group.groupName]?.includes(userEmail)" class="text-[8px] font-bold bg-emerald-100 text-emerald-700 px-1 rounded shrink-0">Sudah</span>
-                                                <div x-show="masakBadgeCount(group.groupName) > 0" class="grid items-center gap-1 flex-1" :class="masakBadgeCount(group.groupName) > 2 ? 'grid-rows-3' : (masakBadgeCount(group.groupName) > 1 ? 'grid-rows-2' : 'grid-rows-1')" style="min-width:72px; max-width:88px;">
-                                                    <span x-show="masakIsPemenang(group.groupName)" class="justify-self-center max-w-full min-w-[46px] truncate text-center text-[8px] font-bold bg-amber-100 text-amber-700 px-1 rounded">Pemenang</span>
-                                                    <span x-show="masakCardMenu(group.groupName)" class="justify-self-center max-w-full min-w-[46px] truncate text-center text-[8px] font-bold bg-emerald-100 text-emerald-700 px-1 rounded" x-text="masakCardMenu(group.groupName)?.nama || ''"></span>
-                                                    <span x-show="masakIsMenuWinner(group.groupName)" class="justify-self-center max-w-full min-w-[46px] truncate text-center text-[8px] font-black bg-gradient-to-r from-amber-300 to-yellow-500 text-amber-950 px-1 rounded shadow-sm">Juara</span>
-                                                </div>
                                             </div>
-                                            <div class="flex items-center gap-1">
+                                                <div class="flex items-center gap-1">
                                                 <template x-if="skorGrup[group.groupName] && (config.showJuri || isAdmin || isJuri)">
                                                     <span class="text-[11px] font-bold text-green-600 bg-green-50 px-1.5 rounded" x-text="'Skor: ' + skorGrup[group.groupName]"></span>
                                                 </template>
@@ -4084,7 +3116,7 @@
 
                 <!-- ===== Tab Kuis: halaman pembuka sebelum masuk ke app Quizzly ===== -->
                 <div x-show="quizUrl && currentTab === 'kuis'" class="space-y-4">
-                    <!-- Kartu podium: hasil kuis terakhir + menu yang dipilih pemenang -->
+                    <!-- Kartu podium: hasil kuis terakhir -->
                     <section class="hero-card overflow-hidden p-4">
                         <div class="flex items-start justify-between gap-2">
                             <div class="min-w-0">
@@ -4134,18 +3166,10 @@
                                             <p class="truncate text-[13px] font-black text-white" x-text="row.name"></p>
                                             <p x-show="row.subline" class="text-[10px] font-bold text-white/50" x-text="row.subline"></p>
                                         </div>
-                                        <div class="shrink-0 text-right">
-                                            <p class="text-[9px] font-bold uppercase tracking-wide text-white/40">Menu</p>
-                                            <p
-                                                class="max-w-[112px] truncate text-[11px] font-black"
-                                                :class="row.menuNama ? 'text-emerald-300' : ((row.isWinner && (isAdmin || isPanitia)) ? 'text-amber-300' : 'text-white/40')"
-                                                x-text="row.menuNama ? row.menuNama : ((row.isWinner && (isAdmin || isPanitia)) ? 'Belum pilih' : '—')"
-                                            ></p>
-                                        </div>
                                     </div>
                                 </template>
                                 <p class="text-[10px] font-medium leading-snug text-white/55"
-                                    x-text="quizResult.note || 'Pemenang tersimpan otomatis; grup memilih menu lewat popup grup di tab Info.'"></p>
+                                    x-text="quizResult.note || 'Juara dari aplikasi Kuis.'"></p>
                             </div>
                         </template>
 
@@ -4525,116 +3549,7 @@
                         </div>
                     </div>
 
-                    <!-- ===== Pembagian Menu Masak ===== -->
-                    <div class="masak-settings-block space-y-3 pt-2">
-                        <div class="flex items-start justify-between gap-3">
-                            <div>
-                                <h2 class="text-base font-bold text-gray-800">Pembagian Menu Masak</h2>
-                                <p class="text-[11px] text-gray-500">Atur menu, kuota, dan nomor grup pemenang. Admin atau anggota grup pemenang bisa memilih menu lewat popup grup di tab Info.</p>
-                            </div>
-                            <button @click="openMasakPage()" class="masak-btn masak-btn-ghost shrink-0 !px-3 !py-2">Buka Papan</button>
-                        </div>
-
-                        <div class="bg-gray-50 border border-gray-200 rounded-2xl p-4 space-y-4">
-                            <div class="flex items-center justify-between gap-3">
-                                <div>
-                                    <h4 class="text-xs font-bold text-gray-700 uppercase tracking-wide">Aktifkan Fitur</h4>
-                                    <p class="text-[11px] text-gray-400">Peserta bisa melihat menu yang sudah dipilih atau diundi</p>
-                                </div>
-                                <button @click="masakEdit.aktif = !masakEdit.aktif" :class="masakEdit.aktif ? 'bg-emerald-500' : 'bg-gray-300'" class="w-12 h-6 flex items-center rounded-full p-1 duration-300 cursor-pointer shrink-0">
-                                    <div :class="masakEdit.aktif ? 'translate-x-6' : 'translate-x-0'" class="bg-white w-4 h-4 rounded-full shadow-md transform duration-300"></div>
-                                </button>
-                            </div>
-                            <p x-show="!masak.config.aktif" class="text-[10px] font-bold text-amber-600 -mt-1">Fitur sedang nonaktif — pilihan menu di popup dan spinner belum muncul. Nyalakan lalu simpan.</p>
-
-                            <div>
-                                <label class="masak-label">Judul halaman</label>
-                                <input type="text" x-model="masakEdit.judul" class="masak-input mt-1" placeholder="Pembagian Menu Masak" />
-                            </div>
-
-                            <div class="space-y-2">
-                                <div class="flex items-center justify-between">
-                                    <label class="masak-label">Daftar Menu &amp; Kuota</label>
-                                    <button @click="addMasakMenuRow()" class="masak-btn masak-btn-ghost !py-1.5 !px-2.5 !text-[10px]">+ Menu</button>
-                                </div>
-                                <p x-show="!masakEdit.menus.length" class="text-[11px] text-gray-400">Belum ada menu. Tekan "+ Menu".</p>
-                                <template x-for="(menu, idx) in masakEdit.menus" :key="menu.uid">
-                                    <div class="flex items-center gap-2">
-                                        <input type="text" x-model="menu.nama" class="masak-input" placeholder="Nama menu" />
-                                        <input type="number" min="1" x-model.number="menu.kuota" class="masak-input !w-20 text-center" title="Kuota grup" />
-                                        <button @click="removeMasakMenuRow(idx)" class="text-red-400 hover:text-red-300 p-1 shrink-0" title="Hapus menu">
-                                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                                            </svg>
-                                        </button>
-                                    </div>
-                                </template>
-                            </div>
-
-                            <div class="space-y-2 border-t border-gray-200 pt-3">
-                                <div class="flex items-center justify-between gap-2">
-                                    <label class="masak-label">Juri per Menu</label>
-                                    <span class="text-[10px] font-bold text-gray-400" x-text="masakJuriAssignedCount + '/' + (masak.menus || []).length + ' menu'"></span>
-                                </div>
-                                <p class="text-[10px] text-gray-400 leading-snug">Satu menu satu juri. Juri hanya melihat dan menilai grup di menunya. Bisa diubah kapan saja.</p>
-                                <template x-for="menu in masakEdit.menus" :key="'juri-row-' + menu.uid">
-                                    <div class="flex items-center gap-2">
-                                        <span class="flex-1 min-w-0 truncate text-xs font-bold text-gray-700" x-text="menu.nama || '(tanpa nama)'"></span>
-                                        <select class="masak-input !w-36" :disabled="!menu.id || masakLoading" x-model="masakJuriEdit[menu.id]">
-                                            <option value="">— Tanpa juri —</option>
-                                            <template x-for="akun in daftarJuriAkun" :key="'juri-opt-' + menu.uid + '-' + akun.email">
-                                                <option :value="akun.email" :disabled="masakJuriTaken(akun.email, menu.id)" x-text="akun.nama || akun.email"></option>
-                                            </template>
-                                        </select>
-                                    </div>
-                                </template>
-                                <p x-show="masakEdit.menus.some(m => !m.id)" class="text-[10px] font-bold text-amber-600">Menu baru harus disimpan dulu sebelum bisa diberi juri.</p>
-                                <p x-show="!masakJuriAssignedCount" class="text-[10px] text-gray-400">Belum ada juri ditugaskan. Selama kosong, semua juri bisa menilai semua grup seperti sebelumnya.</p>
-                                <p x-show="masakJuriMissingMenus.length" class="text-[10px] font-bold text-amber-600" x-text="'Menu belum punya juri: ' + masakJuriMissingMenus.join(', ')"></p>
-                                <button @click="saveMasakJuriAction()" :disabled="isLoading || masakLoading" class="masak-btn masak-btn-ghost w-full !py-2 !text-[11px]">Simpan Juri</button>
-                            </div>
-
-                            <div class="space-y-2 border-t border-gray-200 pt-3">
-                                <div class="flex items-center justify-between gap-2">
-                                    <label class="masak-label">Pemenang dari Kuis</label>
-                                    <button @click="fetchQuizResult(true)" :disabled="quizResult.loading" class="masak-btn masak-btn-ghost !px-2.5 !py-1.5 !text-[10px]">
-                                        <span x-text="quizResult.loading ? 'Menghubungi kuis...' : 'Ambil hasil'"></span>
-                                    </button>
-                                </div>
-                                <template x-if="quizResult.item">
-                                    <div class="bg-white border border-gray-200 rounded-xl p-3 space-y-2">
-                                        <div class="flex items-start justify-between gap-2">
-                                            <div class="min-w-0">
-                                                <p class="text-[11px] font-bold text-gray-700 truncate" x-text="quizResult.item.quizTitle || 'Kuis'"></p>
-                                                <p class="text-[10px] text-gray-400" x-text="_quizTime(quizResult.item.playedAt) + ' • ' + (quizResult.item.totalPlayers || 0) + ' pemain'"></p>
-                                            </div>
-                                            <span class="text-[9px] font-black uppercase tracking-wide px-1.5 py-0.5 rounded bg-gray-100 text-gray-500 shrink-0">Quizzly</span>
-                                        </div>
-                                        <p class="text-[11px] text-gray-600" x-text="'Juara: ' + (quizResult.mapped.length ? quizResult.mapped.map(g => 'Grup ' + _numGroup(g)).join(', ') : '—')"></p>
-                                        <p x-show="quizResult.unmatched.length" class="text-[10px] font-bold text-amber-600" x-text="'Tidak dikenali: ' + quizResult.unmatched.join(', ')"></p>
-                                        <p x-show="quizResult.saving" class="text-[10px] font-bold text-gray-500">Menyimpan pemenang...</p>
-                                        <p x-show="quizResult.note" class="text-[10px] font-bold" :class="quizResult.noteKind === 'ok' ? 'text-emerald-600' : 'text-amber-600'" x-text="quizResult.note"></p>
-                                    </div>
-                                </template>
-                                <p x-show="quizResult.error" class="text-[10px] font-bold text-amber-600" x-text="quizResult.error"></p>
-                                <p class="text-[10px] text-gray-400">Tersimpan otomatis sebagai pemenang (tanpa konfirmasi). Nama juara di kuis harus memuat nomor grup (mis. "Grup 5" atau "5").</p>
-                            </div>
-
-                            <div class="space-y-1.5 border-t border-gray-200 pt-3">
-                                <label class="masak-label">Nomor Grup Pemenang</label>
-                                <input type="text" x-model="masakEdit.pemenangText" class="masak-input" placeholder="Contoh: 1, 4, 10, 12" />
-                                <p class="text-[10px] text-gray-400">Pisahkan dengan koma. Grup pemenang tidak ikut spinner; admin atau anggota grup pemenang memilih menunya lewat popup grup pada tab Info (sekali pilih, final untuk grup).</p>
-                                <p class="text-[10px] font-bold" :class="masakEditCapacityGap > 0 ? 'text-red-500' : 'text-gray-500'" x-text="'Total grup: ' + masakTotalGroups + ' • Kapasitas menu: ' + masakEditCapacity + (masakEditCapacityGap > 0 ? ' — kurang ' + masakEditCapacityGap + ' slot, fitur belum bisa diaktifkan' : '')"></p>
-                            </div>
-
-                            <div class="flex flex-wrap gap-2 border-t border-gray-200 pt-3">
-                                <button @click="saveMasakSetupAction()" :disabled="isLoading || masakLoading" class="masak-btn masak-btn-primary flex-1">Simpan Pengaturan</button>
-                                <button @click="resetMasakAction('assign')" :disabled="isLoading || masakLoading" class="masak-btn masak-btn-danger">Reset Pembagian</button>
-                            </div>
-                            <p class="text-[10px] text-gray-400 text-center">Menu &amp; pemenang terkunci setelah pembagian dimulai. Reset dulu untuk mengubah.</p>
-                        </div>
                     </div>
-                </div>
             </main>
 
             <!-- Layar proyektor tab Anon (adaptasi fitur Layar Genside):
@@ -5353,8 +4268,7 @@
                             <p class="text-[10px] font-bold uppercase tracking-wide text-blue-500" x-text="dialogView === 'board' ? 'Board Penilaian' : 'Detail Grup'"></p>
                             <h3 class="text-lg font-black text-gray-900" x-text="selectedGroupDialogName"></h3>
                             <p class="text-xs font-semibold text-gray-400" x-text="getGroupMembers(selectedGroupDialogName).length + ' org'"></p>
-                            <span x-show="masakIsMenuWinner(selectedGroupDialogName)" class="inline-flex items-center gap-1 mt-1 text-[9px] font-black uppercase tracking-wider bg-gradient-to-r from-amber-300 to-yellow-500 text-amber-950 px-2 py-0.5 rounded-full shadow-sm">Juara Menu</span>
-                        </div>
+                                                    </div>
                         <div class="flex items-center gap-2">
                             <button x-show="isAdmin && dialogView !== 'board'" @click="dialogView = 'board'" class="rounded-xl bg-indigo-50 p-2 text-indigo-600 hover:bg-indigo-100 transition-colors" title="Board Penilaian">
                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -5376,31 +4290,6 @@
 
                     <!-- DETAIL VIEW -->
                     <div x-show="dialogView === 'detail'" class="space-y-4">
-                    <!-- Admin atau anggota grup pemenang: pilih menu untuk grup -->
-                    <div x-show="masakPickVisible(selectedGroupDialogName)" class="rounded-2xl border border-white/10 bg-white/[0.03] px-3 py-3 space-y-2">
-                        <p class="text-[9px] uppercase tracking-[0.18em] text-white font-semibold">Pilih Menu Pemenang</p>
-                        <p class="text-[10px] font-semibold text-white leading-snug">Pilihan pertama langsung final untuk seluruh grup dan tidak bisa diganti.</p>
-                        <div class="grid grid-cols-2 gap-2">
-                            <template x-for="menu in masak.menus" :key="'dlg-' + menu.key">
-                                <button
-                                    @click="chooseMasakMenu(selectedGroupDialogName, menu)"
-                                    :disabled="masakUsed(menu.id) >= menu.kuota || masakLoading"
-                                    class="rounded-lg border px-2.5 py-2 text-[11px] font-bold text-center transition-colors disabled:opacity-40"
-                                    :class="masakUsed(menu.id) >= menu.kuota
-                                        ? 'border-white/5 bg-white/[0.02] text-gray-600'
-                                        : 'border-white/10 bg-white/[0.05] text-white hover:bg-white/[0.12] active:scale-[0.99]'"
-                                    x-text="menu.nama"
-                                ></button>
-                            </template>
-                        </div>
-                    </div>
-                    <!-- Menu masak yang sudah dipilih / diundi -->
-                    <template x-if="masakPublicMenu(selectedGroupDialogName)">
-                        <div class="rounded-2xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-center">
-                            <p class="text-[10px] font-bold uppercase tracking-[0.16em] text-emerald-300">Menu Masak</p>
-                            <p class="text-xl font-black text-white leading-tight mt-1" x-text="masakPublicMenu(selectedGroupDialogName).nama"></p>
-                        </div>
-                    </template>
                     <!-- SKOR total -->
                     <template x-if="config.showJuri || isAdmin || isJuri">
                         <div class="text-center">
@@ -5499,8 +4388,7 @@
                                 <p class="text-base font-black text-gray-800">Berikan Nilai</p>
                                 <span x-show="skorGrupJuriMap[selectedGroupDialogName]?.includes(userEmail)" class="text-[11px] font-bold text-emerald-500 bg-emerald-500/15 px-2.5 py-1 rounded-full">Sudah menilai</span>
                             </div>
-                            <p x-show="(masak.juri || []).length" class="text-[10px] font-bold text-amber-600 leading-snug">Anda mengisi sebagai admin (cadangan). Nilai atas nama akun admin.</p>
-                            <template x-for="krit in kriteriaJuri" :key="'board-' + krit.id">
+                                                        <template x-for="krit in kriteriaJuri" :key="'board-' + krit.id">
                                 <div class="flex items-center justify-between gap-3 rounded-2xl border border-gray-200 bg-gray-50 px-4 py-3">
                                     <div class="min-w-0">
                                         <p class="text-[15px] font-bold text-gray-800 leading-snug" x-text="krit.name"></p>
@@ -5542,332 +4430,6 @@
 
                         <p x-show="!skorGrupJuriDetail[selectedGroupDialogName]" class="text-[10px] text-gray-400 text-center py-2">Belum ada penilaian untuk grup ini.</p>
                     </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- ================= HALAMAN PEMBAGIAN MENU ================= -->
-            <div
-                x-show="showMasakPage || masakRemote"
-                x-cloak
-                class="masak-page papan"
-                :class="masakTimerOpen ? 'is-timer' : ''"
-            >
-                <div class="masak-shell" x-show="!masakTimerOpen">
-                    <!-- Bar atas -->
-                    <div class="flex items-center justify-between gap-3 mb-4">
-                        <div class="flex items-center gap-2 min-w-0">
-                            <button @click="closeMasakPage()" x-show="!masakRemote || isAdmin" class="icon-circle shrink-0" title="Kembali">
-                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
-                                </svg>
-                            </button>
-                            <div class="min-w-0">
-                                <p class="masak-label">Pembagian Menu</p>
-                                <h2 class="text-base sm:text-lg font-black text-white truncate" x-text="masak.config.judul || 'Pembagian Menu Masak'"></h2>
-                            </div>
-                        </div>
-                        <div class="flex items-center gap-2.5 shrink-0">
-                            <button
-                                type="button"
-                                x-show="isAdmin && !masakRemote && !masakSpinnerGroup"
-                                @click="openMasakTimer()"
-                                class="masak-timer-entry"
-                                title="Buka Timer Masak untuk proyektor"
-                            >
-                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                    <circle cx="12" cy="13" r="8" />
-                                    <path d="M12 9v4l2.4 1.6" />
-                                    <path d="M9 2h6" />
-                                    <path d="M12 2v3" />
-                                </svg>
-                                <span>Timer</span>
-                            </button>
-                            <span class="text-[9px] font-black text-gray-600 shrink-0 select-none" title="Versi tampilan">v134</span>
-                        </div>
-                    </div>
-
-                    <!-- Belum ada menu -->
-                    <div x-show="!masak.menus.length" class="masak-card p-8 text-center space-y-3">
-                        <p class="text-sm font-bold text-white">Menu belum diatur</p>
-                        <p class="text-[11px] text-gray-400">Buka Pengaturan untuk mengisi nama menu, kuota, dan nomor grup pemenang.</p>
-                        <button @click="openMasakSettings()" class="masak-btn masak-btn-primary">Buka Pengaturan</button>
-                    </div>
-
-                    <!-- ============ PAPAN PEMBAGIAN MENU (PROYEKTOR) ============ -->
-                    <div x-show="masak.menus.length && !masakSpinnerGroup && !masakRemote" class="space-y-4">
-                        <div class="masak-papan-grid">
-                            <template x-for="menu in masak.menus" :key="'p-' + menu.key">
-                                <div class="masak-card p-3 flex flex-col">
-                                    <div class="flex items-baseline justify-between gap-2 pb-2 border-b border-white/10">
-                                        <h3 class="text-base font-black leading-tight" x-text="menu.nama"></h3>
-                                        <span class="text-[11px] font-black shrink-0" :class="masakUsed(menu.id) >= menu.kuota ? 'text-red-400' : 'text-emerald-400'" x-text="masakUsed(menu.id) + '/' + menu.kuota"></span>
-                                    </div>
-                                    <div class="space-y-1.5 mt-2">
-                                        <template x-for="slot in masakPapanSlots(menu.id)" :key="slot.key">
-                                            <div class="papan-slot" :class="slot.filled ? (slot.winner ? 'filled winner' : 'filled') : ''">
-                                                <span class="num" x-text="slot.num"></span>
-                                                <span class="truncate" x-text="slot.label"></span>
-                                            </div>
-                                        </template>
-                                    </div>
-                                </div>
-                            </template>
-                        </div>
-
-                        <!-- Juara per menu untuk layar proyektor -->
-                        <template x-if="(config.showJuri || isAdmin || isJuri) && masakHasPodium">
-                            <div class="space-y-2 pt-2">
-                                <p class="masak-label text-center">Juara per Menu</p>
-                                <div class="grid gap-3" style="grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));">
-                                    <template x-for="menu in masak.menus" :key="'podium-' + menu.key">
-                                        <template x-if="masakMenuPodium(menu.id).length">
-                                            <div class="masak-card p-3">
-                                                <p class="text-sm font-black text-white text-center leading-tight truncate" x-text="menu.nama"></p>
-                                                <div class="flex items-end justify-center gap-2 mt-3">
-                                                    <template x-for="slot in masakPodiumSlots(menu.id)" :key="'podium-' + menu.id + '-' + slot.rank">
-                                                        <div class="flex-1 min-w-0 text-center">
-                                                            <p class="text-[9px] font-bold text-gray-300 truncate" x-text="slot.name"></p>
-                                                            <p class="text-[9px] font-black text-emerald-300" x-text="slot.skor"></p>
-                                                            <div class="mt-1 rounded-t-md flex items-start justify-center pt-1.5" :style="'height:' + slot.height + 'px; background:' + slot.color">
-                                                                <span class="text-sm font-black text-black/70" x-text="slot.rank"></span>
-                                                            </div>
-                                                        </div>
-                                                    </template>
-                                                </div>
-                                            </div>
-                                        </template>
-                                    </template>
-                                </div>
-                            </div>
-                        </template>
-                    </div>
-
-                    <!-- ============ HALAMAN SPINNER ============ -->
-                    <div x-show="masakRemote || masakSpinnerGroup" class="space-y-4">
-                        <div class="masak-spin-layout">
-                            <div class="masak-spin-main">
-                                <div class="text-center">
-                                    <p class="masak-label">Undian Menu</p>
-                                    <h2 class="text-3xl font-black text-white leading-tight" x-text="masakRemote ? masakRemoteGroup : masakSpinnerGroup"></h2>
-                                </div>
-
-                                <div class="masak-wheel-wrap">
-                                    <div class="masak-pointer" aria-hidden="true"></div>
-                                    <div class="masak-wheel" :style="masakWheelStyle + ' transform: rotate(' + masakWheelRotation + 'deg); transition: ' + masakWheelTransition">
-                                        <template x-for="(menu, i) in masakWheelMenus" :key="'wl-' + menu.key">
-                                            <div class="masak-wheel-spoke" :style="'transform: rotate(' + masakWheelLabelAngle(i) + 'deg)'">
-                                                <span class="masak-wheel-label" :class="masakUsed(menu.id) >= menu.kuota ? 'is-full' : ''" :style="masakWheelLabelStyle(i)" x-text="menu.nama"></span>
-                                            </div>
-                                        </template>
-                                    </div>
-                                    <div class="masak-wheel-center">
-                                        <span class="text-[10px] font-black text-gray-400" x-text="masakSpinning ? '...' : 'SPIN'"></span>
-                                    </div>
-                                </div>
-
-                                <div x-show="masakSpinError" class="rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-center text-xs font-bold text-red-300" x-text="masakSpinError"></div>
-                            </div>
-
-                            <div class="masak-spin-side">
-                                <div x-show="!masakSpinResult" class="masak-spin-placeholder rounded-2xl border border-dashed border-white/15 px-6 py-10">
-                                    <p class="masak-label">Hasil Undian</p>
-                                    <p class="text-sm font-bold text-gray-500">Menunggu hasil…</p>
-                                </div>
-                                <div x-show="masakSpinResult" class="masak-result px-4 py-4 text-center space-y-1">
-                                    <p class="masak-label text-emerald-300">Hasil Undian</p>
-                                    <p class="masak-result-name text-3xl font-black text-white leading-tight" x-text="masakSpinResult ? masakSpinResult.menuNama : ''"></p>
-                                    <p class="text-[11px] font-bold text-gray-400" x-text="masakSpinResult ? ('Urutan undian #' + masakSpinResult.urutan) : ''"></p>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="flex flex-col items-center gap-2 pt-1">
-                            <button x-show="!masakRemote && !masakSpinResult" @click="runMasakSpin()" :disabled="masakSpinning || !masakWheelAvailable" class="masak-btn masak-btn-primary !px-6 !py-3 !text-sm">
-                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v6h6M20 20v-6h-6" />
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M20 8A8 8 0 006.6 5.6L4 10m16 4l-2.6 4.4A8 8 0 014 16" />
-                                </svg>
-                                <span x-text="masakSpinning ? 'Memutar...' : 'Putar Roda'"></span>
-                            </button>
-                            <button x-show="!masakRemote && masakSpinResult && !masakIsPemenang(masakSpinnerGroup)" @click="undoMasakGroupAction(masakSpinnerGroup)" :disabled="masakLoading" class="masak-btn masak-btn-danger !px-3 !py-1.5 !text-[10px]">Batalkan Undian</button>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- ============ TIMER MASAK (PROYEKTOR) ============ -->
-                <div
-                    x-show="masakTimerOpen"
-                    x-cloak
-                    class="masak-timer"
-                    :class="masakTimerWhistle ? 'is-whistle' : ''"
-                    x-ref="masakTimerPage"
-                    role="dialog"
-                    aria-modal="true"
-                    aria-label="Timer Masak"
-                >
-                    <!-- Bar atas -->
-                    <div class="masak-timer-top">
-                        <div class="masak-timer-top-left">
-                            <button type="button" @click="closeMasakTimer()" class="masak-timer-back" title="Kembali ke papan" aria-label="Kembali ke papan">
-                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                    <path d="M15 19l-7-7 7-7" />
-                                </svg>
-                            </button>
-                            <div class="masak-timer-brand">
-                                <img src="assets/timer-logo.png" alt="GenAwards" class="masak-timer-logo" width="1400" height="334" />
-                                <span class="masak-timer-divider" aria-hidden="true"></span>
-                                <div class="masak-timer-heading">
-                                    <p class="masak-timer-eyebrow">Pembagian Menu</p>
-                                    <p class="masak-timer-title">Timer Masak</p>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="masak-timer-top-right">
-                            <button
-                                type="button"
-                                x-show="masakTimerFullscreenSupported"
-                                @click="toggleMasakTimerFullscreen()"
-                                class="masak-timer-ghost"
-                                :title="masakTimerFullscreen ? 'Keluar layar penuh' : 'Layar penuh'"
-                                :aria-pressed="masakTimerFullscreen ? 'true' : 'false'"
-                            >
-                                <svg x-show="!masakTimerFullscreen" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                    <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />
-                                </svg>
-                                <svg x-show="masakTimerFullscreen" x-cloak xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                    <path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" />
-                                </svg>
-                                <span x-text="masakTimerFullscreen ? 'Keluar Layar Penuh' : 'Layar Penuh'"></span>
-                            </button>
-                            <span class="masak-timer-ver" title="Versi tampilan">v134</span>
-                        </div>
-                    </div>
-
-                    <!-- Pengaturan sebelum mulai -->
-                    <div x-show="!masakTimerRunning" class="masak-timer-setup">
-                        <div class="masak-timer-hero">
-                            <div class="masak-timer-hero-copy">
-                                <p class="masak-timer-kicker">Timer Masak</p>
-                                <h1 class="masak-timer-h1">Timer Masak<span class="masak-timer-h1-dot">.</span></h1>
-                                <p class="masak-timer-lede">Hitung maju sampai batas waktu, lalu <strong>peluit berbunyi otomatis</strong> dan hitungan berulang terus sampai kamu menekan Selesai.</p>
-                                <ul class="masak-timer-rules">
-                                    <li>Angka berjalan maju dari 0:01 sampai batas waktu.</li>
-                                    <li>Peluit 3 detik berbunyi mulai 2:59, melewati 3:00, sampai 0:01 siklus berikutnya.</li>
-                                    <li>Setelah peluit, hitungan langsung mengulang dari awal.</li>
-                                    <li>Timer berjalan di perangkat ini saja, tanpa sinkron ke perangkat lain.</li>
-                                </ul>
-                            </div>
-                            <div class="masak-timer-hero-art" aria-hidden="true">
-                                <img src="assets/timer-chef.webp" alt="" width="1023" height="1100" />
-                            </div>
-                        </div>
-
-                        <div class="masak-timer-card">
-                            <div class="masak-timer-card-head">
-                                <span class="masak-timer-caption">Durasi satu siklus</span>
-                                <span class="masak-timer-ver" x-text="'Siklus ' + masakTimerLimitLabel"></span>
-                            </div>
-                            <p class="masak-timer-preview" x-text="masakTimerPreview" aria-hidden="true"></p>
-                            <div class="masak-timer-fields">
-                                <label class="masak-timer-field">
-                                    <span>Menit</span>
-                                    <input
-                                        type="number"
-                                        inputmode="numeric"
-                                        min="0"
-                                        max="99"
-                                        step="1"
-                                        autocomplete="off"
-                                        :value="masakTimerMenit"
-                                        @input="masakTimerMenit = normalizeMasakTimerInput($event.target.value, 99)"
-                                        @blur="masakTimerMenit = normalizeMasakTimerInput($event.target.value, 99, true)"
-                                        @keydown.enter.prevent="startMasakTimer()"
-                                    />
-                                </label>
-                                <span class="masak-timer-colon" aria-hidden="true">:</span>
-                                <label class="masak-timer-field">
-                                    <span>Detik</span>
-                                    <input
-                                        type="number"
-                                        inputmode="numeric"
-                                        min="0"
-                                        max="59"
-                                        step="1"
-                                        autocomplete="off"
-                                        :value="masakTimerDetik"
-                                        @input="masakTimerDetik = normalizeMasakTimerInput($event.target.value, 59)"
-                                        @blur="masakTimerDetik = normalizeMasakTimerInput($event.target.value, 59, true)"
-                                        @keydown.enter.prevent="startMasakTimer()"
-                                    />
-                                </label>
-                            </div>
-                            <div class="masak-timer-presets" role="group" aria-label="Preset durasi">
-                                <template x-for="p in masakTimerPresets" :key="'tp-' + p.sec">
-                                    <button
-                                        type="button"
-                                        class="masak-timer-preset"
-                                        :class="masakTimerTotalSec === p.sec ? 'is-active' : ''"
-                                        @click="applyMasakTimerPreset(p)"
-                                        x-text="p.label"
-                                    ></button>
-                                </template>
-                            </div>
-                            <button type="button" class="masak-timer-start" :disabled="!masakTimerTotalSec" @click="startMasakTimer()">
-                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                                    <path d="M8 5v14l11-7z" />
-                                </svg>
-                                <span>Mulai Timer</span>
-                            </button>
-                            <p class="masak-timer-note">Peluit berbunyi 3 detik. Pastikan volume perangkat cukup.</p>
-                        </div>
-                    </div>
-
-                    <!-- Tampilan berjalan -->
-                    <div x-show="masakTimerRunning" class="masak-timer-run">
-                        <div class="masak-timer-run-art masak-timer-run-art-left" aria-hidden="true">
-                            <img src="assets/timer-chef-whisk.webp" alt="" width="686" height="1200" />
-                        </div>
-                        <div class="masak-timer-run-art masak-timer-run-art-right" aria-hidden="true">
-                            <img src="assets/timer-trophy.webp" alt="" width="747" height="1000" />
-                        </div>
-                        <div class="masak-timer-frame" aria-hidden="true">
-                            <span class="fc fc-tl"></span>
-                            <span class="fc fc-tr"></span>
-                            <span class="fc fc-bl"></span>
-                            <span class="fc fc-br"></span>
-                            <span class="fl fl-l">GenAwards · Timer Masak</span>
-                        </div>
-
-                        <div class="masak-timer-run-meta">
-                            <span class="masak-timer-status" :class="masakTimerWhistle ? 'is-whistle' : ''" aria-live="polite">
-                                <span class="masak-timer-status-dot" aria-hidden="true"></span>
-                                <span x-text="masakTimerWhistle ? 'Peluit berbunyi' : 'Timer berjalan'"></span>
-                            </span>
-                        </div>
-
-                        <div class="masak-timer-stage">
-                            <div class="masak-timer-digits" role="timer" x-text="masakTimerDisplay"></div>
-                            <div
-                                class="masak-timer-progress"
-                                role="progressbar"
-                                aria-label="Kemajuan siklus"
-                                aria-valuemin="0"
-                                aria-valuemax="100"
-                                :aria-valuenow="Math.round(masakTimerCyclePct)"
-                            >
-                                <span class="masak-timer-progress-fill" :style="'width:' + masakTimerCyclePct + '%'"></span>
-                            </div>
-                        </div>
-
-                        <div class="masak-timer-run-foot">
-                            <button type="button" class="masak-timer-stop" @click="stopMasakTimer()">
-                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                                    <rect x="7" y="7" width="10" height="10" rx="2" />
-                                </svg>
-                                <span>Selesai</span>
-                            </button>
-                        </div>
                     </div>
                 </div>
             </div>
@@ -6138,69 +4700,8 @@
                     copiedGroupName: "",
                     rundownBusyIndex: -1,
 
-                    // ===== Pembagian menu masak =====
-                    masak: {
-                        config: { aktif: false, judul: "Pembagian Menu Masak", diperbarui: 0 },
-                        menus: [], pemenang: [], undian: [], juri: [],
-                        live: { grup: "", status: "", menuId: "", menuNama: "", urutan: 0, mulai: 0, pembuka: "", diperbarui: 0 }
-                    },
-                    masakUnsubscribe: null,
-                    masakLiveUnsubscribe: null,
-                    showMasakPage: false,
-                    masakEdit: { aktif: false, judul: "", menus: [], pemenangText: "" },
-                    masakJuriEdit: {},
-                    masakEditUid: 0,
-                    masakLoading: false,
                     // Hasil kuis (Quizzly) untuk mengisi pemenang otomatis.
                     quizResult: { loading: false, error: "", item: null, mapped: [], unmatched: [], applied: "", note: "", noteKind: "ok", saving: false },
-                    masakSpinnerGroup: "",
-                    masakSpinning: false,
-                    masakSpinResult: null,
-                    masakSpinError: "",
-                    masakWheelRotation: 0,
-                    masakWheelTransition: 'transform 0.7s ease',
-                    _masakWheelRaf: null,
-                    masakRemote: false,
-                    masakRemoteGroup: "",
-                    masakRemoteMulai: 0,
-                    masakRemoteDone: false,
-                    _masakRemoteResultLive: null,
-                    _masakLiveMulai: 0,
-                    _masakLiveResult: null,
-                    _masakLiveLifecycleBound: false,
-                    _masakLiveWrite: null,
-                    masakLivePollTimer: null,
-                    _masakPollBusy: false,
-                    masakLiveSeen: false,
-                    // Identitas per tab untuk menandai perangkat pembuka spinner.
-                    masakLiveId: "live-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8),
-                    masakWheelColors: ["#2563eb", "#db2777", "#f59e0b", "#10b981", "#8b5cf6", "#ef4444", "#06b6d4", "#f97316", "#84cc16", "#eab308"],
-
-                    // ===== Timer masak (lokal, khusus layar proyektor) =====
-                    masakTimerOpen: false,
-                    masakTimerRunning: false,
-                    masakTimerMenit: 3,
-                    masakTimerDetik: 0,
-                    masakTimerDisplay: "3:00",
-                    masakTimerWhistle: false,
-                    masakTimerCyclePct: 0,
-                    masakTimerFullscreen: false,
-                    masakTimerFullscreenSupported: false,
-                    masakTimerPresets: [
-                        { label: "1:00", sec: 60, menit: 1, detik: 0 },
-                        { label: "2:00", sec: 120, menit: 2, detik: 0 },
-                        { label: "3:00", sec: 180, menit: 3, detik: 0 },
-                        { label: "5:00", sec: 300, menit: 5, detik: 0 },
-                    ],
-                    _masakTimerStart: 0,
-                    _masakTimerLimitSec: 0,
-                    _masakTimerInterval: null,
-                    _masakTimerAudioCtx: null,
-                    _masakTimerAudioBuffer: null,
-                    _masakTimerWhistleSrc: null,
-                    _masakTimerWhistleGain: null,
-                    _masakTimerWakeLock: null,
-
                     config: {
                         title: "Memuat Judul...",
                         subtitle: "Live System",
@@ -6294,27 +4795,6 @@
                         this.loadAnonCieCooldown();
                         this.loadAnonDraft();
                         this.loadKesanDraft();
-                        // Preferensi & dukungan layar penuh untuk Timer Masak.
-                        this._initMasakTimerPrefs();
-                        this.masakTimerFullscreenSupported = !!(typeof document !== "undefined" && (document.fullscreenEnabled || document.webkitFullscreenEnabled));
-                        try {
-                            document.addEventListener("fullscreenchange", () => {
-                                const el = this.$refs.masakTimerPage;
-                                this.masakTimerFullscreen = !!(document.fullscreenElement && el && document.fullscreenElement === el);
-                            });
-                            document.addEventListener("webkitfullscreenchange", () => {
-                                const el = this.$refs.masakTimerPage;
-                                this.masakTimerFullscreen = !!(document.webkitFullscreenElement && el && document.webkitFullscreenElement === el);
-                            });
-                        } catch (e) { /* diabaikan */ }
-                        try {
-                            document.addEventListener("visibilitychange", () => {
-                                if (document.visibilityState !== "visible" || !this.masakTimerRunning) return;
-                                // Segarkan tampilan & kunci layar begitu kembali dari tab lain/layar mati.
-                                this._tickMasakTimer();
-                                this._requestMasakTimerWakeLock();
-                            });
-                        } catch (e) { /* diabaikan */ }
                         // Gelang yang pernah dimasukkan langsung dipakai lagi
                         // supaya peserta tidak melihat layar masuk setiap membuka app.
                         try {
@@ -6326,11 +4806,6 @@
                         this.fetchData();
                         this.startVersionPolling();
                         this._setupInfo();
-                        this.startMasakListener();
-                        // Spinner tertinggal dari sesi sebelumnya dibersihkan, dan
-                        // status spinner disiarkan ulang saat halaman kembali aktif.
-                        this._bindMasakLiveLifecycle();
-                        this._clearStaleMasakLive();
                         this._startRundownClock();
                         // Pesan anonim memakai Firestore (bila aktif) hanya saat tabnya dibuka.
                         try { this.$watch("currentTab", (tab) => this._onTabChange(tab)); } catch (e) { /* diabaikan */ }
@@ -6513,11 +4988,6 @@
                         setIfChanged("skorGrupDetail", data.skorGrupDetail, {});
                         setIfChanged("skorGrupJuriMap", data.skorGrupJuriMap, {});
                         setIfChanged("skorGrupJuriDetail", data.skorGrupJuriDetail, {});
-                        if (data.masak !== undefined) setIfChanged("masak", data.masak, this.masak);
-                        if (!this.masakEdit.menus.length && ((this.masak.menus || []).length || (this.masak.pemenang || []).length)) {
-                            this._syncMasakEditFromServer(true);
-                        }
-
                         // Segarkan grup peserta dari data terbaru. Bila gelang yang
                         // tersimpan sudah tidak ada (mis. nomor dihapus), minta ulang.
                         if (this.myBand && !this.isAdmin && !this.isJuri && !this.isPanitia && this.config.bukaGelang) {
@@ -6587,8 +5057,7 @@
                                 this.showLogin = false;
                                 if (this.isAdmin) this.showPanelConfig = true;
                                 this._refreshInstantAdminToken();
-                                if (this.isAdmin) this._clearStaleMasakLive();
-                                localStorage.setItem("app_session_email", this.userEmail);
+                                                                localStorage.setItem("app_session_email", this.userEmail);
                                 localStorage.setItem("app_session_password", this.userPassword);
                                 this.passwordInput = "";
                                 this.fetchData();
@@ -6659,12 +5128,6 @@
 
                     async logout() {
                         if (await appDialog.confirm("Apakah Anda ingin logout?")) {
-                            if (this.masakSpinnerGroup) this._clearMasakLiveNow();
-                            if (this.masakRemote) this._hideRemoteMasak();
-                            this.showMasakPage = false;
-                            this.masakSpinnerGroup = '';
-                            this.masakSpinResult = null;
-                            this.masakSpinError = '';
                             this.isAdmin = false; this.isJuri = false; this.isPanitia = false; this.userRole = "";
                             this.editingRundownIndex = -1;
                             this.userEmail = ""; this.userPassword = "";
@@ -6821,8 +5284,7 @@
                             this.infoPopupOpen ||
                             this.bandManagePopup ||
                             this.adminMenuOpen ||
-                            this.showMasakPage ||
-                            this.selectedGroupDialogName ||
+                                                        this.selectedGroupDialogName ||
                             this.selectedAnonShare ||
                             this.showAnonSuccess ||
                             this.showKesanSuccess
@@ -6884,9 +5346,7 @@
                         if (this.instantOpen) { this.closeInstant(); return true; }
                         if (this.denahOpen) { this.closeDenah(); return true; }
                         if (this.infoPopupOpen) { this.closeInfoPopup(); return true; }
-                        if (this.masakTimerOpen) { this.closeMasakTimer(); return true; }
-                        if (this.showMasakPage) { this.closeMasakPage(); return true; }
-                        if (this.selectedGroupDialogName) {
+                                                                        if (this.selectedGroupDialogName) {
                             this.selectedGroupDialogName = "";
                             this.dialogView = "detail";
                             return true;
@@ -8144,12 +6604,6 @@
                         }, {});
                         const groupsArr = Object.keys(groupObj).map(key => ({ groupName: key, members: groupObj[key] }));
                         let visibleGroups = groupsArr;
-                        // Juri per menu: bila pemetaan sudah diisi, juri hanya melihat
-                        // grup-grup dari menu yang dipegangnya. Tanpa menu -> kosong.
-                        if (this.isJuri && (this.masak.juri || []).length) {
-                            const myMenuId = this.masakJuriMenuId;
-                            visibleGroups = groupsArr.filter(g => !!myMenuId && this.masakGroupMenuId(g.groupName) === myMenuId);
-                        }
                         visibleGroups.sort((a, b) => {
                             if (a.groupName === 'PANITIA') return 1;
                             if (b.groupName === 'PANITIA') return -1;
@@ -8161,19 +6615,8 @@
                         return visibleGroups;
                     },
 
-                    // Urutan tampilan daftar grup saat fitur pembagian menu aktif:
-                    // pemenang dulu (nomor kecil ke besar), lalu non-pemenang, PANITIA terakhir.
                     get displayGroups() {
-                        const groups = this.filteredGroups;
-                        if (!this.masak || !this.masak.menus || !this.masak.menus.length) return groups;
-                        const winners = new Set((this.masak.pemenang || []).map(p => p.grup));
-                        const rank = (g) => g.groupName === 'PANITIA' ? 3 : (winners.has(g.groupName) ? 0 : 1);
-                        return groups.slice().sort((a, b) => {
-                            const ra = rank(a), rb = rank(b);
-                            if (ra !== rb) return ra - rb;
-                            return this._numGroup(a.groupName) - this._numGroup(b.groupName) ||
-                                a.groupName.localeCompare(b.groupName, undefined, { numeric: true });
-                        });
+                        return this.filteredGroups;
                     },
 
                     _numGroup(name) {
@@ -8186,188 +6629,12 @@
                         return m && m.length ? parseInt(m[m.length - 1], 10) : 999999;
                     },
 
-                    // ===== Getter pembagian menu =====
-                    get masakPemenangDone() {
-                        return (this.masak.pemenang || []).filter(p => !!p.menuId).length;
-                    },
-                    get masakNonPemenangGroups() {
-                        const winners = new Set((this.masak.pemenang || []).map(p => p.grup));
-                        const groups = [...new Set(this.participants
-                            .filter(p => p.group && p.group !== 'PANITIA')
-                            .map(p => p.group))];
-                        return groups.filter(g => !winners.has(g)).sort((a, b) => this._numGroup(a) - this._numGroup(b));
-                    },
-                    get masakTotalGroups() {
-                        return new Set(this.participants
-                            .filter(p => p.group && p.group !== 'PANITIA')
-                            .map(p => p.group)).size;
-                    },
-                    get masakAssignedCount() {
-                        return (this.masak.pemenang || []).filter(p => !!p.menuId).length +
-                            (this.masak.undian || []).filter(u => !!u.menuId).length;
-                    },
-                    get masakPhase() {
-                        if (!this.masak.menus || !this.masak.menus.length) return 'setup';
-                        if ((this.masak.pemenang || []).some(p => !p.menuId)) return 'pemenang';
-                        return 'undian';
-                    },
-                    get masakPhaseLabel() {
-                        if (this.masakPhase === 'setup') return 'Belum diatur';
-                        if (this.masakPhase === 'pemenang') return 'Pemenang memilih';
-                        const left = this.masakNonPemenangGroups.filter(g => !this.masakUndianFor(g));
-                        return left.length ? 'Spinner' : 'Selesai';
-                    },
-                    get masakEditCapacity() {
-                        return (this.masakEdit.menus || []).reduce((sum, m) => sum + (parseInt(m.kuota, 10) || 0), 0);
-                    },
-                    get masakEditCapacityGap() {
-                        return Math.max(0, this.masakTotalGroups - this.masakEditCapacity);
-                    },
-                    // ===== Juri per menu =====
-                    get masakJuriMenuId() {
-                        if (!this.userEmail) return '';
-                        const email = this.userEmail.toString().trim().toLowerCase();
-                        const found = (this.masak.juri || []).find(j => j.email.toString().trim().toLowerCase() === email);
-                        return found ? found.menuId : '';
-                    },
-                    get masakJuriMenu() {
-                        return this.masakJuriMenuId ? this.masakMenuById(this.masakJuriMenuId) : null;
-                    },
-                    get daftarJuriAkun() {
-                        const list = (this.daftarAkun || []).filter(a => a.role === 'juri' && a.email);
-                        // Pastikan juri yang sudah dipetakan tetap muncul walau daftar akun belum termuat.
-                        (this.masak.juri || []).forEach(j => {
-                            if (!list.some(a => a.email && a.email.toString().trim().toLowerCase() === j.email.toString().trim().toLowerCase())) {
-                                list.push({ email: j.email, nama: j.nama || j.email, role: 'juri' });
-                            }
-                        });
-                        return list.sort((a, b) => (a.nama || a.email).localeCompare(b.nama || b.email, undefined, { numeric: true }));
-                    },
-                    masakJuriEmailFor(menuId) {
-                        const found = (this.masak.juri || []).find(j => j.menuId === menuId);
-                        return found ? found.email : '';
-                    },
-                    masakJuriTaken(email, menuId) {
-                        if (!email) return false;
-                        const key = email.toString().trim().toLowerCase();
-                        return (this.masak.juri || []).some(j =>
-                            j.menuId !== menuId && j.email.toString().trim().toLowerCase() === key);
-                    },
-                    get masakJuriAssignedCount() {
-                        return (this.masak.juri || []).length;
-                    },
-                    get masakJuriMissingMenus() {
-                        if (!(this.masak.juri || []).length) return [];
-                        return (this.masak.menus || []).filter(m => !this.masakJuriEmailFor(m.id)).map(m => m.nama);
-                    },
-                    masakGroupMenuId(name) {
-                        const menu = this.masakGroupMenu(name);
-                        return menu ? menu.id : '';
-                    },
-                    // Juri boleh menilai bila belum ada pemetaan (perilaku lama),
-                    // atau grup tersebut berada di menu yang dipegangnya. Admin selalu boleh.
+                    // Juri boleh menilai semua grup; admin selalu boleh.
                     juriCanScore(name) {
                         if (!name || name === 'PANITIA') return false;
                         if (this.isAdmin) return true;
-                        if (!this.isJuri) return false;
-                        if (!(this.masak.juri || []).length) return true;
-                        const myMenuId = this.masakJuriMenuId;
-                        return !!myMenuId && this.masakGroupMenuId(name) === myMenuId;
+                        return this.isJuri;
                     },
-                    get masakJuriProgress() {
-                        const myMenuId = this.masakJuriMenuId;
-                        if (!myMenuId) return { done: 0, total: 0 };
-                        const groups = this.masakGroupNamesForMenu(myMenuId);
-                        const email = (this.userEmail || '').toString().trim().toLowerCase();
-                        const done = groups.filter(g =>
-                            (this.skorGrupJuriMap[g] || []).some(e => e.toString().trim().toLowerCase() === email)).length;
-                        return { done, total: groups.length };
-                    },
-                    masakGroupNamesForMenu(menuId) {
-                        if (!menuId) return [];
-                        const names = [...new Set(this.participants
-                            .filter(p => p.group && p.group !== 'PANITIA')
-                            .map(p => p.group))];
-                        return names
-                            .filter(g => this.masakGroupMenuId(g) === menuId)
-                            .sort((a, b) => this._numGroup(a) - this._numGroup(b));
-                    },
-                    // Peringkat 1-3 di dalam satu menu (hanya grup yang sudah dinilai).
-                    masakMenuPodium(menuId) {
-                        if (!menuId) return [];
-                        const scored = this.masakGroupNamesForMenu(menuId)
-                            .filter(g => this.skorGrup[g])
-                            .map(g => ({ name: g, skor: parseFloat(this.skorGrup[g]) || 0 }))
-                            .sort((a, b) => (b.skor - a.skor) || (this._numGroup(a.name) - this._numGroup(b.name)));
-                        return scored.slice(0, 3).map((g, i) => ({ name: g.name, skor: g.skor, rank: i + 1 }));
-                    },
-                    masakMenuWinner(menuId) {
-                        return this.masakMenuPodium(menuId)[0] || null;
-                    },
-                    masakIsMenuWinner(name) {
-                        if (!(this.config.showJuri || this.isAdmin || this.isJuri)) return false;
-                        if (!this.isAdmin && !this.isJuri && !(this.masak.config && this.masak.config.aktif)) return false;
-                        const menu = this.masakGroupMenu(name);
-                        if (!menu) return false;
-                        const top = this.masakMenuWinner(menu.id);
-                        return !!top && top.name === name;
-                    },
-                    get masakHasPodium() {
-                        return (this.masak.menus || []).some(m => this.masakMenuPodium(m.id).length > 0);
-                    },
-                    // Susunan podium 2-1-3 agar juara di tengah dan lebih tinggi.
-                    masakPodiumSlots(menuId) {
-                        const podium = this.masakMenuPodium(menuId);
-                        if (!podium.length) return [];
-                        const heights = { 1: 92, 2: 64, 3: 48 };
-                        const colors = {
-                            1: 'linear-gradient(180deg,#FFE55C,#E6B800)',
-                            2: 'linear-gradient(180deg,#EDEDED,#BDBDBD)',
-                            3: 'linear-gradient(180deg,#E0A060,#A05A1F)'
-                        };
-                        return [2, 1, 3].map(rank => {
-                            const row = podium.find(p => p.rank === rank);
-                            if (!row) return null;
-                            return { rank, name: row.name, skor: row.skor, height: heights[rank], color: colors[rank] };
-                        }).filter(Boolean);
-                    },
-                    get masakWheelMenus() {
-                        return this.masak.menus || [];
-                    },
-                    get masakWheelAvailable() {
-                        return (this.masak.menus || []).some(m => this.masakUsed(m.id) < m.kuota);
-                    },
-                    get masakWheelStyle() {
-                        const menus = this.masak.menus || [];
-                        if (!menus.length) return 'background:#1a1919;';
-                        const seg = 360 / menus.length;
-                        const stops = menus.map((menu, i) => {
-                            const color = this.masakUsed(menu.id) >= menu.kuota ? '#262424' : this.masakWheelColor(i);
-                            return color + ' ' + (i * seg) + 'deg ' + ((i + 1) * seg) + 'deg';
-                        });
-                        // Mulai dari jam 3 (kanan) agar segmen sejajar dengan pin kanan.
-                        return 'background: conic-gradient(from 90deg,' + stops.join(',') + ');';
-                    },
-
-                    masakWheelColor(i) {
-                        return this.masakWheelColors[i % this.masakWheelColors.length];
-                    },
-                    masakWheelLabelAngle(i) {
-                        const n = Math.max(1, (this.masak.menus || []).length);
-                        return (i + 0.5) * (360 / n);
-                    },
-                    // Label ikut berputar bersama roda dan memanjang dari dekat
-                    // pusat ke tepi. Ukuran huruf menyesuaikan panjang nama agar
-                    // teks tampil penuh tanpa terpotong elipsis.
-                    masakWheelLabelStyle(i) {
-                        const menus = this.masak.menus || [];
-                        const menu = menus[i] || {};
-                        const len = String(menu.nama || '').trim().length;
-                        let fs = len <= 9 ? 15 : len <= 13 ? 14 : len <= 18 ? 13 : len <= 26 ? 12 : 11;
-                        if (menus.length >= 10) fs = Math.max(10, fs - 1);
-                        return 'font-size:' + fs + 'px;';
-                    },
-
                     groupRank(name) {
                         if (name === 'PANITIA') return 0;
                         if (!(this.config.showJuri || this.isAdmin || this.isJuri)) return 0;
@@ -8869,79 +7136,6 @@
                         }
                     },
 
-                    // Listener realtime khusus node pembagian menu.
-                    startMasakListener() {
-                        if (typeof DB === "undefined") return;
-                        if (!this.masakUnsubscribe && DB.watchMasak) {
-                            this.masakUnsubscribe = DB.watchMasak((masak) => {
-                                if (!masak) return;
-                                try {
-                                    if (JSON.stringify(this.masak) === JSON.stringify(masak)) return;
-                                } catch (e) { /* lanjut */ }
-                                this.masak = masak;
-                                // Jalur cadangan: Live ikut terbaca lewat listener Masak,
-                                // jadi spinner tetap sampai walau listener Live gagal.
-                                this._applyMasakLive(masak.live);
-                            });
-                        }
-                        // Node Live punya listener sendiri agar overlay spinner selalu
-                        // diterima semua perangkat (papan, peserta, juri).
-                        if (!this.masakLiveUnsubscribe && DB.watchMasakLive) {
-                            this.masakLiveUnsubscribe = DB.watchMasakLive((live) => {
-                                this._applyMasakLive(live);
-                            });
-                        }
-                        this._startMasakLiveWatchdog();
-                    },
-
-                    // Pengawas status Live: polling ringan + cek ulang saat tab kembali
-                    // aktif. Ini yang menyelamatkan papan bila koneksi realtime sempat
-                    // putus atau listener tidak terpasang (mis. file lama tercache).
-                    _startMasakLiveWatchdog() {
-                        if (this.masakLivePollTimer) return;
-                        // 10 detik: status live sudah punya listener realtime,
-                        // polling hanya jaring pengaman. Dulu 2 detik sehingga
-                        // admin/juri terus-menerus meminta data tanpa perlu.
-                        this.masakLivePollTimer = setInterval(() => {
-                            if (typeof document !== "undefined" && document.visibilityState === "hidden") return;
-                            this._pollMasakLive();
-                        }, 10000);
-                        const wake = () => { this._pollMasakLive(true); };
-                        if (typeof window !== "undefined") {
-                            window.addEventListener("focus", wake);
-                            window.addEventListener("online", wake);
-                            window.addEventListener("pageshow", wake);
-                        }
-                        if (typeof document !== "undefined") {
-                            document.addEventListener("visibilitychange", () => {
-                                if (document.visibilityState === "visible") wake();
-                            });
-                        }
-                    },
-                    async _pollMasakLive(force = false) {
-                        if (this._masakPollBusy) return;
-                        if (!force && typeof document !== "undefined" && document.visibilityState === "hidden") return;
-                        if (!force && !this.isAdmin && !this.isJuri && !this.showMasakPage && !this.masakRemote) return;
-                        if (typeof DB === "undefined") return;
-                        this._masakPollBusy = true;
-                        const timeout = (p, ms) => Promise.race([
-                            p,
-                            new Promise(resolve => setTimeout(() => resolve(null), ms))
-                        ]);
-                        try {
-                            let live = null;
-                            // REST dulu: tidak bergantung pada koneksi realtime SDK.
-                            if (typeof DB.getMasakLiveHttp === "function") {
-                                live = await timeout(DB.getMasakLiveHttp(), 2500);
-                            }
-                            if (!live && typeof DB.getMasakLive === "function") {
-                                live = await timeout(DB.getMasakLive(), 2500);
-                            }
-                            if (live) this._applyMasakLive(live);
-                        } catch (e) { /* abaikan */ }
-                        finally { this._masakPollBusy = false; }
-                    },
-
                     _scheduleRefreshRetry(delay = 10000) {
                         if (this.retryTimer) return;
                         this.retryTimer = setTimeout(() => {
@@ -8960,8 +7154,7 @@
                         if (this.editAkunIdx >= 0) return true;
                         if (this.showLogin) return true;
                         if (this.selectedGroupDialogName) return true;
-                        if (this.showMasakPage || this.masakSpinning || this.masakRemote) return true;
-                        const el = typeof document !== "undefined" ? document.activeElement : null;
+                                                const el = typeof document !== "undefined" ? document.activeElement : null;
                         if (el && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)) return true;
                         return false;
                     },
@@ -9139,747 +7332,29 @@
 
                     openGroupDialog(groupName) { this.selectedGroupDialogName = groupName; },
 
-                    // Klik kartu grup: pemenang membuka detail biasa; grup non-pemenang
-                    // saat fase undian langsung membuka halaman spinner penuh.
+                    // Klik kartu grup: tamu tanpa gelang diminta gelang dulu, lalu detail grup dibuka.
                     handleGroupCardClick(name) {
                         // Tamu tanpa gelang: klik grup meminta nomor gelang dulu.
                         if (this._needsBand()) {
                             this.promptBand("group:" + name);
                             return;
                         }
-                        const configured = (this.masak.menus || []).length > 0;
-                        const active = !!(this.masak && this.masak.config && this.masak.config.aktif);
-                        if (this.isAdmin && name !== 'PANITIA' && configured && !this.masakIsPemenang(name)) {
-                            if (!active) {
-                                appDialog.alert('Fitur Pembagian Menu masih nonaktif. Buka tab Settings, nyalakan "Aktifkan Fitur", lalu simpan.');
-                            } else if (this.masakPhase !== 'undian') {
-                                appDialog.alert('Spinner belum bisa dibuka. Masih ada pemenang yang belum memilih menu (' + this.masakPemenangDone + '/' + (this.masak.pemenang || []).length + ').');
-                            } else {
-                                this.openMasakGroup(name);
-                                return;
-                            }
-                        }
                         this.openGroupDialog(name);
                     },
                     // Apakah grup ini adalah grup peserta yang sedang login (gelang).
-                    masakIsMyGroup(name) {
-                        return !!(name && this.myBand && this.myBand.group === name);
-                    },
-                    // Tombol pilihan menu muncul di popup grup untuk admin dan
-                    // anggota grup pemenang itu sendiri, selama belum ada yang memilih.
-                    masakPickVisible(name) {
-                        if (!name || !(this.masak && this.masak.config && this.masak.config.aktif)) return false;
-                        if (!(this.masak.menus || []).length || !this.masakIsPemenang(name) || this.masakGroupMenu(name)) return false;
-                        if (this.isAdmin) return true;
-                        return this.masakIsMyGroup(name);
-                    },
-
-                    // ========== PEMBAGIAN MENU MASAK ==========
-                    masakMenuById(id) {
-                        return (this.masak.menus || []).find(m => m.id === id) || null;
-                    },
-                    masakMenuName(id) {
-                        const menu = this.masakMenuById(id);
-                        return menu ? menu.nama : "";
-                    },
-                    masakUsed(menuId) {
-                        if (!menuId) return 0;
-                        return (this.masak.pemenang || []).filter(p => p.menuId === menuId).length +
-                            (this.masak.undian || []).filter(u => u.menuId === menuId).length;
-                    },
-                    masakPemenangFor(name) {
-                        return (this.masak.pemenang || []).find(p => p.grup === name) || null;
-                    },
-                    masakUndianFor(name) {
-                        return (this.masak.undian || []).find(u => u.grup === name) || null;
-                    },
-                    masakIsPemenang(name) {
-                        return !!this.masakPemenangFor(name);
-                    },
-                    masakGroupMenu(name) {
-                        const pemenang = this.masakPemenangFor(name);
-                        if (pemenang && pemenang.menuId) return this.masakMenuById(pemenang.menuId);
-                        const undian = this.masakUndianFor(name);
-                        if (undian && undian.menuId) return this.masakMenuById(undian.menuId);
-                        return null;
-                    },
-                    // Badge nama menu di kartu grup, hanya saat fitur aktif.
-                    masakCardMenu(name) {
-                        if (!(this.masak.config && this.masak.config.aktif)) return null;
-                        return this.masakGroupMenu(name);
-                    },
-                    masakBadgeCount(name) {
-                        return (this.masakIsPemenang(name) ? 1 : 0) + (this.masakCardMenu(name) ? 1 : 0) + (this.masakIsMenuWinner(name) ? 1 : 0);
-                    },
-                    // Untuk peserta: menu hanya tampil bila fitur sudah diaktifkan admin.
-                    masakPublicMenu(name) {
-                        if (!this.isAdmin && !(this.masak.config && this.masak.config.aktif)) return null;
-                        return this.masakGroupMenu(name);
-                    },
-
-                    // ===== Sinkronisasi spinner ke semua perangkat =====
-                    // Semua penulisan node Live diantrikan agar urutannya pasti
-                    // (mis. siaran hasil tidak pernah mendahului siaran spinning,
-                    // dan tutup spinner selalu menjadi operasi terakhir).
-                    _queueMasakLiveWrite(fn) {
-                        const prev = this._masakLiveWrite || Promise.resolve();
-                        const next = prev.catch(() => {}).then(() => {
-                            try {
-                                const r = fn();
-                                return r && typeof r.then === "function" ? r : Promise.resolve(r);
-                            } catch (e) { return null; }
-                        });
-                        this._masakLiveWrite = next.catch(() => {});
-                        return next;
-                    },
-                    // Tutup spinner seketika: hanya dipanggil saat admin menutup
-                    // spinner, membatalkan undian, atau halaman admin ditinggalkan.
-                    _clearMasakLiveNow() {
-                        this._masakLiveResult = null;
-                        this._masakLiveMulai = 0;
-                        try { sessionStorage.removeItem("pat_masak_live_v1"); } catch (e) { /* diabaikan */ }
-                        const email = this.userEmail, pass = this.userPassword, id = this.masakLiveId;
-                        this._queueMasakLiveWrite(() => DB.clearMasakLive(email, pass, id));
-                    },
-                    // Siarkan state spinner yang sedang dibuka admin. Tidak ada
-                    // timer tutup otomatis: spinner bertahan selama admin
-                    // membiarkannya terbuka, lalu hilang saat admin menutupnya.
-                    _broadcastMasakLiveState() {
-                        if (!this.isAdmin || !this.masakSpinnerGroup) return;
-                        const group = this.masakSpinnerGroup;
-                        const result = this._masakLiveResult || this.masakSpinResult;
-                        const base = { grup: group, pembuka: this.masakLiveId };
-                        let payload;
-                        if (result) {
-                            payload = Object.assign({}, base, {
-                                status: 'result',
-                                menuId: result.menuId || '',
-                                menuNama: result.menuNama || '',
-                                urutan: result.urutan || 0,
-                                mulai: this._masakLiveMulai || 0
-                            });
-                        } else if (this.masakSpinning) {
-                            if (!this._masakLiveMulai) this._masakLiveMulai = Date.now();
-                            payload = Object.assign({}, base, { status: 'spinning', mulai: this._masakLiveMulai });
-                        } else {
-                            payload = Object.assign({}, base, { status: 'open', mulai: 0 });
-                        }
-                        try { sessionStorage.setItem("pat_masak_live_v1", this.masakLiveId); } catch (e) { /* diabaikan */ }
-                        const email = this.userEmail, pass = this.userPassword;
-                        this._queueMasakLiveWrite(() => DB.setMasakLive(payload, email, pass));
-                    },
-                    // Sisa sesi spinner dari tab ini sebelum halaman dimuat ulang:
-                    // bersihkan agar peserta/layar tidak tertahan di overlay lama.
-                    _clearStaleMasakLive() {
-                        let pending = '';
-                        try { pending = sessionStorage.getItem("pat_masak_live_v1") || ""; } catch (e) { /* diabaikan */ }
-                        if (!pending) return;
-                        try { sessionStorage.removeItem("pat_masak_live_v1"); } catch (e) { /* diabaikan */ }
-                        if (!this.isAdmin || !this.userEmail || !this.userPassword) return;
-                        try {
-                            Promise.resolve(DB.clearMasakLive(this.userEmail, this.userPassword, pending)).catch(() => {});
-                        } catch (e) { /* abaikan */ }
-                    },
-                    _bindMasakLiveLifecycle() {
-                        if (this._masakLiveLifecycleBound || typeof window === "undefined") return;
-                        this._masakLiveLifecycleBound = true;
-                        window.addEventListener("pagehide", (ev) => {
-                            if (!this.masakSpinnerGroup) return;
-                            // Masuk bfcache bukan berarti spinner ditutup; status dipertahankan.
-                            if (ev && ev.persisted) return;
-                            try { DB.clearMasakLiveOnUnload(); } catch (e) { /* diabaikan */ }
-                        });
-                        window.addEventListener("pageshow", (ev) => {
-                            if (ev && ev.persisted && this.masakSpinnerGroup) this._broadcastMasakLiveState();
-                        });
-                        document.addEventListener("visibilitychange", () => {
-                            if (document.visibilityState === "visible" && this.masakSpinnerGroup) {
-                                this._broadcastMasakLiveState();
-                            }
-                        });
-                    },
-                    // Dipanggil setiap node Masak berubah. Perangkat selain pembuka spinner
-                    // (papan proyektor, HP peserta) menampilkan overlay spinner yang sama,
-                    // dan tetap terbuka selama admin membiarkan spinner-nya terbuka.
-                    _applyMasakLive(live) {
-                        live = live || {};
-                        const grup = (live.grup || '').trim();
-                        if (grup) this.masakLiveSeen = true;
-                        if (grup && live.pembuka && live.pembuka === this.masakLiveId) return;
-                        if (!grup) {
-                            if (this.masakRemote) this._hideRemoteMasak();
-                            return;
-                        }
-                        // Jangan ganggu admin yang sedang memegang spinner sendiri.
-                        if (this.masakSpinnerGroup) return;
-
-                        const status = live.status || 'open';
-                        const mulai = Number(live.mulai) || 0;
-                        if (this.masakRemote && (this.masakRemoteGroup !== grup ||
-                            (mulai && this.masakRemoteMulai && mulai !== this.masakRemoteMulai))) {
-                            this._hideRemoteMasak();
-                        }
-                        if (!this.masakRemote) this._showRemoteMasak(grup);
-
-                        if (status === 'open') {
-                            // Admin masih di layar spinner (belum memutar / batal):
-                            // tampilkan roda kosong, hentikan animasi yang tersisa.
-                            this._cancelMasakWheelRaf();
-                            this.masakSpinning = false;
-                            this.masakRemoteDone = false;
-                            this.masakRemoteMulai = 0;
-                            this._masakRemoteResultLive = null;
-                            this.masakSpinResult = null;
-                            this.masakWheelTransition = 'none';
-                            this.masakWheelRotation = 0;
-                            return;
-                        }
-
-                        if (status === 'result' && live.menuId) {
-                            const result = {
-                                menuId: live.menuId,
-                                menuNama: live.menuNama || this.masakMenuName(live.menuId),
-                                urutan: live.urutan || 0
-                            };
-                            this._masakRemoteResultLive = result;
-                            // Bila perangkat ini tidak sedang memutar animasi (baru
-                            // bergabung, reconnect, atau admin membuka hasil undian
-                            // lama), langsung tampilkan hasil yang sama seperti admin
-                            // tanpa menunggu animasi.
-                            if (!this._masakWheelRaf) {
-                                this._showRemoteMasakResult(result, mulai || live.diperbarui || Date.now());
-                            }
-                            return;
-                        }
-
-                        // status 'spinning' (atau 'result' tanpa menuId): putar roda.
-                        if (mulai && this.masakRemoteMulai !== mulai) {
-                            this.masakRemoteMulai = mulai;
-                            this._runRemoteMasakSpin(mulai);
-                        } else if (!mulai && !this._masakWheelRaf && !this.masakSpinResult && !this.masakRemoteDone) {
-                            const m = live.diperbarui || Date.now();
-                            this.masakRemoteMulai = m;
-                            this._runRemoteMasakSpin(m);
-                        }
-                    },
-                    _alignRemoteMasakWheel(menuId) {
-                        const menus = this.masak.menus || [];
-                        const n = Math.max(1, menus.length);
-                        const seg = 360 / n;
-                        const idx = menus.findIndex(m => m.id === menuId);
-                        if (idx >= 0) this.masakWheelRotation = ((-(idx * seg + seg / 2)) % 360 + 360) % 360;
-                    },
-                    // Langsung tampilkan hasil undian (tanpa animasi) supaya sama
-                    // dengan layar admin. Spinner tetap terbuka sampai admin menutup.
-                    _showRemoteMasakResult(result, mulai) {
-                        this._cancelMasakWheelRaf();
-                        this.masakSpinning = false;
-                        this.masakWheelTransition = 'none';
-                        this._alignRemoteMasakWheel(result.menuId);
-                        this.masakSpinResult = result;
-                        this.masakRemoteDone = true;
-                        this._masakRemoteResultLive = result;
-                        if (mulai && !this.masakRemoteMulai) this.masakRemoteMulai = mulai;
-                    },
-                    _showRemoteMasak(grup) {
-                        this._cancelMasakWheelRaf();
-                        this.masakRemote = true;
-                        this.masakRemoteGroup = grup;
-                        this.masakRemoteMulai = 0;
-                        this.masakRemoteDone = false;
-                        this.masakSpinning = false;
-                        this.masakSpinResult = null;
-                        this.masakSpinError = '';
-                        this._masakRemoteResultLive = null;
-                        this.masakWheelTransition = 'none';
-                        this.masakWheelRotation = 0;
-                    },
-                    _hideRemoteMasak() {
-                        this._cancelMasakWheelRaf();
-                        this.masakRemote = false;
-                        this.masakRemoteGroup = '';
-                        this.masakRemoteMulai = 0;
-                        this.masakRemoteDone = false;
-                        this.masakSpinning = false;
-                        this.masakSpinResult = null;
-                        this.masakSpinError = '';
-                        this._masakRemoteResultLive = null;
-                    },
-                    // Animasi roda di perangkat penonton: hasilnya mengikuti menu yang
-                    // ditentukan server, jadi semua perangkat berhenti di menu yang sama.
-                    _runRemoteMasakSpin(mulai) {
-                        this._cancelMasakWheelRaf();
-                        const menus = this.masak.menus || [];
-                        const n = Math.max(1, menus.length);
-                        const seg = 360 / n;
-                        const base = Number(this.masakWheelRotation) || 0;
-                        const fastDur = 4000;
-                        const brakeDur = 1000;
-                        const fastSpeed = 450;
-                        const startedAt = performance.now();
-                        let brake = null;
-
-                        this.masakSpinning = true;
-                        this.masakSpinResult = null;
-                        this.masakRemoteDone = false;
-                        this._masakRemoteResultLive = null;
-                        this.masakWheelTransition = 'none';
-
-                        const finish = () => {
-                            this._masakWheelRaf = null;
-                            this.masakSpinResult = this._masakRemoteResultLive || { menuId: '', menuNama: '', urutan: 0 };
-                            this.masakSpinning = false;
-                            this.masakRemoteDone = true;
-                        };
-
-                        const tick = (now) => {
-                            if (!this.masakRemote || this.masakRemoteMulai !== mulai) return;
-                            const elapsed = now - startedAt;
-                            if (!brake) {
-                                const liveResult = this._masakRemoteResultLive;
-                                if (elapsed < fastDur || !liveResult) {
-                                    this.masakWheelRotation = base + fastSpeed * (elapsed / 1000);
-                                    this._masakWheelRaf = requestAnimationFrame(tick);
-                                    return;
-                                }
-                                const idx = menus.findIndex(m => m.id === liveResult.menuId);
-                                if (idx < 0) {
-                                    // Data roda belum sinkron: jangan mendarat di segmen
-                                    // sembarang (bisa jadi menu penuh), cukup tampilkan hasil.
-                                    finish();
-                                    return;
-                                }
-                                const angle0 = base + fastSpeed * (elapsed / 1000);
-                                const desired = ((-(idx * seg + seg / 2)) % 360 + 360) % 360;
-                                let distance = ((desired - angle0) % 360 + 360) % 360;
-                                while (distance < 200) distance += 360;
-                                brake = {
-                                    angle0,
-                                    distance,
-                                    m0: (fastSpeed * (brakeDur / 1000)) / distance,
-                                    startedAt: now
-                                };
-                            }
-                            const p = Math.min(1, (now - brake.startedAt) / brakeDur);
-                            const e = brake.m0 * (p * p * p - 2 * p * p + p) + (-2 * p * p * p + 3 * p * p);
-                            this.masakWheelRotation = brake.angle0 + brake.distance * e;
-                            if (p < 1) {
-                                this._masakWheelRaf = requestAnimationFrame(tick);
-                                return;
-                            }
-                            this.masakWheelRotation = brake.angle0 + brake.distance;
-                            finish();
-                        };
-                        this._masakWheelRaf = requestAnimationFrame(tick);
-                    },
-                    masakPapanSlots(menuId) {
-                        const menu = this.masakMenuById(menuId);
-                        if (!menu) return [];
-                        const filled = [];
-                        (this.masak.pemenang || []).forEach(p => {
-                            if (p.menuId === menuId) filled.push({ grup: p.grup, winner: true });
-                        });
-                        (this.masak.undian || []).forEach(u => {
-                            if (u.menuId === menuId) filled.push({ grup: u.grup, winner: false });
-                        });
-                        filled.sort((a, b) => (a.winner === b.winner)
-                            ? this._numGroup(a.grup) - this._numGroup(b.grup)
-                            : (a.winner ? -1 : 1));
-                        const slots = [];
-                        for (let i = 0; i < menu.kuota; i++) {
-                            const f = filled[i];
-                            if (f) {
-                                slots.push({ key: 'f-' + f.grup, num: String(i + 1), label: f.grup + (f.winner ? ' (P)' : ''), filled: true, winner: !!f.winner });
-                            } else {
-                                slots.push({ key: 'e-' + i, num: String(i + 1), label: 'Kosong', filled: false, winner: false });
-                            }
-                        }
-                        return slots;
-                    },
-
-                    // ========== TIMER MASAK (PROYEKTOR) ==========
-                    get masakTimerTotalSec() {
-                        const m = Math.max(0, Math.min(99, Math.floor(Number(this.masakTimerMenit) || 0)));
-                        const s = Math.max(0, Math.min(59, Math.floor(Number(this.masakTimerDetik) || 0)));
-                        return m * 60 + s;
-                    },
-                    get masakTimerPreview() {
-                        return this._formatMasakTimer(this.masakTimerTotalSec, true);
-                    },
-                    get masakTimerLimitLabel() {
-                        const sec = this._masakTimerLimitSec || this.masakTimerTotalSec || 0;
-                        return this._formatMasakTimer(sec, true);
-                    },
-                    // pad = true -> "mm:ss" (kartu pengaturan); false -> "m:ss" (angka berjalan).
-                    _formatMasakTimer(sec, pad = false) {
-                        const s = Math.max(0, Math.floor(Number(sec) || 0));
-                        const m = Math.floor(s / 60);
-                        const r = s % 60;
-                        const mm = (pad && m < 10) ? '0' + m : String(m);
-                        return mm + ':' + String(r).padStart(2, '0');
-                    },
-                    _initMasakTimerPrefs() {
-                        let menit = 3;
-                        let detik = 0;
-                        try {
-                            const sm = localStorage.getItem("pat_timer_menit");
-                            const sd = localStorage.getItem("pat_timer_detik");
-                            if (sm !== null) menit = this.normalizeMasakTimerInput(sm, 99, true);
-                            if (sd !== null) detik = this.normalizeMasakTimerInput(sd, 59, true);
-                        } catch (e) { /* penyimpanan diblokir: pakai bawaan 3:00 */ }
-                        this.masakTimerMenit = menit;
-                        this.masakTimerDetik = detik;
-                        this.masakTimerDisplay = this._formatMasakTimer(menit * 60 + detik);
-                    },
-                    normalizeMasakTimerInput(value, max, force = false) {
-                        const raw = (value === null || typeof value === "undefined") ? "" : String(value).trim();
-                        if (raw === "") return force ? 0 : "";
-                        const n = Math.floor(Number(raw));
-                        if (!Number.isFinite(n)) return force ? 0 : "";
-                        return Math.min(Math.max(n, 0), max);
-                    },
-                    applyMasakTimerPreset(p) {
-                        if (this.masakTimerRunning || !p) return;
-                        this.masakTimerMenit = Math.max(0, Math.min(99, Math.floor(Number(p.menit) || 0)));
-                        this.masakTimerDetik = Math.max(0, Math.min(59, Math.floor(Number(p.detik) || 0)));
-                        this.masakTimerDisplay = this._formatMasakTimer(this.masakTimerTotalSec);
-                    },
-                    openMasakTimer() {
-                        if (!this.isAdmin || this.masakRemote) return;
-                        this.stopMasakTimer();
-                        this.masakTimerOpen = true;
-                        this.masakTimerDisplay = this._formatMasakTimer(this.masakTimerTotalSec);
-                        this.$nextTick(() => {
-                            try {
-                                if (this.$refs.masakTimerPage) this.$refs.masakTimerPage.scrollTop = 0;
-                            } catch (e) { /* diabaikan */ }
-                        });
-                    },
-                    closeMasakTimer() {
-                        this.stopMasakTimer();
-                        this._exitMasakTimerFullscreen();
-                        this.masakTimerOpen = false;
-                    },
-                    async toggleMasakTimerFullscreen() {
-                        const el = (this.$refs && this.$refs.masakTimerPage) || document.querySelector(".masak-timer");
-                        if (!el) return;
-                        try {
-                            if (document.fullscreenElement || document.webkitFullscreenElement) {
-                                this._exitMasakTimerFullscreen();
-                                return;
-                            }
-                            const req = el.requestFullscreen || el.webkitRequestFullscreen;
-                            if (!req) return;
-                            const res = req.call(el);
-                            if (res && typeof res.then === "function") await res;
-                            this.masakTimerFullscreen = true;
-                        } catch (e) { /* ditolak browser: biarkan jendela biasa */ }
-                    },
-                    _exitMasakTimerFullscreen() {
-                        try {
-                            if (typeof document !== "undefined" && document.fullscreenElement) {
-                                const p = document.exitFullscreen && document.exitFullscreen();
-                                if (p && typeof p.catch === "function") p.catch(() => {});
-                            } else if (typeof document !== "undefined" && document.webkitFullscreenElement) {
-                                if (document.webkitExitFullscreen) document.webkitExitFullscreen();
-                            }
-                        } catch (e) { /* diabaikan */ }
-                        this.masakTimerFullscreen = false;
-                    },
-                    startMasakTimer() {
-                        if (this.masakTimerRunning) return;
-                        const menit = Math.max(0, Math.min(99, Math.floor(Number(this.masakTimerMenit) || 0)));
-                        const detik = Math.max(0, Math.min(59, Math.floor(Number(this.masakTimerDetik) || 0)));
-                        const limitSec = menit * 60 + detik;
-                        if (limitSec <= 0) return;
-                        this.masakTimerMenit = menit;
-                        this.masakTimerDetik = detik;
-                        try {
-                            localStorage.setItem("pat_timer_menit", String(menit));
-                            localStorage.setItem("pat_timer_detik", String(detik));
-                        } catch (e) { /* penyimpanan penuh/diblokir: abaikan */ }
-                        // Audio disiapkan di dalam gestur klik Mulai supaya tidak diblokir browser.
-                        try { this._ensureMasakTimerAudio(); } catch (e) { /* audio opsional */ }
-                        this._stopMasakTimerInterval();
-                        this._masakTimerLimitSec = limitSec;
-                        this._masakTimerStart = performance.now();
-                        this.masakTimerRunning = true;
-                        this.masakTimerWhistle = false;
-                        this.masakTimerCyclePct = 0;
-                        this.masakTimerDisplay = this._formatMasakTimer(1);
-                        this._requestMasakTimerWakeLock();
-                        this._masakTimerInterval = setInterval(() => this._tickMasakTimer(), 80);
-                        this._tickMasakTimer();
-                    },
-                    stopMasakTimer() {
-                        const hadLimit = this._masakTimerLimitSec || this.masakTimerTotalSec || 0;
-                        this.masakTimerRunning = false;
-                        this._stopMasakTimerInterval();
-                        this._stopMasakTimerWhistle();
-                        this._releaseMasakTimerWakeLock();
-                        this.masakTimerWhistle = false;
-                        this.masakTimerCyclePct = 0;
-                        this._masakTimerStart = 0;
-                        this._masakTimerLimitSec = 0;
-                        this.masakTimerDisplay = this._formatMasakTimer(hadLimit);
-                    },
-                    _stopMasakTimerInterval() {
-                        if (this._masakTimerInterval) {
-                            clearInterval(this._masakTimerInterval);
-                            this._masakTimerInterval = null;
-                        }
-                    },
-                    _tickMasakTimer() {
-                        if (!this.masakTimerRunning) return;
-                        const limitSec = this._masakTimerLimitSec;
-                        const cycleMs = limitSec * 1000;
-                        if (!(cycleMs > 0)) { this.stopMasakTimer(); return; }
-                        const elapsed = Math.max(0, performance.now() - this._masakTimerStart);
-                        const displaySec = (Math.floor(elapsed / 1000) % limitSec) + 1;
-                        this.masakTimerDisplay = this._formatMasakTimer(displaySec);
-                        this.masakTimerCyclePct = Math.min(100, Math.max(0, ((elapsed % cycleMs) / cycleMs) * 100));
-                        const whistle = this._masakTimerWhistleAt(elapsed, cycleMs);
-                        if (whistle) {
-                            if (!this.masakTimerWhistle) this.masakTimerWhistle = true;
-                            this._playMasakTimerWhistle();
-                        } else if (this.masakTimerWhistle) {
-                            this.masakTimerWhistle = false;
-                            this._stopMasakTimerWhistle();
-                        }
-                    },
-                    // Jendela peluit 3 detik: 2 detik sebelum pergantian siklus + 1 detik sesudahnya.
-                    // Untuk batas L detik: elapsed di [k*L*1000 - 2000, k*L*1000 + 1000), k >= 1.
-                    _masakTimerWhistleAt(elapsedMs, cycleMs) {
-                        if (!(cycleMs > 0) || !(elapsedMs >= 0)) return false;
-                        const e = Number(elapsedMs);
-                        const k = Math.floor(e / cycleMs);
-                        // Ekor jendela setelah batas siklus ke-k (1 detik pertama siklus baru).
-                        if (k >= 1 && e < k * cycleMs + 1000) return true;
-                        // Awal jendela 2 detik sebelum batas siklus berikutnya (k + 1).
-                        const nextBoundary = (k + 1) * cycleMs;
-                        return e >= nextBoundary - 2000;
-                    },
-                    _ensureMasakTimerAudio() {
-                        const Ctx = typeof window !== "undefined" && (window.AudioContext || window.webkitAudioContext);
-                        if (!Ctx) return false;
-                        if (!this._masakTimerAudioCtx) {
-                            this._masakTimerAudioCtx = new Ctx();
-                        }
-                        const ctx = this._masakTimerAudioCtx;
-                        if (!this._masakTimerAudioBuffer) {
-                            this._masakTimerAudioBuffer = this._buildMasakTimerWhistleBuffer(ctx);
-                        }
-                        if (ctx.state === "suspended" && typeof ctx.resume === "function") {
-                            try {
-                                const p = ctx.resume();
-                                if (p && typeof p.catch === "function") p.catch(() => {});
-                            } catch (e) { /* diabaikan */ }
-                        }
-                        return true;
-                    },
-                    // Peluit wasit 3 detik: carrier ~2850 Hz dengan trill 38 Hz + harmonik + noise,
-                    // dinormalisasi ke puncak 0.85 lalu diputar pada gain 0.55.
-                    _buildMasakTimerWhistleBuffer(ctx) {
-                        const sr = ctx.sampleRate || 44100;
-                        const durationSec = 3;
-                        const frames = Math.max(1, Math.floor(sr * durationSec));
-                        const buffer = ctx.createBuffer(1, frames, sr);
-                        const data = buffer.getChannelData(0);
-                        let phase = 0;
-                        let seed = 0x1a2b3c4d;
-                        let peak = 0;
-                        for (let i = 0; i < frames; i++) {
-                            const t = i / sr;
-                            const trill = 0.5 + 0.5 * Math.sin(2 * Math.PI * 38 * t);
-                            const freq = 2850 + 95 * trill;
-                            phase += (2 * Math.PI * freq) / sr;
-                            const carrier = Math.sin(phase) + 0.34 * Math.sin(2 * phase) + 0.15 * Math.sin(3 * phase);
-                            seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
-                            const noise = (seed / 4294967296) * 2 - 1;
-                            const flutter = 0.8 + 0.2 * Math.sin(2 * Math.PI * 38 * t + 0.6);
-                            const attack = 0.012;
-                            const release = 0.035;
-                            let env = 1;
-                            if (t < attack) env = t / attack;
-                            const remain = durationSec - t;
-                            if (remain < release) env = Math.max(0, remain / release);
-                            const sample = (0.74 * carrier + 0.11 * noise) * flutter * env;
-                            data[i] = sample;
-                            const abs = Math.abs(sample);
-                            if (abs > peak) peak = abs;
-                        }
-                        if (peak > 0) {
-                            const scale = 0.85 / peak;
-                            for (let i = 0; i < frames; i++) data[i] *= scale;
-                        }
-                        return buffer;
-                    },
-                    _playMasakTimerWhistle() {
-                        const ctx = this._masakTimerAudioCtx;
-                        if (!ctx) return;
-                        if (this._masakTimerWhistleSrc) return;
-                        if (ctx.state === "suspended" && typeof ctx.resume === "function") {
-                            try {
-                                const p = ctx.resume();
-                                if (p && typeof p.catch === "function") p.catch(() => {});
-                            } catch (e) { /* diabaikan */ }
-                        }
-                        if (!this._masakTimerAudioBuffer) {
-                            try { this._masakTimerAudioBuffer = this._buildMasakTimerWhistleBuffer(ctx); } catch (e) { return; }
-                        }
-                        try {
-                            const src = ctx.createBufferSource();
-                            src.buffer = this._masakTimerAudioBuffer;
-                            src.loop = true; // jaga suara tetap tersambung sampai jendela peluit ditutup fade
-                            const gain = ctx.createGain();
-                            const now = ctx.currentTime;
-                            gain.gain.setValueAtTime(0.0001, now);
-                            gain.gain.linearRampToValueAtTime(0.55, now + 0.03);
-                            src.connect(gain);
-                            gain.connect(ctx.destination);
-                            src.start();
-                            this._masakTimerWhistleSrc = src;
-                            this._masakTimerWhistleGain = gain;
-                        } catch (e) {
-                            this._masakTimerWhistleSrc = null;
-                            this._masakTimerWhistleGain = null;
-                        }
-                    },
-                    _stopMasakTimerWhistle() {
-                        const src = this._masakTimerWhistleSrc;
-                        const gain = this._masakTimerWhistleGain;
-                        this._masakTimerWhistleSrc = null;
-                        this._masakTimerWhistleGain = null;
-                        if (!src) return;
-                        const ctx = this._masakTimerAudioCtx;
-                        try {
-                            if (ctx && gain) {
-                                const now = ctx.currentTime;
-                                try { gain.gain.cancelScheduledValues(now); } catch (e) {}
-                                try { gain.gain.setValueAtTime(0.55, now); } catch (e) {}
-                                try { gain.gain.linearRampToValueAtTime(0.0001, now + 0.03); } catch (e) {}
-                                try { src.stop(now + 0.035); } catch (e) { try { src.stop(); } catch (e2) {} }
-                            } else {
-                                try { src.stop(); } catch (e) {}
-                            }
-                        } catch (e) { /* diabaikan */ }
-                        try {
-                            src.onended = () => {
-                                try { src.disconnect(); } catch (e) {}
-                                try { if (gain) gain.disconnect(); } catch (e) {}
-                            };
-                        } catch (e) { /* diabaikan */ }
-                    },
-                    async _requestMasakTimerWakeLock() {
-                        try {
-                            if (typeof navigator === "undefined" || !navigator.wakeLock || typeof navigator.wakeLock.request !== "function") return;
-                            if (this._masakTimerWakeLock) return;
-                            const lock = await navigator.wakeLock.request("screen");
-                            if (!this.masakTimerRunning) {
-                                try { lock.release(); } catch (e) { /* diabaikan */ }
-                                return;
-                            }
-                            this._masakTimerWakeLock = lock;
-                            try {
-                                lock.addEventListener("release", () => {
-                                    if (this._masakTimerWakeLock === lock) this._masakTimerWakeLock = null;
-                                });
-                            } catch (e) { /* diabaikan */ }
-                        } catch (e) { /* tidak didukung/ditolak: abaikan */ }
-                    },
-                    _releaseMasakTimerWakeLock() {
-                        const lock = this._masakTimerWakeLock;
-                        this._masakTimerWakeLock = null;
-                        if (!lock) return;
-                        try {
-                            const p = lock.release();
-                            if (p && typeof p.catch === "function") p.catch(() => {});
-                        } catch (e) { /* diabaikan */ }
-                    },
-
-                    openMasakPage() {
-                        if (!this.isAdmin) return;
-                        if (this.masakTimerOpen) this.closeMasakTimer();
-                        this.showMasakPage = true;
-                        this.masakSpinnerGroup = '';
-                        this.masakSpinResult = null;
-                        this.masakSpinError = '';
-                        this._masakLiveResult = null;
-                        this._masakLiveMulai = 0;
-                        this._syncMasakEditFromServer(true);
-                        // Papan yang baru dibuka saat spinner sudah berjalan langsung ikut.
-                        this._pollMasakLive(true);
-                        // Sekalian pastikan pemenang kuis sudah terisi.
-                        this.fetchQuizResult();
-                    },
                     openSettingsTab() {
                         // Simpan tab asal supaya tombol kembali mengarah ke sana.
                         if (this.currentTab !== 'setting') {
                             this.settingsReturnTab = this.currentTab || 'grup';
                         }
                         this.currentTab = 'setting';
-                        this._syncMasakEditFromServer(true);
-                        // Hasil kuis terbaru dicek di latar belakang (tidak memblokir UI).
+                                                // Hasil kuis terbaru dicek di latar belakang (tidak memblokir UI).
                         this.fetchQuizResult();
                     },
                     closeSettingsTab() {
                         // Back dari Pengaturan selalu kembali ke halaman Info.
                         this.currentTab = "grup";
                         this.infoView = "main";
-                    },
-                    closeMasakPage() {
-                        if (this.masakSpinning && !this.masakRemote) return;
-                        if (this.masakTimerOpen) this.closeMasakTimer();
-                        const wasRemote = this.masakRemote;
-                        if (this.masakSpinnerGroup) {
-                            // Spinner admin ditutup: semua perangkat langsung ikut tutup.
-                            this._clearMasakLiveNow();
-                        } else if (wasRemote && this.isAdmin) {
-                            // Admin menutup overlay spinner milik perangkat lain (pemulihan).
-                            const email = this.userEmail, pass = this.userPassword;
-                            this._queueMasakLiveWrite(() => DB.clearMasakLive(email, pass, ""));
-                        }
-                        if (wasRemote) this._hideRemoteMasak();
-                        this.showMasakPage = false;
-                        this.masakSpinnerGroup = '';
-                        this.masakSpinResult = null;
-                        this.masakSpinError = '';
-                        this._masakLiveResult = null;
-                        this._masakLiveMulai = 0;
-                    },
-                    openMasakSettings() {
-                        this.showMasakPage = false;
-                        this.masakSpinnerGroup = '';
-                        this.openSettingsTab();
-                        setTimeout(() => {
-                            const el = document.querySelector('.masak-settings-block');
-                            if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                        }, 180);
-                    },
-                    _syncMasakEditFromServer(force = false) {
-                        const el = typeof document !== 'undefined' ? document.activeElement : null;
-                        if (!force && el && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) && el.closest('.masak-settings-block')) return;
-                        this.masakEdit = {
-                            aktif: !!(this.masak.config && this.masak.config.aktif),
-                            judul: (this.masak.config && this.masak.config.judul) || '',
-                            menus: (this.masak.menus || []).map(m => ({
-                                uid: ++this.masakEditUid,
-                                key: m.key,
-                                id: m.id,
-                                nama: m.nama,
-                                kuota: m.kuota
-                            })),
-                            pemenangText: (this.masak.pemenang || []).map(p => this._numGroup(p.grup)).filter(n => n !== 999999).join(', ')
-                        };
-                        const juriEdit = {};
-                        (this.masak.juri || []).forEach(j => { juriEdit[j.menuId] = j.email; });
-                        this.masakJuriEdit = juriEdit;
-                    },
-                    addMasakMenuRow() {
-                        this.masakEdit.menus.push({ uid: ++this.masakEditUid, key: '', id: '', nama: '', kuota: 6 });
-                    },
-                    removeMasakMenuRow(idx) {
-                        this.masakEdit.menus.splice(idx, 1);
                     },
                     // Hasil podium yang dikirim app Kuis lewat postMessage.
                     // Hanya admin yang menyimpan; peserta cukup mengabaikan.
@@ -9916,8 +7391,9 @@
                         this.quizResult.mapped = mapped.sort((a, b) => this._numGroup(a) - this._numGroup(b));
                         this.quizResult.unmatched = unmatched;
                         this.quizResult.error = "";
-                        this.quizResult.applied = "";
-                        await this._autoApplyQuizResult(true);
+                        this.quizResult.applied = liveKey;
+                        this.quizResult.note = mapped.length ? ("Juara kuis: " + mapped.map(g => "Grup " + this._numGroup(g)).join(", ") + ".") : "";
+                        this.quizResult.noteKind = "ok";
                     },
                     // ===== Pemenang dari app Kuis (Quizzly) =====
                     // Hasil dibaca dari API riwayat kuis; app Kuis tidak diubah.
@@ -9929,8 +7405,7 @@
                         const item = this.quizResult.item;
                         return item ? item.id + "|" + (item.playedAt || "") : "";
                     },
-                    // Baris podium untuk kartu di tab Kuis: nama juara, grup,
-                    // skor, dan menu yang sudah dipilih grup tersebut.
+                    // Baris podium untuk kartu di tab Kuis: juara, grup, dan skor.
                     get quizPodiumRows() {
                         const item = this.quizResult.item;
                         if (!item) return [];
@@ -9945,8 +7420,7 @@
                                 const name = String(w.name);
                                 const num = this._numGroup(name);
                                 const groupName = num !== 999999 ? ("Grup " + num) : "";
-                                const menu = groupName ? this.masakGroupMenu(groupName) : null;
-                                const score = Number(w.score) || 0;
+                                                                const score = Number(w.score) || 0;
                                 const scoreText = score ? score.toLocaleString("id-ID") : "";
                                 // Bila nama sudah persis nama grup, jangan diulang;
                                 // cukup tampilkan skornya.
@@ -9960,9 +7434,7 @@
                                     score,
                                     groupName,
                                     subline,
-                                    menuNama: menu ? menu.nama : "",
-                                    isWinner: groupName ? this.masakIsPemenang(groupName) : false
-                                };
+                                                                    };
                             });
                     },
                     _quizTime(iso) {
@@ -10018,12 +7490,9 @@
                             this.quizResult.item = item;
                             this.quizResult.mapped = mapped.sort((a, b) => this._numGroup(a) - this._numGroup(b));
                             this.quizResult.unmatched = unmatched;
-                            const key = item.id + "|" + (item.playedAt || "");
-                            let applied = "";
-                            try { applied = localStorage.getItem("masak_quiz_applied_v1") || ""; } catch (e) { applied = ""; }
-                            this.quizResult.applied = applied === key ? key : "";
-                            // Langsung simpan sebagai pemenang; tanpa konfirmasi.
-                            await this._autoApplyQuizResult(manual);
+                            this.quizResult.applied = "";
+                            this.quizResult.note = mapped.length ? ("Juara kuis: " + mapped.map(g => "Grup " + this._numGroup(g)).join(", ") + ".") : "";
+                            this.quizResult.noteKind = "ok";
                         } catch (e) {
                             const aborted = e && e.name === "AbortError";
                             this.quizResult.error = aborted
@@ -10053,392 +7522,6 @@
                             document.addEventListener("visibilitychange", () => {
                                 if (document.visibilityState === "visible") wake();
                             });
-                        }
-                    },
-                    // Simpan otomatis: tanpa konfirmasi. Hanya berjalan bila
-                    // hasil kuis baru, grupnya dikenali, dan pembagian belum mulai.
-                    async _autoApplyQuizResult(force = false) {
-                        if (!this.isAdmin) return;
-                        // Satu penyimpanan dalam satu waktu; cegah dobel saat
-                        // pesan/polling datang bersamaan.
-                        if (this._quizApplyBusy) return;
-                        // Jangan menimpa saat admin sedang mengetik di pengaturan.
-                        const active = typeof document !== "undefined" ? document.activeElement : null;
-                        if (active && active.closest && active.closest(".masak-settings-block")) return;
-                        const item = this.quizResult.item;
-                        const mapped = this.quizResult.mapped || [];
-                        if (!item || !mapped.length) return;
-                        // Hasil lama (bukan dari acara ini) tidak disimpan sendiri;
-                        // admin masih bisa memakainya lewat "Ambil hasil".
-                        const played = new Date(item.playedAt || 0).getTime();
-                        if (!force && played && Date.now() - played > 6 * 60 * 60 * 1000) {
-                            this.quizResult.note = "Hasil kuis terakhir sudah lama (" + this._quizTime(item.playedAt) + "). Tekan \"Ambil hasil\" kalau tetap mau dipakai.";
-                            this.quizResult.noteKind = "warn";
-                            return;
-                        }
-                        const key = this._quizResultKey();
-                        if (this.quizResult.applied === key) {
-                            this.quizResult.note = "Sudah tersimpan otomatis.";
-                            this.quizResult.noteKind = "ok";
-                            return;
-                        }
-                        if (this.masakAssignedCount > 0) {
-                            this.quizResult.note = 'Pembagian menu sudah berjalan. Klik "Reset Pembagian" dulu agar hasil kuis bisa dipakai.';
-                            this.quizResult.noteKind = "warn";
-                            return;
-                        }
-                        if (!this.masakEdit.menus.length) {
-                            this.quizResult.note = "Isi daftar menu dulu; pemenang akan tersimpan otomatis setelahnya.";
-                            this.quizResult.noteKind = "warn";
-                            return;
-                        }
-                        const currentNames = (this.masak.pemenang || []).map(p => p.grup).slice().sort().join(",");
-                        const nextNames = mapped.slice().sort().join(",");
-                        if (currentNames === nextNames) {
-                            this._markQuizApplied(key);
-                            this.quizResult.note = "Sudah tersimpan otomatis.";
-                            this.quizResult.noteKind = "ok";
-                            return;
-                        }
-                        const numbers = mapped.map(g => this._numGroup(g)).filter(n => n !== 999999).join(", ");
-                        this._quizApplyBusy = true;
-                        this.quizResult.saving = true;
-                        this.quizResult.note = "";
-                        this.masakEdit.pemenangText = numbers;
-                        let result = null;
-                        try {
-                            result = await this.saveMasakSetupAction(true);
-                        } finally {
-                            this._quizApplyBusy = false;
-                            this.quizResult.saving = false;
-                        }
-                        if (result && result.status === "success") {
-                            this._markQuizApplied(key);
-                            this.quizResult.noteKind = "ok";
-                            this.quizResult.note = "Tersimpan otomatis: " + mapped.map(g => "Grup " + this._numGroup(g)).join(", ") + ".";
-                        } else {
-                            this.quizResult.noteKind = "warn";
-                            this.quizResult.note = (result && result.message) ? result.message : "Gagal menyimpan pemenang otomatis.";
-                        }
-                    },
-                    _markQuizApplied(key) {
-                        try { localStorage.setItem("masak_quiz_applied_v1", key); } catch (e) { /* abaikan */ }
-                        this.quizResult.applied = key;
-                    },
-                    async saveMasakSetupAction(silent = false) {
-                        if (!this.masakEdit.menus.length) { appDialog.alert('Minimal satu menu harus diisi.'); return; }
-                        const payload = {
-                            aktif: this.masakEdit.aktif,
-                            judul: this.masakEdit.judul,
-                            menus: this.masakEdit.menus.map(m => ({
-                                key: m.key,
-                                nama: m.nama,
-                                kuota: parseInt(m.kuota, 10) || 1
-                            })),
-                            pemenang: this.masakEdit.pemenangText
-                        };
-                        this.masakLoading = true;
-                        try {
-                            const result = await DB.saveMasakSetup(payload, this.userEmail, this.userPassword);
-                            if (result.status === 'success') {
-                                if (result.data) this.masak = result.data;
-                                this._syncMasakEditFromServer(true);
-                                if (!silent) appDialog.alert(result.message);
-                            } else if (!silent) {
-                                appDialog.alert(result.message);
-                            }
-                            return result;
-                        } catch (e) {
-                            if (!silent) appDialog.alert('Gagal menyimpan pengaturan menu.');
-                            return { status: 'error', message: 'Gagal menyimpan pengaturan menu.' };
-                        } finally {
-                            this.masakLoading = false;
-                        }
-                    },
-                    async saveMasakJuriAction() {
-                        if (!this.isAdmin) return;
-                        const mapping = {};
-                        for (const m of this.masakEdit.menus) {
-                            if (m.id && this.masakJuriEdit[m.id]) mapping[m.id] = this.masakJuriEdit[m.id];
-                        }
-                        this.masakLoading = true;
-                        try {
-                            const result = await DB.saveMasakJuri(mapping, this.userEmail, this.userPassword);
-                            if (result.status === 'success') {
-                                if (result.data) this.masak = result.data;
-                                const juriEdit = {};
-                                (this.masak.juri || []).forEach(j => { juriEdit[j.menuId] = j.email; });
-                                this.masakJuriEdit = juriEdit;
-                                appDialog.alert(result.message);
-                            } else {
-                                appDialog.alert(result.message);
-                            }
-                        } catch (e) {
-                            appDialog.alert('Gagal menyimpan juri per menu.');
-                        } finally {
-                            this.masakLoading = false;
-                        }
-                    },
-                    async resetMasakAction(mode = 'assign') {
-                        const msg = mode === 'all'
-                            ? 'Hapus daftar pemenang dan semua pembagian menu?'
-                            : 'Kosongkan pilihan menu pemenang dan semua hasil undian?';
-                        if (!await appDialog.confirm(msg)) return;
-                        const hasScores = Object.keys(this.skorGrup || {}).length > 0;
-                        let clearScores = false;
-                        if (hasScores) {
-                            clearScores = await appDialog.confirm('Hapus juga nilai juri yang sudah masuk? Tekan OK untuk menghapus nilai, Batal untuk menyimpannya.');
-                        }
-                        this.masakLoading = true;
-                        try {
-                            const result = await DB.resetMasak(mode, this.userEmail, this.userPassword, clearScores);
-                            if (result.status === 'success') {
-                                await this.fetchData();
-                                this._syncMasakEditFromServer(true);
-                                appDialog.alert(result.message);
-                            } else {
-                                appDialog.alert(result.message);
-                            }
-                        } catch (e) {
-                            appDialog.alert('Gagal mereset pembagian menu.');
-                        } finally {
-                            this.masakLoading = false;
-                        }
-                    },
-                    openMasakGroup(name) {
-                        if (!this.isAdmin || name === 'PANITIA') return;
-                        if (this.masakPhase !== 'undian') {
-                            appDialog.alert(this.masakPhase === 'setup'
-                                ? 'Menu belum diatur admin.'
-                                : 'Masih ada pemenang yang belum memilih menu (' + this.masakPemenangDone + '/' + this.masak.pemenang.length + ').');
-                            return;
-                        }
-                        this.showMasakPage = true;
-                        this.masakSpinnerGroup = name;
-                        this.masakWheelTransition = 'none';
-                        this._cancelMasakWheelRaf();
-                        this.masakSpinning = false;
-                        this.masakSpinError = '';
-                        this._masakLiveResult = null;
-                        this._masakLiveMulai = 0;
-                        const undian = this.masakUndianFor(name);
-                        if (undian) {
-                            // Roda langsung menunjuk menu hasil undian yang sudah tersimpan.
-                            const n = Math.max(1, (this.masak.menus || []).length);
-                            const seg = 360 / n;
-                            const idx = Math.max(0, (this.masak.menus || []).findIndex(m => m.id === undian.menuId));
-                            this.masakWheelRotation = ((-(idx * seg + seg / 2)) % 360 + 360) % 360;
-                            this.masakSpinResult = {
-                                menuId: undian.menuId,
-                                menuNama: this.masakMenuName(undian.menuId),
-                                urutan: undian.urutan
-                            };
-                            this._masakLiveResult = Object.assign({}, this.masakSpinResult);
-                            // Peserta & layar langsung melihat hasil yang sama, tetap
-                            // terbuka selama admin membiarkan spinner ini terbuka.
-                            this._broadcastMasakLiveState();
-                            return;
-                        }
-                        this.masakWheelRotation = 0;
-                        this.masakSpinResult = null;
-                        // Siarkan ke semua perangkat: spinner grup ini sedang dibuka.
-                        this._broadcastMasakLiveState();
-                    },
-                    async chooseMasakMenu(groupName, menu) {
-                        if (!groupName || !menu) return;
-                        if (!this.masakIsPemenang(groupName)) { appDialog.alert('Grup ini bukan pemenang.'); return; }
-                        if (this.masakUsed(menu.id) >= menu.kuota) { appDialog.alert('Menu ini sudah penuh.'); return; }
-                        if (this.masakGroupMenu(groupName)) { appDialog.alert('Grup ini sudah memilih menu.'); return; }
-                        const viaAdmin = this.isAdmin;
-                        const band = !viaAdmin && this.myBand
-                            ? { color: this.myBand.color, num: this.myBand.num }
-                            : null;
-                        if (!viaAdmin && !(band && this.masakIsMyGroup(groupName))) {
-                            appDialog.alert('Hanya anggota grup pemenang ini yang bisa memilih menu.');
-                            return;
-                        }
-                        if (!await appDialog.confirm('Pilih "' + menu.nama + '" untuk ' + groupName + '?\nPilihan pertama langsung final untuk seluruh grup dan tidak bisa diganti.')) return;
-                        this.masakLoading = true;
-                        try {
-                            const result = viaAdmin
-                                ? await DB.assignMasakPemenang(groupName, menu.id, this.userEmail, this.userPassword)
-                                : await DB.assignMasakPemenangByBand(groupName, menu.id, band.color, band.num);
-                            await this.fetchData();
-                            if (result.status === 'success') {
-                                this.showToast(result.message || 'Pilihan menu tersimpan.');
-                            } else {
-                                appDialog.alert(result.message);
-                            }
-                        } catch (e) {
-                            appDialog.alert('Gagal menyimpan pilihan menu.');
-                        } finally {
-                            this.masakLoading = false;
-                        }
-                    },
-                    _cancelMasakWheelRaf() {
-                        if (this._masakWheelRaf) {
-                            cancelAnimationFrame(this._masakWheelRaf);
-                            this._masakWheelRaf = null;
-                        }
-                    },
-                    async runMasakSpin() {
-                        if (this.masakSpinning || !this.masakSpinnerGroup || this.masakSpinResult) return;
-                        if (!this.masakWheelAvailable) {
-                            this.masakSpinError = 'Semua menu sudah penuh. Tidak ada menu yang bisa diundi.';
-                            return;
-                        }
-                        const group = this.masakSpinnerGroup;
-                        const menus = this.masak.menus || [];
-                        const n = Math.max(1, menus.length);
-                        const seg = 360 / n;
-
-                        this.masakSpinError = '';
-                        this._masakLiveResult = null;
-                        this.masakLoading = true;
-                        this.masakSpinning = true;
-                        this.masakWheelTransition = 'none';
-                        this._cancelMasakWheelRaf();
-
-                        // Siarkan status spinning ke papan & HP peserta.
-                        const liveMulai = Date.now();
-                        this._masakLiveMulai = liveMulai;
-                        this._broadcastMasakLiveState();
-
-                        // Satu loop requestAnimationFrame: fase cepat linear 4 detik,
-                        // lalu fase melambat 1 detik memakai kurva Hermite. Kecepatan
-                        // awal kurva dibuat sama persis dengan kecepatan fase cepat dan
-                        // berakhir di 0, jadi tidak ada hentakan saat pergantian fase.
-                        const base = Number(this.masakWheelRotation) || 0;
-                        const fastDur = 4000;
-                        const brakeDur = 1000;
-                        const fastSpeed = 450; // derajat/detik -> 5 putaran dalam 4 detik
-                        const startedAt = performance.now();
-
-                        let serverResult = null;
-                        let serverDone = false;
-                        let brake = null;
-
-                        const spinPromise = DB.spinMasak(group, this.userEmail, this.userPassword)
-                            .then(res => {
-                                serverResult = res;
-                                if (res && res.status === 'success') {
-                                    // Bagikan hasil segera supaya perangkat lain bisa
-                                    // menyiapkan roda mendarat di menu yang sama.
-                                    this._masakLiveResult = {
-                                        menuId: res.menuId,
-                                        menuNama: res.menuNama,
-                                        urutan: res.urutan
-                                    };
-                                    this._broadcastMasakLiveState();
-                                }
-                            })
-                            .catch(() => { serverResult = { status: 'error', message: 'Gagal mengundi menu. Periksa koneksi.' }; })
-                            .finally(() => { serverDone = true; });
-
-                        await new Promise((resolve) => {
-                            const tick = (now) => {
-                                const elapsed = now - startedAt;
-                                if (!brake) {
-                                    if (elapsed < fastDur || !serverDone) {
-                                        this.masakWheelRotation = base + fastSpeed * (elapsed / 1000);
-                                        this._masakWheelRaf = requestAnimationFrame(tick);
-                                        return;
-                                    }
-                                    if (!serverResult || serverResult.status !== 'success') {
-                                        this._masakWheelRaf = null;
-                                        this.masakSpinning = false;
-                                        this.masakLoading = false;
-                                        this.masakSpinError = (serverResult && serverResult.message) || 'Gagal mengundi menu.';
-                                        // Kembali ke status terbuka: peserta tetap di spinner,
-                                        // tidak ditutup paksa hanya karena undian gagal.
-                                        this._masakLiveResult = null;
-                                        this._masakLiveMulai = 0;
-                                        this.masakWheelRotation = 0;
-                                        this.masakWheelTransition = 'none';
-                                        this._broadcastMasakLiveState();
-                                        resolve();
-                                        return;
-                                    }
-                                    // Sudut saat ini (akhir fase cepat) dan sudut tujuan agar
-                                    // pointer berhenti di tengah segmen menu hasil undian.
-                                    const angle0 = base + fastSpeed * (elapsed / 1000);
-                                    const idx = menus.findIndex(m => m.id === serverResult.menuId);
-                                    if (idx < 0) {
-                                        // Jangan pernah mendarat di segmen lain (bisa jadi menu penuh).
-                                        this._masakWheelRaf = null;
-                                        this.masakSpinning = false;
-                                        this.masakLoading = false;
-                                        this.masakSpinError = 'Data menu belum sinkron. Muat ulang lalu coba lagi.';
-                                        this._masakLiveResult = null;
-                                        this._masakLiveMulai = 0;
-                                        this.masakWheelRotation = 0;
-                                        this.masakWheelTransition = 'none';
-                                        this._broadcastMasakLiveState();
-                                        resolve();
-                                        return;
-                                    }
-                                    const desired = ((-(idx * seg + seg / 2)) % 360 + 360) % 360;
-                                    let distance = ((desired - angle0) % 360 + 360) % 360;
-                                    while (distance < 200) distance += 360;
-                                    brake = {
-                                        angle0,
-                                        distance,
-                                        // kemiringan awal kurva = kecepatan fase cepat
-                                        m0: (fastSpeed * (brakeDur / 1000)) / distance,
-                                        startedAt: now
-                                    };
-                                }
-                                const p = Math.min(1, (now - brake.startedAt) / brakeDur);
-                                const e = brake.m0 * (p * p * p - 2 * p * p + p) + (-2 * p * p * p + 3 * p * p);
-                                this.masakWheelRotation = brake.angle0 + brake.distance * e;
-                                if (p < 1) {
-                                    this._masakWheelRaf = requestAnimationFrame(tick);
-                                    return;
-                                }
-                                this.masakWheelRotation = brake.angle0 + brake.distance;
-                                this._masakWheelRaf = null;
-                                this.masakSpinResult = serverResult;
-                                this.masakSpinning = false;
-                                this.masakLoading = false;
-                                resolve();
-                            };
-                            this._masakWheelRaf = requestAnimationFrame(tick);
-                        });
-
-                        await spinPromise;
-                        try { await this.fetchData(); } catch (e) { /* abaikan */ }
-                        // Hasil tetap tayang (di admin maupun perangkat lain) selama
-                        // spinner dibiarkan terbuka; tidak ada timer tutup otomatis.
-                        if (this.masakSpinnerGroup === group) {
-                            if (this.masakSpinResult && !this._masakLiveResult) {
-                                this._masakLiveResult = {
-                                    menuId: this.masakSpinResult.menuId,
-                                    menuNama: this.masakSpinResult.menuNama,
-                                    urutan: this.masakSpinResult.urutan
-                                };
-                            }
-                            this._broadcastMasakLiveState();
-                        }
-                    },
-                    async undoMasakGroupAction(name) {
-                        if (!await appDialog.confirm('Batalkan hasil undian ' + name + '?')) return;
-                        this.masakLoading = true;
-                        try {
-                            const result = await DB.undoMasakUndian(name, this.userEmail, this.userPassword);
-                            if (result.status === 'success') {
-                                await this.fetchData();
-                                this._clearMasakLiveNow();
-                                if (this.masakSpinnerGroup === name) {
-                                    this.masakSpinnerGroup = '';
-                                    this.masakSpinResult = null;
-                                }
-                            } else {
-                                appDialog.alert(result.message);
-                            }
-                        } catch (e) {
-                            appDialog.alert('Gagal membatalkan undian.');
-                        } finally {
-                            this.masakLoading = false;
                         }
                     },
                     _setFirstTab() {
@@ -10773,8 +7856,7 @@
                         if (open === "instan") this.openInstant();
                         else if (open === "denah") this.openDenah();
                         else if (open === "pengumuman") this.openInfoPopup();
-                        else if (open === "proyektor" && this.isAdmin) this.openMasakPage();
-                        else if (open === "tambah-gelang" || open === "kurang-gelang") {
+                                                else if (open === "tambah-gelang" || open === "kurang-gelang") {
                             if (this.isAdmin || this.isPanitia) {
                                 toInfoMain();
                                 this.openBandManagePopup(open === "kurang-gelang" ? "kurang" : "tambah");
