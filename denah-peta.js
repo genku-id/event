@@ -8,180 +8,6 @@
 (function () {
   "use strict";
 
-  var ZONES = {
-    "pendopo": {
-      title: "Pendopo Utama",
-      kicker: "AREA INTI ACARA",
-      category: "Area Utama",
-      color: "#F2C97E",
-      bg: "rgba(196,138,44,.16)",
-      tags: ["utama"],
-      desc: "Aula utama pelaksanaan kegiatan. Terletak di pusat denah dengan Panggung di sisi utara dan pintu masuk utama dari arah Teras Registrasi di sisi selatan.",
-      specs: [
-        { label: "Posisi", val: "Tengah Kompleks" },
-        { label: "Sisi Utara", val: "Panggung, Ruang VIP & R. Tidur Putri" },
-        { label: "Sisi Selatan", val: "Teras (Tempat Registrasi)" },
-        { label: "Barat / Timur", val: "Jalan Akses / Parkir Putri" }
-      ]
-    },
-    "panggung": {
-      title: "Panggung Utama",
-      kicker: "TITIK FOKUS UTARA",
-      category: "Area Utama",
-      color: "#F2C97E",
-      bg: "rgba(196,138,44,.16)",
-      tags: ["utama"],
-      desc: "Area panggung yang menempel tepat di sisi utara Pendopo, membelakangi Ruang VIP dan Ruang Tidur Putri.",
-      specs: [
-        { label: "Posisi", val: "Sisi Utara Pendopo" },
-        { label: "Belakang Panggung", val: "Ruang VIP & Ruang Tidur Putri" }
-      ]
-    },
-    "teras": {
-      title: "Teras (Tempat Registrasi)",
-      kicker: "ALUR KEDATANGAN",
-      category: "Area Utama",
-      color: "#A9F0D6",
-      bg: "rgba(16,185,129,.16)",
-      tags: ["utama"],
-      desc: "Area penyambutan dan meja registrasi tamu yang berada tepat di depan (sisi selatan) Pendopo sebelum memasuki area utama.",
-      specs: [
-        { label: "Posisi", val: "Sisi Selatan Pendopo" },
-        { label: "Fungsi", val: "Meja Registrasi & Alur Masuk" }
-      ]
-    },
-    "ruang-vip": {
-      title: "Ruang VIP",
-      kicker: "RUANG KHUSUS",
-      category: "VIP",
-      color: "#D6C2FF",
-      bg: "rgba(124,58,237,.18)",
-      tags: ["vip", "utama"],
-      desc: "Ruangan khusus tamu VIP atau transit pengisi acara yang terletak di sudut barat laut kompleks, tepat di belakang panggung sisi barat.",
-      specs: [
-        { label: "Posisi", val: "Barat Laut (Belakang Panggung)" },
-        { label: "Toilet Terdekat", val: "KM Putri (Sisi Utara VIP)" }
-      ]
-    },
-    "ruang-tidur-p": {
-      title: "Ruang Tidur Putri",
-      kicker: "ZONA ISTIRAHAT PUTRI",
-      category: "Khusus Putri",
-      color: "#FF7AB8",
-      bg: "rgba(219,39,119,.16)",
-      tags: ["putri"],
-      desc: "Area istirahat/menginap khusus putri di bagian utara-timur laut, tepat di belakang panggung dengan pintu di sudut tenggara.",
-      specs: [
-        { label: "Posisi", val: "Timur Laut (Belakang Panggung)" },
-        { label: "Fasilitas Dalam", val: "KM Putri (Pojok Timur Laut)" }
-      ]
-    },
-    "parkir-laki": {
-      title: "Tempat Parkir Putra",
-      kicker: "ZONA PARKIR BARAT",
-      category: "Khusus Putra",
-      color: "#7EA6FF",
-      bg: "rgba(37,99,235,.16)",
-      tags: ["putra", "parkir"],
-      desc: "Area parkir kendaraan tamu/peserta putra di sisi barat, dipisahkan oleh jalan akses dari bangunan Pendopo.",
-      specs: [
-        { label: "Posisi", val: "Sisi Barat (Seberang Jalan)" },
-        { label: "Parkir Cadangan", val: "Lapangan Voli (Sisi Selatan)" }
-      ]
-    },
-    "lapangan-voli": {
-      title: "Lapangan Voli (Opsi Parkir)",
-      kicker: "PARKIR CADANGAN",
-      category: "Opsi Parkir",
-      color: "#7EA6FF",
-      bg: "rgba(37,99,235,.16)",
-      tags: ["putra", "parkir"],
-      desc: "Area lapangan voli di sudut barat daya yang difungsikan sebagai opsi tempat parkir tambahan apabila area parkir utama penuh.",
-      specs: [
-        { label: "Posisi", val: "Sudut Barat Daya (Selatan Parkir Putra)" },
-        { label: "Status", val: "Opsi / Cadangan Tempat Parkir" }
-      ]
-    },
-    "parkir-putri": {
-      title: "Tempat Parkir Putri",
-      kicker: "ZONA PARKIR TIMUR",
-      category: "Khusus Putri",
-      color: "#FF7AB8",
-      bg: "rgba(219,39,119,.16)",
-      tags: ["putri", "parkir"],
-      desc: "Jalur area parkir memanjang khusus kendaraan putri di sisi timur (kanan) bangunan Pendopo.",
-      specs: [
-        { label: "Posisi", val: "Sisi Timur (Menempel Dinding Timur)" },
-        { label: "Akses Terdekat", val: "Teras Registrasi & KM Putri Luar" }
-      ]
-    },
-    "jalan": {
-      title: "Jalan Akses Utama",
-      kicker: "SIRKULASI KENDARAAN",
-      category: "Akses & Jalan",
-      color: "#D8D5CD",
-      bg: "rgba(255,255,255,.08)",
-      tags: ["parkir", "utama"],
-      desc: "Jalan penghubung membujur utara-selatan di sisi barat Pendopo yang memisahkan area Parkir Putra dengan kompleks Pendopo.",
-      specs: [
-        { label: "Orientasi", val: "Membujur Utara - Selatan" },
-        { label: "Posisi", val: "Antara Parkir Putra & Pendopo" }
-      ]
-    },
-    "km-p-selatan": {
-      title: "Kamar Mandi Putri (Utama)",
-      kicker: "SANITASI PUTRI",
-      category: "Khusus Putri",
-      color: "#FF7AB8",
-      bg: "rgba(219,39,119,.16)",
-      tags: ["putri"],
-      desc: "Unit kamar mandi khusus putri di area luar bagian tenggara, berdekatan dengan Teras Registrasi dan Parkir Putri.",
-      specs: [
-        { label: "Posisi", val: "Tenggara (Selatan Parkir Putri)" },
-        { label: "Peruntukan", val: "Khusus Tamu / Peserta Putri" }
-      ]
-    },
-    "km-p-barat": {
-      title: "KM Putri (Sisi VIP)",
-      kicker: "SANITASI PUTRI",
-      category: "Khusus Putri",
-      color: "#FF7AB8",
-      bg: "rgba(219,39,119,.16)",
-      tags: ["putri"],
-      desc: "Kamar mandi khusus putri di ujung paling barat laut, tepat di sebelah utara Ruang VIP.",
-      specs: [
-        { label: "Posisi", val: "Pojok Barat Laut (Utara Ruang VIP)" },
-        { label: "Peruntukan", val: "Khusus Putri / VIP" }
-      ]
-    },
-    "km-p-timur": {
-      title: "KM Putri (Dalam R. Tidur)",
-      kicker: "SANITASI PUTRI",
-      category: "Khusus Putri",
-      color: "#FF7AB8",
-      bg: "rgba(219,39,119,.16)",
-      tags: ["putri"],
-      desc: "Kamar mandi khusus putri di sudut timur laut yang terintegrasi dengan area Ruang Tidur Putri.",
-      specs: [
-        { label: "Posisi", val: "Pojok Timur Laut (Utara R. Tidur Putri)" },
-        { label: "Peruntukan", val: "Khusus Putri" }
-      ]
-    },
-    "km-laki-note": {
-      title: "Kamar Mandi Putra",
-      kicker: "KETENTUAN SANITASI PUTRA",
-      category: "Khusus Putra",
-      color: "#7EA6FF",
-      bg: "rgba(37,99,235,.16)",
-      tags: ["putra"],
-      desc: "Sesuai catatan pada denah: seluruh sisa kamar mandi lain yang tersedia di lokasi (di luar 3 kamar mandi khusus putri) dialokasikan untuk kamar mandi putra.",
-      specs: [
-        { label: "Aturan Denah", val: "Sisa kamar mandi yang bisa digunakan" },
-        { label: "Pengecualian", val: "Bukan KM bertanda Khusus Putri" }
-      ]
-    }
-  };
-
   var CSS = `
     :host {
       display: block;
@@ -876,22 +702,9 @@
       </div>
     </div>
 
-    <nav class="filters" aria-label="Filter Zonasi">
-      <button type="button" class="chip active" data-filter="all" role="tab" aria-selected="true">Semua Area</button>
-      <button type="button" class="chip" data-filter="utama" role="tab" aria-selected="false"><span class="dot" style="background: var(--z-pendopo-bd);"></span>Area Utama</button>
-      <button type="button" class="chip" data-filter="putri" role="tab" aria-selected="false"><span class="dot" style="background: var(--z-female-bd);"></span>Putri</button>
-      <button type="button" class="chip" data-filter="putra" role="tab" aria-selected="false"><span class="dot" style="background: var(--z-male-bd);"></span>Putra</button>
-      <button type="button" class="chip" data-filter="parkir" role="tab" aria-selected="false"><span class="dot" style="background: #d8d5cd;"></span>Parkir &amp; Jalan</button>
-      <button type="button" class="chip" data-filter="vip" role="tab" aria-selected="false"><span class="dot" style="background: var(--z-vip-bd);"></span>VIP</button>
-    </nav>
-
     <div class="workspace">
       <section class="frame" aria-label="Peta denah interaktif">
         <div class="meta">
-          <span class="meta-hint">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
-            Ketuk area pada peta untuk info lokasi
-          </span>
           <div class="compass" aria-label="Arah mata angin: utara ke atas">
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
             <span>UTARA</span>
@@ -909,71 +722,7 @@
             <span class="north-label">UTARA</span>
           </div>
 
-          <div class="north-complex">
-            <button type="button" class="zone zone--female pos-km-p1" data-zone="km-p-barat" data-tags="putri">
-              <span class="zone-badge">KM 1</span>
-              <span class="zone-title">KM Putri</span>
-            </button>
-            <button type="button" class="zone zone--female pos-km-p2" data-zone="km-p-timur" data-tags="putri">
-              <span class="zone-badge">KM 2</span>
-              <span class="zone-title">KM Putri</span>
-            </button>
-            <button type="button" class="zone zone--vip pos-vip" data-zone="ruang-vip" data-tags="vip utama">
-              <span class="zone-badge">VIP</span>
-              <span class="zone-title">Ruang VIP</span>
-            </button>
-            <button type="button" class="zone zone--female pos-tidur-p" data-zone="ruang-tidur-p" data-tags="putri">
-              <span class="zone-badge">ISTIRAHAT</span>
-              <span class="zone-title">Ruang Tidur Putri</span>
-              <span class="door-notch" aria-hidden="true"></span>
-            </button>
-            <button type="button" class="zone zone--pendopo pos-panggung" data-zone="panggung" data-tags="utama">
-              <span class="zone-badge" style="margin-bottom:0;">UTARA</span>
-              <span class="zone-title">Panggung</span>
-            </button>
-          </div>
-
-          <button type="button" class="zone zone--male pos-parkir-l" data-zone="parkir-laki" data-tags="putra parkir">
-            <span class="zone-badge">PUTRA</span>
-            <span class="zone-title">Tempat Parkir Putra</span>
-          </button>
-
-          <button type="button" class="zone zone--road pos-jalan" data-zone="jalan" data-tags="parkir utama">JALAN</button>
-
-          <button type="button" class="zone zone--pendopo pos-pendopo is-selected" data-zone="pendopo" data-tags="utama">
-            <span class="zone-badge">AREA INTI</span>
-            <span class="zone-title">PENDOPO</span>
-            <span class="zone-sub">Aula Utama Acara</span>
-          </button>
-
-          <button type="button" class="zone zone--female pos-parkir-p" data-zone="parkir-putri" data-tags="putri parkir">
-            <span class="vertical-text">Tempat Parkir Putri</span>
-          </button>
-
-          <button type="button" class="zone zone--male pos-voli" data-zone="lapangan-voli" data-tags="putra parkir">
-            <span class="zone-badge">CADANGAN</span>
-            <span class="zone-title">Lapangan Voli</span>
-            <span class="zone-sub">(Opsi Tempat Parkir)</span>
-          </button>
-
-          <button type="button" class="zone zone--public pos-teras" data-zone="teras" data-tags="utama">
-            <span class="zone-badge">PINTU MASUK SELATAN</span>
-            <span class="zone-title">Teras (Tempat Registrasi)</span>
-          </button>
-
-          <button type="button" class="zone zone--female pos-km-p3" data-zone="km-p-selatan" data-tags="putri">
-            <span class="zone-badge">KM 3 • LUAR</span>
-            <span class="zone-title">Kamar Mandi Putri</span>
-          </button>
-        </div>
-
-        <div class="note" id="noteCallout" role="button" tabindex="0" aria-label="Lihat ketentuan kamar mandi putra">
-          <div class="note-icon">!</div>
-          <div>
-            <strong>Ketentuan Kamar Mandi Putra</strong>
-            <p>"Sisa kamar mandi yang bisa digunakan adalah untuk kamar mandi putra" (selain 3 titik KM khusus Putri).</p>
-          </div>
-        </div>
+                  </div>
       </section>
 
       <aside class="side" aria-label="Detail informasi area">
@@ -983,11 +732,11 @@
           </div>
           <div class="insp-head">
             <div>
-              <div class="insp-kicker" id="inspKicker">AREA INTI ACARA</div>
-              <h3 class="insp-title" id="inspTitle">Pendopo Utama</h3>
+              <div class="insp-kicker" id="inspKicker"></div>
+              <h3 class="insp-title" id="inspTitle"></h3>
             </div>
             <div class="insp-head-right">
-              <span class="insp-pill" id="inspPill">Area Utama</span>
+              <span class="insp-pill" id="inspPill"></span>
               <button type="button" class="btn-sheet" id="btnToggleSheet" aria-label="Buka atau tutup detail lokasi" aria-expanded="true">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
               </button>
@@ -1002,9 +751,9 @@
         <div class="directory">
           <div class="dir-title">
             <span>Daftar Titik Lokasi</span>
-            <span id="dirCount">13/13</span>
+            <span id="dirCount">0/0</span>
           </div>
-          <input type="search" class="search" id="searchInput" placeholder="Cari lokasi (mis. parkir, vip, km, voli)" aria-label="Cari nama area">
+          <input type="search" class="search" id="searchInput" aria-label="Cari nama area">
           <div class="dir-list" id="directoryList"></div>
           <div class="empty" id="emptyState">Tidak ada area yang cocok dengan pencarian Anda.</div>
         </div>
@@ -1195,15 +944,6 @@
     if (window.ResizeObserver) {
       new ResizeObserver(syncSheetSpacer).observe(inspectorCard);
     }
-
-    var note = $("noteCallout");
-    note.addEventListener("click", function () { renderInspector("km-laki-note"); });
-    note.addEventListener("keydown", function (event) {
-      if (event.key === "Enter" || event.key === " ") {
-        event.preventDefault();
-        renderInspector("km-laki-note");
-      }
-    });
 
     searchInput.addEventListener("input", function (event) {
       renderDirectory(event.target.value);
