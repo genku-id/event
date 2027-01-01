@@ -1973,7 +1973,7 @@
                         <span class="header-brand" x-text="config && config.title ? config.title : 'PAT2026'">PAT2026</span>
                     </template>
                     <span x-show="isAdmin || isJuri || isPanitia" class="header-status-dot" aria-hidden="true"></span>
-                    <span class="text-[9px] font-black text-white/40 shrink-0 select-none" title="Versi tampilan">v142</span>
+                    <span class="text-[9px] font-black text-white/40 shrink-0 select-none" title="Versi tampilan">v143</span>
                 </button>
                 <a class="header-home" href="/" aria-label="Ke halaman utama" title="Home">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
@@ -2197,20 +2197,20 @@
                         </div>
                         <!-- Cari nomor gelang (admin): di tengah toolbar -->
                         <div class="flex-1 flex justify-center min-w-0" x-show="isAdmin || isPanitia">
-                            <div class="flex items-center gap-1.5 w-full max-w-[230px]">
+                            <div class="flex items-center gap-1.5 w-full max-w-[300px]">
                                 <input
                                     id="gelang-search"
                                     type="text"
                                     inputmode="numeric"
                                     autocomplete="off"
-                                    class="flex-1 min-w-0 w-full rounded-lg border border-white/25 bg-white/[0.06] px-2.5 py-1.5 text-[12px] font-bold tabular-nums text-white placeholder:text-white/40"
+                                    class="flex-1 min-w-0 w-full rounded-xl border border-white/25 bg-white/[0.06] px-3.5 py-2.5 text-base font-bold tabular-nums text-white placeholder:text-white/40"
                                     placeholder="Cari gelang… mis. 47"
                                     aria-label="Cari nomor gelang"
                                     :value="gelangSearchQ"
                                     @input="gelangSearchQ = ($event.target.value || '').replace(/[^0-9]/g, '').slice(0, 3)"
                                     @keydown.escape="gelangSearchQ = ''"
                                 />
-                                <button type="button" x-show="gelangSearchQ" x-cloak @click="gelangSearchQ = ''" class="shrink-0 rounded-lg bg-white/10 px-2 py-1 text-[11px] font-bold text-white/70" title="Bersihkan" aria-label="Bersihkan pencarian gelang">×</button>
+                                <button type="button" x-show="gelangSearchQ" x-cloak @click="gelangSearchQ = ''" class="shrink-0 rounded-xl bg-white/10 px-2.5 py-2 text-[13px] font-bold text-white/70" title="Bersihkan" aria-label="Bersihkan pencarian gelang">×</button>
                             </div>
                         </div>
                         <div x-show="gelangSearchQ" class="absolute left-1/2 top-full mt-2 w-[min(330px,calc(100vw-32px))] -translate-x-1/2 z-40">
