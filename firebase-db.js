@@ -432,6 +432,7 @@ const DB = {
     const defaultConfig = {
       title: "Acak Grup Event", subtitle: "Live System", totalBlue: 0, totalPink: 0, rule: 6,
       heroKicker: "GENERUS KULON PROGO", heroTitle: "GenAwards", heroDesc: "Pengajian Akhir Tahun 2026",
+      kuisJudul: "Kuis PAT 2026", kuisDeskripsi: "Uji kemampuan dan menangkan kompetisi",
       excludeBlue: "", excludePink: "", includeBlue: "", includePink: "", removeBlue: "", removePink: "",
       dataVersion: 0, showRundown: true, showAnon: false, showKesan: true, showJuri: false, showGrup: true,
       bukaGelang: false, logoHeader: "",
@@ -451,6 +452,8 @@ const DB = {
         heroKicker: c.Hero_Kicker !== undefined && c.Hero_Kicker !== null ? c.Hero_Kicker : "GENERUS KULON PROGO",
         heroTitle: c.Hero_Judul !== undefined && c.Hero_Judul !== null ? c.Hero_Judul : "GenAwards",
         heroDesc: c.Hero_Desc !== undefined && c.Hero_Desc !== null ? c.Hero_Desc : "Pengajian Akhir Tahun 2026",
+        kuisJudul: c.Kuis_Judul !== undefined && c.Kuis_Judul !== null && String(c.Kuis_Judul).trim() ? c.Kuis_Judul : "Kuis PAT 2026",
+        kuisDeskripsi: c.Kuis_Deskripsi !== undefined && c.Kuis_Deskripsi !== null && String(c.Kuis_Deskripsi).trim() ? c.Kuis_Deskripsi : "Uji kemampuan dan menangkan kompetisi",
         includeBlue: c.Tambah_Biru || "",
         includePink: c.Tambah_Pink || "",
         removeBlue: c.Kurangi_Biru || "",
@@ -735,6 +738,29 @@ const DB = {
 
       const newVer = await this._updateDataVersionAndReturn();
       return { status: "success", message: "Kartu utama berhasil diperbarui!", dataVersion: newVer };
+    } catch (error) {
+      return { status: "error", message: error.toString() };
+    }
+  },
+
+  async saveKuisTextOnly(judul, deskripsi, email, password) {
+    try {
+      const user = await this._verifyCredentials(email, password);
+      if (!user || user.Role !== "admin") {
+        return { status: "error", message: "Unauthorized" };
+      }
+
+      const configKey = await this._configKey();
+
+      if (configKey) {
+        await this._ref(`Config/${configKey}`).update({
+          Kuis_Judul: judul || "",
+          Kuis_Deskripsi: deskripsi || ""
+        });
+      }
+
+      const newVer = await this._updateDataVersionAndReturn();
+      return { status: "success", message: "Judul & deskripsi kuis berhasil diperbarui!", dataVersion: newVer };
     } catch (error) {
       return { status: "error", message: error.toString() };
     }

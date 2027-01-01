@@ -392,6 +392,10 @@
                     if (isFalse(c.Show_Rundown)) { hideAll('[data-feature="rundown"]'); document.getElementById("now-card").hidden = true; }
                     if (!(c.Show_Anon === true || c.Show_Anon === "true")) hideAll('[data-feature="anon"]');
                     if (isFalse(c.Show_Kesan)) hideAll('[data-feature="kesan"]');
+                    var kuisTitleEl = document.querySelector('[data-feature="kuis"] .card-title');
+                    if (kuisTitleEl && typeof c.Kuis_Judul === "string" && c.Kuis_Judul.trim()) kuisTitleEl.textContent = c.Kuis_Judul.trim();
+                    var kuisDescEl = document.querySelector('[data-feature="kuis"] .card-desc');
+                    if (kuisDescEl && typeof c.Kuis_Deskripsi === "string" && c.Kuis_Deskripsi.trim()) kuisDescEl.textContent = c.Kuis_Deskripsi.trim();
                 }).catch(function () { /* diabaikan */ });
 
                 // Kartu khusus hanya untuk peran yang dikenali dari sesi perangkat ini.
