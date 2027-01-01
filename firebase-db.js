@@ -433,7 +433,7 @@ const DB = {
       title: "Acak Grup Event", subtitle: "Live System", totalBlue: 0, totalPink: 0, rule: 6,
       heroKicker: "", heroTitle: "", heroDesc: "",
       kuisJudul: "Kuis PAT 2026", kuisDeskripsi: "Uji kemampuan dan menangkan kompetisi",
-      pwaJudul: "Bawa acaranya di layar utama", pwaDeskripsi: "Sekali pasang, info grup, kuis, dan galeri terbuka penuh tanpa address bar.",
+      pwaJudul: "Bawa acaranya di layar utama", pwaDeskripsi: "Sekali pasang, info grup, kuis, dan galeri terbuka penuh tanpa address bar.", pwaNama: "PAT 2026 · APP",
       excludeBlue: "", excludePink: "", includeBlue: "", includePink: "", removeBlue: "", removePink: "",
       dataVersion: 0, showRundown: true, showAnon: false, showKesan: true, showJuri: false, showGrup: true,
       bukaGelang: false, logoHeader: "",
@@ -457,6 +457,7 @@ const DB = {
         kuisDeskripsi: c.Kuis_Deskripsi !== undefined && c.Kuis_Deskripsi !== null ? String(c.Kuis_Deskripsi) : "Uji kemampuan dan menangkan kompetisi",
         pwaJudul: c.Pwa_Judul !== undefined && c.Pwa_Judul !== null ? String(c.Pwa_Judul) : "Bawa acaranya di layar utama",
         pwaDeskripsi: c.Pwa_Deskripsi !== undefined && c.Pwa_Deskripsi !== null ? String(c.Pwa_Deskripsi) : "Sekali pasang, info grup, kuis, dan galeri terbuka penuh tanpa address bar.",
+        pwaNama: c.Pwa_Nama !== undefined && c.Pwa_Nama !== null ? String(c.Pwa_Nama) : "PAT 2026 · APP",
         includeBlue: c.Tambah_Biru || "",
         includePink: c.Tambah_Pink || "",
         removeBlue: c.Kurangi_Biru || "",
@@ -771,7 +772,7 @@ const DB = {
     }
   },
 
-  async savePwaTextOnly(judul, deskripsi, email, password) {
+  async savePwaTextOnly(judul, deskripsi, nama, email, password) {
     try {
       const user = await this._verifyCredentials(email, password);
       if (!user || user.Role !== "admin") {
@@ -785,7 +786,8 @@ const DB = {
 
       await this._ref(`Config/${configKey}`).update({
         Pwa_Judul: judul || "",
-        Pwa_Deskripsi: deskripsi || ""
+        Pwa_Deskripsi: deskripsi || "",
+        Pwa_Nama: nama || ""
       });
 
       const newVer = await this._updateDataVersionAndReturn();

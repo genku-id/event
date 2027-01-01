@@ -1973,7 +1973,7 @@
                         <span class="header-brand" x-text="config && config.title ? config.title : 'PAT2026'">PAT2026</span>
                     </template>
                     <span x-show="isAdmin || isJuri || isPanitia" class="header-status-dot" aria-hidden="true"></span>
-                    <span x-show="isAdmin" class="text-[9px] font-black text-white/40 shrink-0 select-none" title="Versi tampilan">v148</span>
+                    <span x-show="isAdmin" class="text-[9px] font-black text-white/40 shrink-0 select-none" title="Versi tampilan">v149</span>
                 </button>
                 <a class="header-home" href="/" aria-label="Ke halaman utama" title="Home">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
@@ -4500,10 +4500,10 @@
                         <span class="pwa-halo"></span>
                         <span class="pwa-arc"></span>
                         <span class="pwa-arc is-inner"></span>
-                        <span class="pwa-icon"><img src="/assets/icon-192.png" alt="" /></span>
+                        <span class="pwa-icon"><img :src="config.logoHeader || '/assets/icon-192.png'" alt="" /></span>
                     </div>
 
-                    <p class="pwa-kicker">PAT 2026 <span>·</span> APP</p>
+                    <p class="pwa-kicker" x-show="config.pwaNama" x-text="config.pwaNama || ''"></p>
                     <template x-if="!editingPwaText">
                         <div>
                             <h3 id="pwa-install-title" class="pwa-title" x-show="config.pwaJudul" x-text="config.pwaJudul || ''"></h3>
@@ -4519,6 +4519,10 @@
                     </template>
                     <template x-if="editingPwaText">
                         <div class="space-y-2 text-left">
+                            <div>
+                                <label class="text-[9px] font-bold uppercase tracking-wider text-white">Nama app</label>
+                                <input type="text" x-model="editPwaNama" class="w-full mt-0.5 p-1.5 border border-white/25 rounded-lg text-[13px] bg-black/25 text-white" />
+                            </div>
                             <div>
                                 <label class="text-[9px] font-bold uppercase tracking-wider text-white">Judul</label>
                                 <input type="text" x-model="editPwaJudul" class="w-full mt-0.5 p-1.5 border border-white/25 rounded-lg text-[13px] bg-black/25 text-white" />
@@ -4591,6 +4595,7 @@
                     editingPwaText: false,
                     editPwaJudul: "",
                     editPwaDeskripsi: "",
+                    editPwaNama: "",
                     pwaInstallReady: false,
                     pwaPlatform: "other",
                     pwaInstallHint: "",
@@ -4772,6 +4777,7 @@
                         kuisDeskripsi: "Uji kemampuan dan menangkan kompetisi",
                         pwaJudul: "Bawa acaranya di layar utama",
                         pwaDeskripsi: "Sekali pasang, info grup, kuis, dan galeri terbuka penuh tanpa address bar.",
+                        pwaNama: "PAT 2026 · APP",
                         totalBlue: 0,
                         totalPink: 0,
                         rule: 6,
@@ -6111,6 +6117,7 @@
                     startEditPwaText() {
                         this.editPwaJudul = this.config.pwaJudul || "";
                         this.editPwaDeskripsi = this.config.pwaDeskripsi || "";
+                        this.editPwaNama = this.config.pwaNama || "";
                         this.editingPwaText = true;
                     },
                     cancelEditPwaText() {
@@ -6119,12 +6126,14 @@
                     async savePwaText() {
                         const judul = this.editPwaJudul.trim();
                         const deskripsi = this.editPwaDeskripsi.trim();
+                        const nama = this.editPwaNama.trim();
                         this.isLoading = true;
                         try {
-                            const result = await DB.savePwaTextOnly(judul, deskripsi, this.userEmail, this.userPassword);
+                            const result = await DB.savePwaTextOnly(judul, deskripsi, nama, this.userEmail, this.userPassword);
                             if (result.status === "success") {
                                 this.config.pwaJudul = judul;
                                 this.config.pwaDeskripsi = deskripsi;
+                                this.config.pwaNama = nama;
                                 this.editingPwaText = false;
                                 this.fetchData();
                             } else {
