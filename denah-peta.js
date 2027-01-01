@@ -8,6 +8,8 @@
 (function () {
   "use strict";
 
+  var ZONES = {};
+
   var CSS = `
     :host {
       display: block;
