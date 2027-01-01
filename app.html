@@ -1973,7 +1973,7 @@
                         <span class="header-brand" x-text="config && config.title ? config.title : 'PAT2026'">PAT2026</span>
                     </template>
                     <span x-show="isAdmin || isJuri || isPanitia" class="header-status-dot" aria-hidden="true"></span>
-                    <span class="text-[9px] font-black text-white/40 shrink-0 select-none" title="Versi tampilan">v136</span>
+                    <span class="text-[9px] font-black text-white/40 shrink-0 select-none" title="Versi tampilan">v137</span>
                 </button>
                 <a class="header-home" href="/" aria-label="Ke halaman utama" title="Home">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
@@ -2033,7 +2033,7 @@
                             <div class="flex items-start justify-between gap-2">
                                 <div class="min-w-0 flex-1">
                                     <p class="text-[9px] uppercase tracking-[0.18em] text-white font-semibold" x-text="config.heroKicker || 'GENERUS KULON PROGO'"></p>
-                                    <h2 class="hero-title text-white text-[20px] min-[360px]:text-[24px] leading-[1.05] mt-1"><span x-text="heroTitlePart('pre')"></span><em x-show="heroTitlePart('mid')" x-text="heroTitlePart('mid')"></em><span x-text="heroTitlePart('post')"></span></h2>
+                                    <h2 class="hero-title text-white text-[20px] min-[360px]:text-[24px] leading-[1.05] mt-1" x-show="config.heroTitle"><template x-for="(seg, idx) in heroTitleSegments()" :key="'ht' + idx"><em x-if="seg.i" x-text="seg.t"></em><span x-if="!seg.i" x-text="seg.t"></span></template></h2>
                                     <p class="text-[11px] text-white mt-1" x-text="config.heroDesc || 'Pengajian Akhir Tahun 2026'"></p>
                                 </div>
                                 <!-- Ringkasan peserta di sisi kanan hero -->
@@ -2068,7 +2068,8 @@
                                 </div>
                                 <div>
                                     <label class="text-[9px] font-bold uppercase tracking-wider text-white">Judul</label>
-                                    <input type="text" x-model="editHeroTitle" placeholder="GenAwards" class="w-full mt-0.5 p-1.5 border rounded text-[11px]" />
+                                    <input type="text" x-model="editHeroTitle" x-ref="heroTitleInput" @keydown="onHeroTitleKeydown($event)" placeholder="GenAwards" class="w-full mt-0.5 p-1.5 border rounded text-[11px]" />
+                                    <p class="text-[9px] text-white/50 mt-0.5">Ctrl+I untuk memiringkan teks yang dipilih (atau kata di posisi kursor). Tanda * tidak tampil di layar.</p>
                                 </div>
                                 <div>
                                     <label class="text-[9px] font-bold uppercase tracking-wider text-white">Deskripsi</label>
@@ -3179,8 +3180,8 @@
                         <template x-if="!editingKuisText">
                             <div class="flex items-start justify-between gap-2">
                                 <div class="min-w-0 flex-1">
-                                    <h2 class="text-xl font-black tracking-tight text-white" x-text="config.kuisJudul || 'Kuis PAT 2026'"></h2>
-                                    <p class="mt-1 max-w-xl text-xs font-medium leading-relaxed text-white/70" x-text="config.kuisDeskripsi || 'Uji kemampuan dan menangkan kompetisi'"></p>
+                                    <h2 class="text-xl font-black tracking-tight text-white" x-show="config.kuisJudul" x-text="config.kuisJudul || ''"></h2>
+                                    <p class="mt-1 max-w-xl text-xs font-medium leading-relaxed text-white/70" x-show="config.kuisDeskripsi" x-text="config.kuisDeskripsi || ''"></p>
                                 </div>
                                 <template x-if="isAdmin">
                                     <button @click="startEditKuisText()" class="text-[#5f5f5f] hover:text-white transition-colors shrink-0 p-1" title="Edit judul & deskripsi kuis">
@@ -5955,14 +5956,48 @@
                         finally { this.isLoading = false; }
                     },
 
-                    // Judul hero: kata "Awards" (bila ada) ditampilkan italic.
-                    heroTitlePart(part) {
-                        const title = String((this.config && this.config.heroTitle) || 'GenAwards');
-                        const idx = title.toLowerCase().indexOf('awards');
-                        if (idx < 0) return part === 'pre' ? title : '';
-                        if (part === 'pre') return title.slice(0, idx);
-                        if (part === 'mid') return title.slice(idx, idx + 6);
-                        return title.slice(idx + 6);
+                    // Judul hero dirender dari segmen bertanda *...* (italic ditulis
+                    // admin saat mengedit dengan Ctrl+I; tidak ada potongan otomatis).
+                    heroTitleSegments() {
+                        const raw = String((this.config && this.config.heroTitle) || '');
+                        if (!raw) return [{ t: '', i: false }];
+                        const segs = [];
+                        raw.split('*').forEach((part, idx) => {
+                            if (part) segs.push({ t: part, i: idx % 2 === 1 });
+                        });
+                        return segs.length ? segs : [{ t: raw, i: false }];
+                    },
+                    onHeroTitleKeydown(e) {
+                        if (!e || !(e.ctrlKey || e.metaKey) || String(e.key || '').toLowerCase() !== 'i') return;
+                        e.preventDefault();
+                        this.toggleHeroTitleItalic();
+                    },
+                    toggleHeroTitleItalic() {
+                        const el = this.$refs.heroTitleInput;
+                        if (!el) return;
+                        const v = el.value;
+                        let a = (el.selectionStart != null ? el.selectionStart : v.length);
+                        let b = (el.selectionEnd != null ? el.selectionEnd : a);
+                        if (a === b) {
+                            while (a > 0 && !/\s/.test(v[a - 1])) a--;
+                            while (b < v.length && !/\s/.test(v[b])) b++;
+                            if (a === b) return;
+                        }
+                        let sel = v.slice(a, b);
+                        let start = a, end = b, unwrap = false;
+                        if (sel.length > 2 && sel.startsWith('*') && sel.endsWith('*')) { sel = sel.slice(1, -1); unwrap = true; }
+                        else if (v[a - 1] === '*' && v[b] === '*') { start = a - 1; end = b + 1; unwrap = true; }
+                        let next, caret;
+                        if (unwrap) {
+                            next = v.slice(0, start) + sel + v.slice(end);
+                            caret = start + sel.length;
+                        } else {
+                            next = v.slice(0, a) + '*' + sel + '*' + v.slice(b);
+                            caret = a + 1 + sel.length + 1;
+                        }
+                        el.value = next;
+                        this.editHeroTitle = next;
+                        this.$nextTick(() => { el.focus(); try { el.setSelectionRange(caret, caret); } catch (err) { /* diabaikan */ } });
                     },
 
                     startEditHero() {
