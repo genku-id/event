@@ -608,9 +608,9 @@
                 font-weight: 700;
                 letter-spacing: -0.015em;
             }
-            .stat-card-blue { background: rgba(var(--blue-rgb), 0.85) !important; }
-            .stat-card-pink { background: rgba(var(--pink-rgb), 0.85) !important; }
-            .stat-card-gray { background: rgba(101, 101, 101, 0.85) !important; }
+            .stat-card-blue { background: linear-gradient(165deg, rgba(37, 99, 235, 0.78), rgba(37, 99, 235, 0.45)) !important; border-color: rgba(96, 165, 250, 0.60) !important; }
+            .stat-card-pink { background: linear-gradient(165deg, rgba(219, 39, 119, 0.74), rgba(219, 39, 119, 0.42)) !important; border-color: rgba(244, 114, 182, 0.60) !important; }
+            .stat-card-gray { background: linear-gradient(165deg, rgba(128, 128, 128, 0.55), rgba(101, 101, 101, 0.34)) !important; border-color: rgba(255, 255, 255, 0.20) !important; }
             .app-nav {
                 background: rgba(18, 17, 17, 0.72) !important;
                 border: 1px solid rgba(255, 255, 255, 0.09) !important;
@@ -1973,7 +1973,7 @@
                         <span class="header-brand" x-text="config && config.title ? config.title : 'PAT2026'">PAT2026</span>
                     </template>
                     <span x-show="isAdmin || isJuri || isPanitia" class="header-status-dot" aria-hidden="true"></span>
-                    <span class="text-[9px] font-black text-white/40 shrink-0 select-none" title="Versi tampilan">v140</span>
+                    <span class="text-[9px] font-black text-white/40 shrink-0 select-none" title="Versi tampilan">v141</span>
                 </button>
                 <a class="header-home" href="/" aria-label="Ke halaman utama" title="Home">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
@@ -2039,9 +2039,9 @@
                                     </button>
                                 </template>
                                 <div class="min-w-0 flex-1">
-                                    <p class="text-[9px] uppercase tracking-[0.18em] text-white font-semibold" x-show="config.heroKicker" x-text="config.heroKicker || ''"></p>
-                                    <h2 class="hero-title text-white text-[20px] min-[360px]:text-[24px] leading-[1.05] mt-1" x-show="config.heroTitle"><template x-for="(seg, idx) in heroTitleSegments()" :key="'ht' + idx"><em x-if="seg.i" x-text="seg.t"></em><span x-if="!seg.i" x-text="seg.t"></span></template></h2>
-                                    <p class="text-[11px] text-white mt-1" x-show="config.heroDesc" x-text="config.heroDesc || ''"></p>
+                                    <p class="text-[9px] uppercase tracking-[0.18em] text-white font-semibold" x-show="config.heroKicker"><template x-for="(seg, idx) in heroSegments(config.heroKicker)" :key="'hk' + idx"><template x-if="seg.i && seg.b"><strong><em x-text="seg.t"></em></strong></template><template x-if="seg.i && !seg.b"><em x-text="seg.t"></em></template><template x-if="!seg.i && seg.b"><strong x-text="seg.t"></strong></template><template x-if="!seg.i && !seg.b"><span x-text="seg.t"></span></template></template></p>
+                                    <h2 class="hero-title text-white text-[20px] min-[360px]:text-[24px] leading-[1.05] mt-1" x-show="config.heroTitle"><template x-for="(seg, idx) in heroSegments(config.heroTitle)" :key="'ht' + idx"><template x-if="seg.i && seg.b"><strong><em x-text="seg.t"></em></strong></template><template x-if="seg.i && !seg.b"><em x-text="seg.t"></em></template><template x-if="!seg.i && seg.b"><strong x-text="seg.t"></strong></template><template x-if="!seg.i && !seg.b"><span x-text="seg.t"></span></template></template></h2>
+                                    <p class="text-[11px] text-white mt-1" x-show="config.heroDesc"><template x-for="(seg, idx) in heroSegments(config.heroDesc)" :key="'hd' + idx"><template x-if="seg.i && seg.b"><strong><em x-text="seg.t"></em></strong></template><template x-if="seg.i && !seg.b"><em x-text="seg.t"></em></template><template x-if="!seg.i && seg.b"><strong x-text="seg.t"></strong></template><template x-if="!seg.i && !seg.b"><span x-text="seg.t"></span></template></template></p>
                                 </div>
                                 <!-- Ringkasan peserta di sisi kanan hero -->
                                 <div x-show="isAdmin || isPanitia" class="hero-stats min-w-0 pl-2.5 border-l border-white/10 text-[10px] space-y-1 self-center">
@@ -2064,15 +2064,15 @@
                             <div class="space-y-2">
                                 <div>
                                     <label class="text-[9px] font-bold uppercase tracking-wider text-white">Kicker</label>
-                                    <input type="text" x-model="editHeroKicker" class="w-full mt-0.5 p-1.5 border rounded text-[11px]" />
+                                    <input type="text" x-model="editHeroKicker" @keydown="onHeroFieldKeydown($event, 'editHeroKicker')" class="w-full mt-0.5 p-1.5 border rounded text-[11px]" />
                                 </div>
                                 <div>
                                     <label class="text-[9px] font-bold uppercase tracking-wider text-white">Judul</label>
-                                    <input type="text" x-model="editHeroTitle" x-ref="heroTitleInput" @keydown="onHeroTitleKeydown($event)" class="w-full mt-0.5 p-1.5 border rounded text-[11px]" />
+                                    <input type="text" x-model="editHeroTitle" @keydown="onHeroFieldKeydown($event, 'editHeroTitle')" class="w-full mt-0.5 p-1.5 border rounded text-[11px]" />
                                 </div>
                                 <div>
                                     <label class="text-[9px] font-bold uppercase tracking-wider text-white">Deskripsi</label>
-                                    <input type="text" x-model="editHeroDesc" class="w-full mt-0.5 p-1.5 border rounded text-[11px]" />
+                                    <input type="text" x-model="editHeroDesc" @keydown="onHeroFieldKeydown($event, 'editHeroDesc')" class="w-full mt-0.5 p-1.5 border rounded text-[11px]" />
                                 </div>
                                 <div class="flex justify-end gap-1.5 pt-0.5">
                                     <button @click="saveHero()" :disabled="isLoading" class="btn-primary px-2.5 py-1 rounded-lg text-[10px] font-bold disabled:opacity-50">Simpan</button>
@@ -3968,7 +3968,7 @@
             >
                 <div class="w-full max-w-xs space-y-4">
                     <div class="text-center space-y-1">
-                        <p class="text-[9px] uppercase tracking-[0.18em] text-white font-semibold" x-show="config.heroKicker" x-text="config.heroKicker || ''"></p>
+                        <p class="text-[9px] uppercase tracking-[0.18em] text-white font-semibold" x-show="config.heroKicker"><template x-for="(seg, idx) in heroSegments(config.heroKicker)" :key="'hk' + idx"><template x-if="seg.i && seg.b"><strong><em x-text="seg.t"></em></strong></template><template x-if="seg.i && !seg.b"><em x-text="seg.t"></em></template><template x-if="!seg.i && seg.b"><strong x-text="seg.t"></strong></template><template x-if="!seg.i && !seg.b"><span x-text="seg.t"></span></template></template></p>
                         <h2 class="text-2xl font-black text-white leading-tight">Masukkan Gelang</h2>
                         <p class="text-[11px] text-white">Pilih warna dan nomor gelang.</p>
                     </div>
@@ -5955,47 +5955,59 @@
                         finally { this.isLoading = false; }
                     },
 
-                    // Judul hero dirender dari segmen bertanda *...* (italic ditulis
-                    // admin saat mengedit dengan Ctrl+I; tidak ada potongan otomatis).
-                    heroTitleSegments() {
-                        const raw = String((this.config && this.config.heroTitle) || '');
-                        if (!raw) return [{ t: '', i: false }];
+                                        // Teks hero (kicker/judul/deskripsi) dirender dari segmen bertanda:
+                    // *...* = italic (Ctrl+I), **...** = bold (Ctrl+B). Tanpa penanda = biasa.
+                    heroSegments(raw) {
+                        const s = String(raw || '');
                         const segs = [];
-                        raw.split('*').forEach((part, idx) => {
-                            if (part) segs.push({ t: part, i: idx % 2 === 1 });
-                        });
-                        return segs.length ? segs : [{ t: raw, i: false }];
+                        let italic = false, bold = false, cur = '';
+                        const flush = () => { if (cur) { segs.push({ t: cur, i: italic, b: bold }); cur = ''; } };
+                        for (let idx = 0; idx < s.length;) {
+                            if (s.startsWith('**', idx)) { flush(); bold = !bold; idx += 2; }
+                            else if (s[idx] === '*') { flush(); italic = !italic; idx += 1; }
+                            else { cur += s[idx]; idx += 1; }
+                        }
+                        flush();
+                        return segs.length ? segs : [{ t: '', i: false, b: false }];
                     },
-                    onHeroTitleKeydown(e) {
-                        if (!e || !(e.ctrlKey || e.metaKey) || String(e.key || '').toLowerCase() !== 'i') return;
+                    onHeroFieldKeydown(e, field) {
+                        if (!e || !(e.ctrlKey || e.metaKey)) return;
+                        const k = String(e.key || '').toLowerCase();
+                        if (k !== 'i' && k !== 'b') return;
                         e.preventDefault();
-                        this.toggleHeroTitleItalic();
+                        this.toggleHeroMark(e.target, field, k === 'i' ? '*' : '**');
                     },
-                    toggleHeroTitleItalic() {
-                        const el = this.$refs.heroTitleInput;
-                        if (!el) return;
+                    toggleHeroMark(el, field, marker) {
+                        if (!el || !field) return;
                         const v = el.value;
                         let a = (el.selectionStart != null ? el.selectionStart : v.length);
                         let b = (el.selectionEnd != null ? el.selectionEnd : a);
                         if (a === b) {
-                            while (a > 0 && !/\s/.test(v[a - 1])) a--;
-                            while (b < v.length && !/\s/.test(v[b])) b++;
+                            while (a > 0 && !/\s/.test(v[a - 1]) && v[a - 1] !== '*') a--;
+                            while (b < v.length && !/\s/.test(v[b]) && v[b] !== '*') b++;
                             if (a === b) return;
                         }
                         let sel = v.slice(a, b);
                         let start = a, end = b, unwrap = false;
-                        if (sel.length > 2 && sel.startsWith('*') && sel.endsWith('*')) { sel = sel.slice(1, -1); unwrap = true; }
-                        else if (v[a - 1] === '*' && v[b] === '*') { start = a - 1; end = b + 1; unwrap = true; }
+                        if (marker === '**') {
+                            if (sel.length > 4 && sel.startsWith('**') && sel.endsWith('**')) { sel = sel.slice(2, -2); unwrap = true; }
+                            else if (a >= 2 && v.slice(a - 2, a) === '**' && v.slice(b, b + 2) === '**') { start = a - 2; end = b + 2; unwrap = true; }
+                        } else {
+                            const singleBefore = v[a - 1] === '*' && v[a - 2] !== '*';
+                            const singleAfter = v[b] === '*' && v[b + 1] !== '*';
+                            if (sel.length > 2 && sel.startsWith('*') && !sel.startsWith('**') && sel.endsWith('*') && !sel.endsWith('**')) { sel = sel.slice(1, -1); unwrap = true; }
+                            else if (singleBefore && singleAfter) { start = a - 1; end = b + 1; unwrap = true; }
+                        }
                         let next, caret;
                         if (unwrap) {
                             next = v.slice(0, start) + sel + v.slice(end);
                             caret = start + sel.length;
                         } else {
-                            next = v.slice(0, a) + '*' + sel + '*' + v.slice(b);
-                            caret = a + 1 + sel.length + 1;
+                            next = v.slice(0, a) + marker + sel + marker + v.slice(b);
+                            caret = a + marker.length + sel.length + marker.length;
                         }
                         el.value = next;
-                        this.editHeroTitle = next;
+                        this[field] = next;
                         this.$nextTick(() => { el.focus(); try { el.setSelectionRange(caret, caret); } catch (err) { /* diabaikan */ } });
                     },
 
