@@ -431,7 +431,7 @@ const DB = {
   _parseConfig(data) {
     const defaultConfig = {
       title: "Acak Grup Event", subtitle: "Live System", totalBlue: 0, totalPink: 0, rule: 6,
-      heroKicker: "GENERUS KULON PROGO", heroTitle: "GenAwards", heroDesc: "Pengajian Akhir Tahun 2026",
+      heroKicker: "", heroTitle: "", heroDesc: "",
       kuisJudul: "Kuis PAT 2026", kuisDeskripsi: "Uji kemampuan dan menangkan kompetisi",
       excludeBlue: "", excludePink: "", includeBlue: "", includePink: "", removeBlue: "", removePink: "",
       dataVersion: 0, showRundown: true, showAnon: false, showKesan: true, showJuri: false, showGrup: true,
@@ -449,9 +449,9 @@ const DB = {
         excludePink: c.Kecuali_Pink || "",
         title: c.Judul_Event || "Acak Grup Event",
         subtitle: c.Sub_Judul !== undefined && c.Sub_Judul !== null ? c.Sub_Judul : "Live System",
-        heroKicker: c.Hero_Kicker !== undefined && c.Hero_Kicker !== null ? c.Hero_Kicker : "GENERUS KULON PROGO",
-        heroTitle: c.Hero_Judul !== undefined && c.Hero_Judul !== null ? c.Hero_Judul : "GenAwards",
-        heroDesc: c.Hero_Desc !== undefined && c.Hero_Desc !== null ? c.Hero_Desc : "Pengajian Akhir Tahun 2026",
+        heroKicker: c.Hero_Kicker !== undefined && c.Hero_Kicker !== null ? String(c.Hero_Kicker) : "",
+        heroTitle: c.Hero_Judul !== undefined && c.Hero_Judul !== null ? String(c.Hero_Judul) : "",
+        heroDesc: c.Hero_Desc !== undefined && c.Hero_Desc !== null ? String(c.Hero_Desc) : "",
         kuisJudul: c.Kuis_Judul !== undefined && c.Kuis_Judul !== null ? String(c.Kuis_Judul) : "Kuis PAT 2026",
         kuisDeskripsi: c.Kuis_Deskripsi !== undefined && c.Kuis_Deskripsi !== null ? String(c.Kuis_Deskripsi) : "Uji kemampuan dan menangkan kompetisi",
         includeBlue: c.Tambah_Biru || "",
