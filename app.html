@@ -1973,7 +1973,7 @@
                         <span class="header-brand" x-text="config && config.title ? config.title : 'PAT2026'">PAT2026</span>
                     </template>
                     <span x-show="isAdmin || isJuri || isPanitia" class="header-status-dot" aria-hidden="true"></span>
-                    <span class="text-[9px] font-black text-white/40 shrink-0 select-none" title="Versi tampilan">v137</span>
+                    <span class="text-[9px] font-black text-white/40 shrink-0 select-none" title="Versi tampilan">v138</span>
                 </button>
                 <a class="header-home" href="/" aria-label="Ke halaman utama" title="Home">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
@@ -2031,6 +2031,13 @@
                     <div class="hero-card p-3 relative overflow-hidden">
                         <template x-if="!editingHero">
                             <div class="flex items-start justify-between gap-2">
+                                <template x-if="isAdmin">
+                                    <button @click="startEditHero()" class="text-[#5f5f5f] hover:text-white transition-colors shrink-0 p-1" title="Edit kartu">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+                                        </svg>
+                                    </button>
+                                </template>
                                 <div class="min-w-0 flex-1">
                                     <p class="text-[9px] uppercase tracking-[0.18em] text-white font-semibold" x-text="config.heroKicker || 'GENERUS KULON PROGO'"></p>
                                     <h2 class="hero-title text-white text-[20px] min-[360px]:text-[24px] leading-[1.05] mt-1" x-show="config.heroTitle"><template x-for="(seg, idx) in heroTitleSegments()" :key="'ht' + idx"><em x-if="seg.i" x-text="seg.t"></em><span x-if="!seg.i" x-text="seg.t"></span></template></h2>
@@ -2051,13 +2058,6 @@
                                         <span class="text-sm font-black text-white leading-none tabular-nums" x-text="stats.groupCount"></span>
                                     </div>
                                 </div>
-                                <template x-if="isAdmin">
-                                    <button @click="startEditHero()" class="text-[#5f5f5f] hover:text-white transition-colors shrink-0 p-1" title="Edit kartu">
-                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                            <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
-                                        </svg>
-                                    </button>
-                                </template>
                             </div>
                         </template>
                         <template x-if="editingHero">
@@ -2069,7 +2069,6 @@
                                 <div>
                                     <label class="text-[9px] font-bold uppercase tracking-wider text-white">Judul</label>
                                     <input type="text" x-model="editHeroTitle" x-ref="heroTitleInput" @keydown="onHeroTitleKeydown($event)" placeholder="GenAwards" class="w-full mt-0.5 p-1.5 border rounded text-[11px]" />
-                                    <p class="text-[9px] text-white/50 mt-0.5">Ctrl+I untuk memiringkan teks yang dipilih (atau kata di posisi kursor). Tanda * tidak tampil di layar.</p>
                                 </div>
                                 <div>
                                     <label class="text-[9px] font-bold uppercase tracking-wider text-white">Deskripsi</label>
@@ -3179,10 +3178,6 @@
                     <section class="hero-card overflow-hidden p-4">
                         <template x-if="!editingKuisText">
                             <div class="flex items-start justify-between gap-2">
-                                <div class="min-w-0 flex-1">
-                                    <h2 class="text-xl font-black tracking-tight text-white" x-show="config.kuisJudul" x-text="config.kuisJudul || ''"></h2>
-                                    <p class="mt-1 max-w-xl text-xs font-medium leading-relaxed text-white/70" x-show="config.kuisDeskripsi" x-text="config.kuisDeskripsi || ''"></p>
-                                </div>
                                 <template x-if="isAdmin">
                                     <button @click="startEditKuisText()" class="text-[#5f5f5f] hover:text-white transition-colors shrink-0 p-1" title="Edit judul & deskripsi kuis">
                                         <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -3190,6 +3185,10 @@
                                         </svg>
                                     </button>
                                 </template>
+                                <div class="min-w-0 flex-1">
+                                    <h2 class="text-xl font-black tracking-tight text-white" x-show="config.kuisJudul" x-text="config.kuisJudul || ''"></h2>
+                                    <p class="mt-1 max-w-xl text-xs font-medium leading-relaxed text-white/70" x-show="config.kuisDeskripsi" x-text="config.kuisDeskripsi || ''"></p>
+                                </div>
                             </div>
                         </template>
                         <template x-if="editingKuisText">
